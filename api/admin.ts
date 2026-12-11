@@ -17,13 +17,17 @@ import { Resend } from 'resend';
  *  POST /api/admin?action=verify   { c }     → ověří kód, přihlásí
  *  POST /api/admin?action=resend             → pošle nový kód (max 3×, 1× za 60 s)
  *  POST /api/admin?action=logout             → odhlásí
+ *  GET  /api/admin?action=data&since=<v>     → společná data dashboardu (jen přihlášený)
+ *  POST /api/admin?action=save  { v, data }  → uloží společná data (jen role správce)
  *
  * Proměnné prostředí (Vercel → Settings → Environment Variables):
  *  ADMIN_USERS      JSON z generátoru: [{"u":"martin@…","e":"martin@…","n":"Martin Poláček","v":"Martine","h":"pbkdf2_sha256$…"}]
  *  SESSION_SECRET   dlouhý náhodný řetězec z generátoru (změnou odhlásíte všechny)
  *  RESEND_API_KEY   už existuje (kontaktní formulář) – posílá kódy
  *  KV_REST_API_URL + KV_REST_API_TOKEN   (nebo UPSTASH_REDIS_REST_URL + UPSTASH_REDIS_REST_TOKEN)
- *                   databáze Upstash Redis z Vercel Storage – hlídá kódy a počet pokusů
+ *                   databáze Upstash Redis z Vercel Storage – hlídá kódy, pokusy a společná data
+ *  ADMIN_READONLY   (nepovinné) e-maily oddělené čárkou, které mají jen čtení
+ *                   např. "vaclav@email.cz, eva@email.cz" – ostatní jsou správci
  *
  * Hesla nikde v kódu nejsou – v proměnné jsou jen jejich otisky (PBKDF2-SHA256 se solí).
  * Kódy se ukládají jen jako otisk (HMAC), nikdy v čitelné podobě.
@@ -40,6 +44,10 @@ const IP_MAX_FAILS = 10;         // špatných hesel z jedné IP za 15 min
 const USER_MAX_FAILS = 6;        // špatných hesel na jeden účet za 15 min
 const FAIL_WINDOW_S = 15 * 60;
 const MAIL_FROM = 'AsperroStudio <noreply@asperrostudio.cz>';
+const DATA_KEY = 'adm:data';            // společná data dashboardu (JSON)
+const DATA_VER = 'adm:data:v';          // číslo verze – hlídá souběžné úpravy
+const DATA_MAX_BYTES = 900_000;         // rezerva pod limitem jednoho požadavku Upstash
+const SNAP_TTL_S = 30 * 86400;          // denní zálohy se drží 30 dní
 
 type User = { u: string; e?: string; n: string; v?: string; h: string };
 type Challenge = { u: string; h: string; t: number; r: number; at: number };
@@ -63,6 +71,14 @@ function users(): User[] | null {
   } catch {
     return null;
   }
+}
+
+function isReadOnly(u: User): boolean {
+  const list = (process.env.ADMIN_READONLY || '')
+    .split(/[,;\s]+/)
+    .map((x) => x.trim().toLowerCase())
+    .filter(Boolean);
+  return list.includes(emailOf(u));
 }
 
 function secret(): string | null {
@@ -397,6 +413,55 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return redirect(res, '/admin/login');
   }
 
+  // ---------- společná data dashboardu ----------
+  if (action === 'data' || action === 'save') {
+    const me = currentUser(req);
+    if (!me) return json(res, 401, { ok: false, auth: false, error: 'Přihlášení vypršelo. Přihlas se prosím znovu.' });
+    if (!kv()) return json(res, 503, { ok: false, error: 'Chybí databáze (Upstash Redis).' });
+    try {
+      if (action === 'data') {
+        if (req.method !== 'GET') return json(res, 405, { ok: false, error: 'Použijte GET.' });
+        const v = Number((await redis(['GET', DATA_VER])) || 0);
+        const since = q('since');
+        if (since !== '' && Number(since) === v) return json(res, 200, { ok: true, same: true, v });
+        const raw = (await redis(['GET', DATA_KEY])) as string | null;
+        return json(res, 200, { ok: true, v, data: raw ? JSON.parse(raw) : null });
+      }
+
+      // save
+      if (req.method !== 'POST') return json(res, 405, { ok: false, error: 'Použijte POST.' });
+      if (!sameOrigin(req)) return json(res, 403, { ok: false, error: 'Neplatný původ požadavku.' });
+      if (isReadOnly(me)) return json(res, 403, { ok: false, readonly: true, error: 'Máš přístup jen pro čtení.' });
+      const body = await readBody(req);
+      const base = String(Number(body.v ?? -1));
+      const data = body.data;
+      if (!data || typeof data !== 'object') return json(res, 400, { ok: false, error: 'Chybí data.' });
+      const payload = JSON.stringify(data);
+      if (Buffer.byteLength(payload) > DATA_MAX_BYTES)
+        return json(res, 413, { ok: false, error: 'Data jsou příliš velká. Ozvi se prosím Martinovi.' });
+
+      // uloží jen tehdy, když nikdo mezitím neuložil novější verzi (atomicky v Redis)
+      const script =
+        "local cur = redis.call('GET', KEYS[2]) or '0' " +
+        "if cur ~= ARGV[1] then return {0, cur} end " +
+        "local n = tostring(tonumber(cur) + 1) " +
+        "redis.call('SET', KEYS[1], ARGV[2]) " +
+        "redis.call('SET', KEYS[2], n) " +
+        "redis.call('SET', KEYS[3], ARGV[2], 'EX', ARGV[3]) " +
+        "return {1, n}";
+      const day = new Date().toISOString().slice(0, 10);
+      const r = (await redis(['EVAL', script, 3, DATA_KEY, DATA_VER, `adm:data:snap:${day}`, base, payload, SNAP_TTL_S])) as [number, string];
+      if (Number(r[0]) !== 1) {
+        const raw = (await redis(['GET', DATA_KEY])) as string | null;
+        return json(res, 409, { ok: false, conflict: true, v: Number(r[1]), data: raw ? JSON.parse(raw) : null,
+          error: 'Mezitím uložil změny někdo jiný.' });
+      }
+      return json(res, 200, { ok: true, v: Number(r[1]) });
+    } catch {
+      return json(res, 503, { ok: false, error: 'Databáze teď neodpovídá. Zkus to prosím za chvíli.' });
+    }
+  }
+
   // ---------- stránky ----------
   const me = currentUser(req);
 
@@ -407,7 +472,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   if (!me) return redirect(res, '/admin/login');
 
-  const who = JSON.stringify({ u: me.u, n: me.n, v: me.v || '' }).replace(/</g, '\\u003c');
+  const who = JSON.stringify({ u: me.u, n: me.n, v: me.v || '', r: isReadOnly(me) ? 'view' : 'admin' }).replace(/</g, '\\u003c');
   const doc = page('dashboard.html').replace('</head>', () => `<script>window.ASPERRO_USER=${who}</script></head>`);
   return html(res, doc);
 }
