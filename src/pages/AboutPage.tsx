@@ -177,7 +177,6 @@ export const AboutPage = () => {
                       {member.name}
                     </h3>
                     <p className={`${accentText} text-sm font-medium`}>{member.role}</p>
-                    <p className="text-gray-500 text-xs mt-0.5">{member.age} let</p>
                     <span className="inline-flex items-center gap-1.5 mt-2 text-sm text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity">
                       Zobrazit profil →
                     </span>

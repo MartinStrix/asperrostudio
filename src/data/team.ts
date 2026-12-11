@@ -24,7 +24,6 @@ export interface TeamVideo {
 export interface TeamMember {
   id: string;                          // použije se v adrese, např. /tym/martin-polacek
   name: string;
-  age: number;
   role: string;                        // Postavení ve studiu (zobrazí se pod jménem)
   bio: string;                         // Představení editora (2–4 věty)
   photo: string | null;                // '/team/soubor.jpg' nebo null
@@ -39,7 +38,6 @@ export const teamMembers: TeamMember[] = [
   {
     id: 'martin-polacek',
     name: 'Martin Poláček',
-    age: 24,
     role: 'Founder · Kameraman · Editor · Web designer · AI workflow',
     bio: 'Ahoj, jmenuji se Martin. Pocházím z Plzeňského kraje a v současné době působím přímo v Plzni. Už řadu let se naplno věnuji grafickému designu a video editu pod hlavičkou AsperroStudio. Vzhledem k tomu, že do mé kompetence spadá i samotné natáčení, není pro mě problém za zajímavým projektem s kamerou nebo dronem vycestovat v podstatě kamkoliv.',
     photo: '/team/martin.jpg',
@@ -67,7 +65,6 @@ export const teamMembers: TeamMember[] = [
   {
     id: 'eva-havrdova',
     name: 'Eva Havrdová',
-    age: 22,
     role: 'Editorka',
     bio: 'Ahoj, jmenuji se Evča. Působím v Plzni pod AsperroStudiem. Jsem editorka videí a nejvíce mě baví vytvářet videa pro udržení pozornosti.',
     photo: null,
@@ -93,8 +90,7 @@ export const teamMembers: TeamMember[] = [
   {
     id: 'vaclav-ivanco',
     name: 'Václav Ivančo',
-    age: 22,
-    role: 'Editor · AI workflow',
+    role: 'Editor',
     bio: 'Ahoj, jsem Václav. Pocházím ze Středočeského kraje, kousek od Prahy, a v AsperroStudiu se věnuju střihu videí — s důrazem na to, jak dnešní práci s obrazem umí posunout AI. Nejsem člověk jednoho stylu — baví mě editovat prostě všechno a v každém projektu hledám rovnováhu mezi pečlivostí a rychlostí.',
     photo: null,
     accent: 'purple',

@@ -22,8 +22,9 @@ export const Footer = () => {
                 </span>
               </Link>
               <p className="text-gray-400 text-sm">
-                Videoprodukce z Plzně pro firmy a značky.
-                Natočíme, sestříháme a dodáme videa, která prodávají.
+                Videoprodukce z Plzně pro firmy, podnikatele i ty, kdo
+                s podnikáním teprve začínají. Natočíme, sestříháme a dodáme
+                videa, která prodávají.
               </p>
             </div>
 
@@ -133,10 +134,6 @@ export const Footer = () => {
             >
               {lowPerf ? 'Zapnout animace' : 'Verze bez animací'}
             </button>
-            <span className="hidden sm:inline text-gray-700">•</span>
-            <Link to="/asperrolabs" className="hover:text-cyan-400 transition-colors">
-              AsperroLabs
-            </Link>
           </div>
         </div>
       </Container>

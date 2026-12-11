@@ -68,7 +68,6 @@ const MemberCircle = ({ member, index }: { member: TeamMember; index: number }) 
         )}
 
         <h2 className="text-xl md:text-2xl font-bold font-display mt-5">{member.name}</h2>
-        <p className="text-gray-500 text-sm mt-1">{member.age} let</p>
 
         <span
           className={`inline-flex items-center gap-1.5 mt-3 text-sm ${accent.text}`}

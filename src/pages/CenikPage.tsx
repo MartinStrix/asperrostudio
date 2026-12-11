@@ -1,12 +1,11 @@
 import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRightIcon, CheckIcon, CalculatorIcon } from '@heroicons/react/24/outline';
+import { ArrowRightIcon, CalculatorIcon } from '@heroicons/react/24/outline';
 import { Container } from '../components/common/Container';
 import { AnimatedBackground } from '../components/common/AnimatedBackground';
 import { SEO } from '../components/common/SEO';
 import { PageBadge } from '../components/common/PageBadge';
-import { findPromoCode, PromoCode } from '../data/pricing';
 
 // ============================================================
 //  CENÍK / POPTÁVKA BEZ BARIÉR
@@ -69,26 +68,12 @@ export const CenikPage = () => {
   const [email, setEmail] = useState('');
   const [instagram, setInstagram] = useState('');
   const [budget, setBudget] = useState('');
-  const [promoInput, setPromoInput] = useState('');
-  const [promo, setPromo] = useState<PromoCode | null>(null);
-  const [promoError, setPromoError] = useState(false);
   const [note, setNote] = useState('');
 
   const toggleService = (id: string) =>
     setServices((prev) =>
       prev.includes(id) ? prev.filter((s) => s !== id) : [...prev, id]
     );
-
-  const applyPromo = () => {
-    const found = findPromoCode(promoInput);
-    if (found) {
-      setPromo(found);
-      setPromoError(false);
-    } else {
-      setPromo(null);
-      setPromoError(true);
-    }
-  };
 
   // Orientační souhrn cen podle vybraných služeb
   const priceHint = useMemo(() => {
@@ -109,7 +94,6 @@ export const CenikPage = () => {
     if (email.trim()) lines.push(`• E-mail: ${email.trim()}`);
     if (instagram.trim()) lines.push(`• Instagram: ${instagram.trim()}`);
     if (budget) lines.push(`• Rozpočet zhruba: ${budget}`);
-    if (promo) lines.push(`• Slevový kód: ${promo.code} (−${promo.discountPercent} %)`);
     if (note.trim()) {
       lines.push('', note.trim());
     }
@@ -281,68 +265,9 @@ export const CenikPage = () => {
               </div>
             </div>
 
-            {/* Slevový kód */}
-            <div className="p-6 md:p-7 rounded-2xl bg-white/5 border border-white/10">
-              <FieldLabel n={8}>Slevový kód (nepovinné)</FieldLabel>
-              {promo ? (
-                <div className="flex items-center justify-between gap-3">
-                  <span className="inline-flex items-center gap-2 text-green-400 font-medium">
-                    <CheckIcon className="w-5 h-5" />
-                    {promo.code} — sleva {promo.discountPercent} %
-                    {promo.label ? ` (${promo.label})` : ''}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setPromo(null);
-                      setPromoInput('');
-                    }}
-                    className="text-gray-500 hover:text-white text-sm underline transition-colors"
-                  >
-                    Odebrat
-                  </button>
-                </div>
-              ) : (
-                <>
-                  <div className="flex gap-3">
-                    <input
-                      type="text"
-                      value={promoInput}
-                      onChange={(e) => {
-                        setPromoInput(e.target.value);
-                        setPromoError(false);
-                      }}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') {
-                          e.preventDefault();
-                          applyPromo();
-                        }
-                      }}
-                      placeholder="Kód z akce nebo voucher…"
-                      maxLength={30}
-                      className={inputCls}
-                    />
-                    <button
-                      type="button"
-                      onClick={applyPromo}
-                      disabled={promoInput.trim().length === 0}
-                      className="shrink-0 self-end mb-1 px-5 py-2 rounded-full text-sm font-semibold text-white bg-white/10 border border-white/20 hover:border-cyan-400 hover:text-cyan-400 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
-                    >
-                      Uplatnit
-                    </button>
-                  </div>
-                  {promoError && (
-                    <p className="text-pink-400 text-sm mt-2">
-                      Tento kód neznáme. Zkontrolujte prosím překlepy.
-                    </p>
-                  )}
-                </>
-              )}
-            </div>
-
             {/* Zpráva */}
             <div className="p-6 md:p-7 rounded-2xl bg-white/5 border border-white/10">
-              <FieldLabel n={9}>Ještě pár slov</FieldLabel>
+              <FieldLabel n={8}>Ještě pár slov</FieldLabel>
               <textarea
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
@@ -391,16 +316,10 @@ export const CenikPage = () => {
                 ))
               )}
             </div>
-            <div className="text-sm py-3 border-b border-white/10 flex justify-between gap-3">
+            <div className="text-sm py-3 flex justify-between gap-3">
               <span className="text-gray-500">Rozpočet</span>
               <span className={budget ? 'text-white font-medium text-right' : 'text-gray-600'}>
                 {budget || '—'}
-              </span>
-            </div>
-            <div className="text-sm py-3 flex justify-between gap-3">
-              <span className="text-gray-500">Sleva</span>
-              <span className={promo ? 'text-green-400 font-medium' : 'text-gray-600'}>
-                {promo ? `${promo.code} · −${promo.discountPercent} %` : '—'}
               </span>
             </div>
             <p className="text-gray-600 text-[11px] mt-2">
@@ -419,7 +338,6 @@ export const CenikPage = () => {
                 <p className="text-[11px] text-gray-500 truncate">
                   {services.length}× služba
                   {budget ? ` · ${budget}` : ''}
-                  {promo ? ` · −${promo.discountPercent} %` : ''}
                 </p>
                 <p className="text-sm font-semibold bg-gradient-to-r from-cyan-400 to-pink-500 bg-clip-text text-transparent">
                   Konzultace zdarma · ceny "od"

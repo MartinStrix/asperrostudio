@@ -105,7 +105,6 @@ export const TeamMemberPage = () => {
                 {member.name}
               </h1>
               <p className={`${accent.text} font-medium mt-1`}>{member.role}</p>
-              <p className="text-gray-500 text-sm mt-0.5">{member.age} let</p>
               {member.ico && (
                 <p className="text-gray-500 text-sm mt-1">IČO: {member.ico}</p>
               )}

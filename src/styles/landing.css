@@ -365,3 +365,11 @@ html{scroll-behavior:smooth}
 .landing .showreel-meta{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 22px;flex-wrap:wrap}
 .landing .showreel-meta small{color:var(--fg-mute)}
 .landing .testimonial-quote{font-size:1.05rem;line-height:1.6;color:var(--fg);margin-bottom:14px}
+
+/* ---------- jemné plovoucí záře v pozadí sekce (jako u FAQ) ---------- */
+.landing .sec-blobs{position:absolute;inset:0;overflow:hidden;z-index:0;pointer-events:none;opacity:.32}
+.landing .sec-blobs i{position:absolute;left:var(--tx);top:var(--ty);width:var(--s);height:var(--s);border-radius:50%;
+  background:radial-gradient(circle at 34% 30%,rgba(34,211,238,.45),rgba(192,132,252,.28) 58%,rgba(244,114,182,.12) 78%);
+  filter:blur(46px);animation:drift 26s ease-in-out infinite;animation-delay:var(--d)}
+.landing #proc-blem > .wrap{position:relative;z-index:1}
+html.low-perf .landing .sec-blobs i{animation:none}

@@ -16,8 +16,8 @@ import '../styles/landing.css';
 //  staticky (řeší landing.css).
 // ============================================================
 
-// Odkaz na showreel (YouTube). Dokud je prázdný, sekce Ukázka se nezobrazuje
-// a „Podívat se na práci" vede do portfolia — žádné prázdné okno.
+// Odkaz na showreel (YouTube). Dokud je prázdný, zobrazuje se místo
+// „Showreel připravujeme" s proklikem do portfolia.
 const SHOWREEL_URL = '';
 
 export const Home = () => {
@@ -33,7 +33,7 @@ export const Home = () => {
     <>
       <SEO
         title="AsperroStudio – videa, která prodávají"
-        description="Videoprodukce z Plzně, která prodává. Firemní a reklamní videa, reels, letecké záběry z dronu, web design i AI řešení — vše pod jednou střechou. Konzultace zdarma."
+        description="Videoprodukce z Plzně pro firmy, podnikatele i ty, kdo s podnikáním teprve začínají. Firemní a reklamní videa, reels, letecké záběry z dronu, web design i AI řešení. Konzultace zdarma."
       />
       <div className="landing">
 
@@ -78,26 +78,21 @@ export const Home = () => {
 
     <div className="acts">
       <div className="act act-1" id="act1">
-        <span className="eyebrow slate"><i className="dot"></i> Videoprodukce &nbsp;·&nbsp; <b>Plzeň a celá ČR</b></span>
         <h1>Videa, která<br /><span className="grad-text">prodávají.</span></h1>
         <p>Natočíme, sestříháme a odevzdáme video, po kterém se vám ozve zákazník. Ne jen hezké záběry do šuplíku.</p>
         <div className="cta-row">
           <Link className="btn btn-primary" to="/kontakt">Chci nezávaznou kalkulaci
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></Link>
-          {SHOWREEL_URL
-            ? <a className="btn btn-ghost" href="#prace">Podívat se na práci</a>
-            : <Link className="btn btn-ghost" to="/portfolio">Podívat se na práci</Link>}
+          <a className="btn btn-ghost" href="#prace">Podívat se na práci</a>
         </div>
       </div>
 
       <div className="act act-2" id="act2">
-        <span className="eyebrow slate">Jeden tým &nbsp;·&nbsp; <b>od nápadu po master</b></span>
         <h2>Kamera, dron, střih,<br />barvy i zvuk.</h2>
         <p>Nepředáváme vás mezi třemi dodavateli. Všechno vzniká u nás — takže termín drží a výsledek má jednotný rukopis.</p>
       </div>
 
       <div className="act act-3" id="act3">
-        <span className="eyebrow slate">Další krok &nbsp;·&nbsp; <b>15 minut hovoru</b></span>
         <h2>Konzultace je zdarma<br />a nezávazná.</h2>
         <p>Řekneme vám rovnou, jestli vám video pomůže — a kolik bude stát. Bez zbytečných schůzek.</p>
         <div className="cta-row">
@@ -136,15 +131,20 @@ export const Home = () => {
 <section className="strip" aria-label="Klíčové informace">
   <div className="strip-in">
     <div className="strip-item"><b>od 250 Kč</b><small>střih reelu z vašeho materiálu</small></div>
-    <div className="strip-item"><b>Zdarma</b><small>první konzultace</small></div>
+    <div className="strip-item"><b>Zdarma</b><small>nezávazná konzultace</small></div>
     <div className="strip-item"><b>Kamera + dron</b><small>vlastní technika</small></div>
     <div className="strip-item"><b>DaVinci Resolve</b><small>studio postprodukce</small></div>
   </div>
 </section>
 <section className="section" id="proc-blem">
+  <div className="sec-blobs" aria-hidden="true">
+    <i style={{ '--s': '320px', '--tx': '4%', '--ty': '8%', '--d': '0s' } as React.CSSProperties}></i>
+    <i style={{ '--s': '240px', '--tx': '42%', '--ty': '-4%', '--d': '-6s' } as React.CSSProperties}></i>
+    <i style={{ '--s': '360px', '--tx': '72%', '--ty': '34%', '--d': '-11s' } as React.CSSProperties}></i>
+    <i style={{ '--s': '260px', '--tx': '20%', '--ty': '62%', '--d': '-16s' } as React.CSSProperties}></i>
+  </div>
   <div className="wrap">
     <div className="head rv">
-      <span className="slate">01 &nbsp;·&nbsp; <b>Proč to většinou nefunguje</b></span>
       <h2>Hezké video ještě nic neprodá.</h2>
       <p className="lede">Většina firemních videí selže dřív, než se dostane ke kameře. Tady jsou tři místa, kde se to láme — a jak to řešíme.</p>
     </div>
@@ -214,7 +214,6 @@ export const Home = () => {
 <section className="section" id="sluzby">
   <div className="wrap">
     <div className="head rv">
-      <span className="slate">02 &nbsp;·&nbsp; <b>Co pro vás uděláme</b></span>
       <h2>Čtyři věci, které umíme<br />opravdu dobře.</h2>
       <p className="lede">Nemusíte kombinovat víc dodavatelů. Ať potřebujete jedno video, nebo celou sérii, vzniká všechno na jednom místě.</p>
     </div>
@@ -254,7 +253,6 @@ export const Home = () => {
 <section className="section" id="proces">
   <div className="wrap">
     <div className="head rv">
-      <span className="slate">03 &nbsp;·&nbsp; <b>Jak to probíhá</b></span>
       <h2>Čtyři kroky od prvního<br />hovoru k hotovému videu.</h2>
       <p className="lede">Nemusíte umět nic z videa. Od vás potřebujeme jen vědět, komu chcete co říct — zbytek je na nás.</p>
     </div>
@@ -267,31 +265,40 @@ export const Home = () => {
   </div>
 </section>
 
-{SHOWREEL_URL && (
 <section className="section" id="prace">
   <div className="wrap">
     <div className="head rv">
-      <span className="slate">04 &nbsp;·&nbsp; <b>Ukázka</b></span>
       <h2>Podívejte se, jak to vypadá.</h2>
       <p className="lede">Výběr z toho, co jsme natočili. Celé projekty i jednotlivá videa najdete v portfoliu.</p>
     </div>
-    <div className="rv showreel">
-      <VideoEmbed url={SHOWREEL_URL} title="Showreel AsperroStudio" />
-      <div className="showreel-meta">
-        <div><h3>Showreel</h3><small>Výběr z naší práce</small></div>
-        <Link className="btn btn-ghost" to="/portfolio">Celé portfolio
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></Link>
+    {SHOWREEL_URL ? (
+      <div className="rv showreel">
+        <VideoEmbed url={SHOWREEL_URL} title="Showreel AsperroStudio" />
+        <div className="showreel-meta">
+          <div><h3>Showreel</h3><small>Výběr z naší práce</small></div>
+          <Link className="btn btn-ghost" to="/portfolio">Celé portfolio
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></Link>
+        </div>
       </div>
-    </div>
+    ) : (
+      <Link className="reel rv" to="/portfolio" aria-label="Přejít do portfolia">
+        <i className="sheen"></i><i className="scan"></i>
+        <span className="slot">Showreel připravujeme</span>
+        <span className="reel-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>
+        <div className="reel-meta">
+          <div><h3>Showreel</h3><small>Výběr z naší práce</small></div>
+          <span className="btn btn-ghost">Celé portfolio
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+      </Link>
+    )}
   </div>
 </section>
-)}
 
 {TESTIMONIALS.length > 0 && (
 <section className="section" id="reference">
   <div className="wrap">
     <div className="head rv">
-      <span className="slate">Reference &nbsp;·&nbsp; <b>Co říkají klienti</b></span>
       <h2>Nemusíte věřit nám.<br />Věřte jim.</h2>
     </div>
     <div className="svc rv">
@@ -310,7 +317,6 @@ export const Home = () => {
 <section className="section" id="cenik">
   <div className="wrap">
     <div className="head rv">
-      <span className="slate">05 &nbsp;·&nbsp; <b>Ceník</b></span>
       <h2>Víte, do čeho jdete.</h2>
       <p className="lede">Ceny jsou orientační a vždy „od“ — finální částku řekneme na konzultaci zdarma, když známe rozsah. Žádné skryté položky.</p>
     </div>
@@ -352,18 +358,17 @@ export const Home = () => {
         <Link className="btn btn-ghost" to="/cenik">Domluvit podmínky</Link>
       </article>
     </div>
-    <p className="note">
-      {COMPANY_INFO.vatPayer === false && <>Nejsme plátci DPH — uvedené ceny jsou konečné · </>}
-      {COMPANY_INFO.vatPayer === true && <>Ceny jsou uvedeny bez DPH · </>}
-      Konzultace a kalkulace je zdarma a nezávazná
-    </p>
+    {COMPANY_INFO.vatPayer !== null && (
+      <p className="note">
+        {COMPANY_INFO.vatPayer ? 'Ceny jsou uvedeny bez DPH' : 'Nejsme plátci DPH — uvedené ceny jsou konečné'}
+      </p>
+    )}
   </div>
 </section>
 
 <section className="section" id="faq">
   <div className="wrap">
     <div className="head rv">
-      <span className="slate">06 &nbsp;·&nbsp; <b>Časté dotazy</b></span>
       <h2>Na co se ptáte nejčastěji.</h2>
     </div>
     <div className="lq rv">
@@ -406,7 +411,6 @@ export const Home = () => {
 
 <section className="section final" id="pojdme">
   <div className="wrap final-in rv">
-    <span className="slate">07 &nbsp;·&nbsp; <b>Pojďme do toho</b></span>
     <h2>Konzultace je zdarma.<br /><span className="grad-text">Kalkulace taky.</span></h2>
     <p className="lede">Napište pár vět o projektu. Ozveme se obvykle do jednoho pracovního dne a rovnou řekneme, co to bude stát a kdy to stihneme.</p>
     <div className="cta-row">
@@ -414,7 +418,6 @@ export const Home = () => {
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></Link>
       <Link className="btn btn-ghost" to="/cenik">Prohlédnout ceník</Link>
     </div>
-    <p className="note" style={{ marginTop: '6px' } as React.CSSProperties}>Bez závazků · Bez zbytečných schůzek · Odpověď do jednoho pracovního dne</p>
   </div>
 </section>
 </main>
