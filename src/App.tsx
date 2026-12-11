@@ -6,7 +6,6 @@ import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { SkipLink } from './components/common/SkipLink';
 import { ScrollToTop } from './components/common/ScrollToTop';
 import { CookieBanner } from './components/common/CookieBanner';
-import { PromoPopup } from './components/common/PromoPopup';
 import { Footer } from './components/layout/Footer';
 import { PerformanceToggle } from './components/common/PerformanceToggle';
 import { ScrollProgress } from './components/common/ScrollProgress';
@@ -112,7 +111,6 @@ const AnimatedRoutes = () => {
         <Footer />
         <SiteProgress />
         <CookieBanner />
-        <PromoPopup />
         <PerformanceToggle />
       </main>
     </>

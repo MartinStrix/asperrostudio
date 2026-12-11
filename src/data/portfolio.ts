@@ -12,6 +12,6 @@ export const portfolioItems: PortfolioItem[] = [
     title: 'Ukázka naší práce',
     category: 'showcase',
     videoUrl: 'https://www.youtube.com/watch?v=uTmfflJWOvM',
-    description: 'Profesionální video produkce od AsperroStudio',
+    description: 'Profesionální videoprodukce od AsperroStudio',
   },
 ];

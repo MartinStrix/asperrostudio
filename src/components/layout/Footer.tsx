@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { Container } from '../common/Container';
 import { openCookieSettings } from '../../utils/cookieConsent';
 import { useLowPerf, setLowPerf } from '../../utils/performanceMode';
-import { NAV_LINKS, SOCIAL_LINKS, CONTACT_INFO } from '../../utils/constants';
+import { NAV_LINKS, SOCIAL_LINKS, CONTACT_INFO, COMPANY_INFO, telHref } from '../../utils/constants';
 
 export const Footer = () => {
   const currentYear = new Date().getFullYear();
@@ -22,8 +22,8 @@ export const Footer = () => {
                 </span>
               </Link>
               <p className="text-gray-400 text-sm">
-                Profesionální video produkce pro vaše projekty.
-                Tvoříme videa, která zaujmou.
+                Videoprodukce z Plzně pro firmy a značky.
+                Natočíme, sestříháme a dodáme videa, která prodávají.
               </p>
             </div>
 
@@ -53,6 +53,13 @@ export const Footer = () => {
                     {CONTACT_INFO.email}
                   </a>
                 </li>
+                {CONTACT_INFO.phone && (
+                  <li>
+                    <a href={telHref(CONTACT_INFO.phone)} className="hover:text-cyan-400 transition-colors">
+                      {CONTACT_INFO.phone}
+                    </a>
+                  </li>
+                )}
               </ul>
 
               {/* Social Icons */}
@@ -98,7 +105,13 @@ export const Footer = () => {
           </div>
 
           {/* Copyright */}
-          <div className="mt-5 pt-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-4 text-sm text-gray-500 text-center">
+          <p className="mt-5 text-center text-xs text-gray-600 leading-relaxed">
+            Provozovatel: {COMPANY_INFO.owner} · IČO {COMPANY_INFO.ico}
+            {COMPANY_INFO.address && <> · {COMPANY_INFO.address}</>}
+            <br />
+            {COMPANY_INFO.registry}
+          </p>
+          <div className="mt-3 pt-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-4 text-sm text-gray-500 text-center">
             <p>&copy; {currentYear} AsperroStudio. Všechna práva vyhrazena.</p>
             <span className="hidden sm:inline text-gray-700">•</span>
             <Link to="/cookies" className="hover:text-white transition-colors">

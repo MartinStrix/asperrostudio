@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { EnvelopeIcon, CheckCircleIcon, ExclamationCircleIcon } from '@heroicons/react/24/outline';
+import { EnvelopeIcon, PhoneIcon, CheckCircleIcon, ExclamationCircleIcon } from '@heroicons/react/24/outline';
 import { Container } from '../components/common/Container';
 import { AnimatedBackground } from '../components/common/AnimatedBackground';
 import { PageBadge } from '../components/common/PageBadge';
 import { Button } from '../components/common/Button';
-import { CONTACT_INFO, SOCIAL_LINKS } from '../utils/constants';
+import { CONTACT_INFO, SOCIAL_LINKS, telHref } from '../utils/constants';
 import { useContactForm } from '../hooks/useContactForm';
 import { SEO } from '../components/common/SEO';
 
@@ -258,6 +258,25 @@ export const KontaktPage = () => {
                   </a>
                 </div>
               </div>
+
+              {/* Telefon (zobrazí se, až bude vyplněný v constants.ts) */}
+              {CONTACT_INFO.phone && (
+                <div className="flex items-start gap-4">
+                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-cyan-400 to-pink-500 flex items-center justify-center flex-shrink-0">
+                    <PhoneIcon className="w-6 h-6 text-white" aria-hidden="true" />
+                  </div>
+                  <div>
+                    <h4 className="font-semibold text-white mb-1">Telefon</h4>
+                    <a
+                      href={telHref(CONTACT_INFO.phone)}
+                      className="text-gray-400 hover:text-cyan-400 transition-colors"
+                    >
+                      {CONTACT_INFO.phone}
+                    </a>
+                    <p className="text-gray-500 text-xs mt-0.5">Konzultaci klidně rovnou po telefonu.</p>
+                  </div>
+                </div>
+              )}
 
               {/* Social Links */}
               <div>

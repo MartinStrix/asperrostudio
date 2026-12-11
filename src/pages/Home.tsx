@@ -1,6 +1,9 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { SEO } from '../components/common/SEO';
+import { VideoEmbed } from '../components/common/VideoEmbed';
+import { CONTACT_INFO, COMPANY_INFO, telHref } from '../utils/constants';
+import { TESTIMONIALS } from '../data/testimonials';
 import { useLowPerf } from '../utils/performanceMode';
 import { initLanding } from '../lib/landingCore';
 import '../styles/landing.css';
@@ -12,6 +15,10 @@ import '../styles/landing.css';
 //  V úsporném režimu se skript nespouští a stránka se poskládá
 //  staticky (řeší landing.css).
 // ============================================================
+
+// Odkaz na showreel (YouTube). Dokud je prázdný, sekce Ukázka se nezobrazuje
+// a „Podívat se na práci" vede do portfolia — žádné prázdné okno.
+const SHOWREEL_URL = '';
 
 export const Home = () => {
   const lowPerf = useLowPerf();
@@ -26,7 +33,7 @@ export const Home = () => {
     <>
       <SEO
         title="AsperroStudio – videa, která prodávají"
-        description="Videoprodukce, která prodává. Firemní a reklamní videa, reels, svatby i letecké záběry z dronu — vše pod jednou střechou. Konzultace zdarma, reels od 250 Kč."
+        description="Videoprodukce z Plzně, která prodává. Firemní a reklamní videa, reels, letecké záběry z dronu, web design i AI řešení — vše pod jednou střechou. Konzultace zdarma."
       />
       <div className="landing">
 
@@ -77,7 +84,9 @@ export const Home = () => {
         <div className="cta-row">
           <Link className="btn btn-primary" to="/kontakt">Chci nezávaznou kalkulaci
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></Link>
-          <a className="btn btn-ghost" href="#prace">Podívat se na práci</a>
+          {SHOWREEL_URL
+            ? <a className="btn btn-ghost" href="#prace">Podívat se na práci</a>
+            : <Link className="btn btn-ghost" to="/portfolio">Podívat se na práci</Link>}
         </div>
       </div>
 
@@ -93,6 +102,9 @@ export const Home = () => {
         <p>Řekneme vám rovnou, jestli vám video pomůže — a kolik bude stát. Bez zbytečných schůzek.</p>
         <div className="cta-row">
           <Link className="btn btn-primary" to="/kontakt">Napsat nám</Link>
+          {CONTACT_INFO.phone && (
+            <a className="btn btn-ghost" href={telHref(CONTACT_INFO.phone)}>Zavolat {CONTACT_INFO.phone}</a>
+          )}
           <a className="btn btn-ghost" href="#cenik">Prohlédnout ceník</a>
         </div>
       </div>
@@ -123,7 +135,7 @@ export const Home = () => {
 
 <section className="strip" aria-label="Klíčové informace">
   <div className="strip-in">
-    <div className="strip-item"><b>od 250 Kč</b><small>za jeden reel</small></div>
+    <div className="strip-item"><b>od 250 Kč</b><small>střih reelu z vašeho materiálu</small></div>
     <div className="strip-item"><b>Zdarma</b><small>první konzultace</small></div>
     <div className="strip-item"><b>Kamera + dron</b><small>vlastní technika</small></div>
     <div className="strip-item"><b>DaVinci Resolve</b><small>studio postprodukce</small></div>
@@ -202,7 +214,7 @@ export const Home = () => {
 <section className="section" id="sluzby">
   <div className="wrap">
     <div className="head rv">
-      <span className="slate">02 &nbsp;·&nbsp; <b>Co pro vás natočíme</b></span>
+      <span className="slate">02 &nbsp;·&nbsp; <b>Co pro vás uděláme</b></span>
       <h2>Čtyři věci, které umíme<br />opravdu dobře.</h2>
       <p className="lede">Nemusíte kombinovat víc dodavatelů. Ať potřebujete jedno video, nebo celou sérii, vzniká všechno na jednom místě.</p>
     </div>
@@ -219,14 +231,14 @@ export const Home = () => {
         <h3>Reels &amp; social videa</h3>
         <p>Krátká vertikální videa v sérii. Titulky, rytmus, hook v prvních vteřinách. Ideální, když potřebujete obsah pravidelně.</p>
         <div className="tags"><span className="tag">9:16</span><span className="tag">titulky</span><span className="tag">série</span><span className="tag">hook</span></div>
-        <div className="price"><b>od 250 Kč</b> za video</div>
+        <div className="price"><b>od 250 Kč</b> střih z vašeho materiálu · s natáčením na míru</div>
       </article>
       <article className="card">
-        <div className="ico"><svg viewBox="0 0 24 24"><path d="M4 8.5h16v11H4z"/><path d="M4 8.5l4-5h8l4 5"/><circle cx="12" cy="14" r="3"/></svg></div>
-        <h3>Svatební video</h3>
-        <p>Den, který se neopakuje, natočený nenápadně. Sestřih, který si pustíte i za deset let — a delší záznam k němu.</p>
-        <div className="tags"><span className="tag">celý den</span><span className="tag">dron</span><span className="tag">zvuk z obřadu</span></div>
-        <div className="price"><b>Cena na míru</b> podle termínu</div>
+        <div className="ico"><svg viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="14" rx="2.5"/><path d="M2.5 8h19M8 21h8M12 18v3"/></svg></div>
+        <h3>Web design &amp; AI řešení</h3>
+        <p>Web, na který vaše video přivede zákazníky — a chytré automatizace, které vám ušetří rutinu. Navazuje na video, ne vedle něj.</p>
+        <div className="tags"><span className="tag">weby</span><span className="tag">landing pages</span><span className="tag">AI automatizace</span></div>
+        <div className="price"><b>Cena na míru</b> podle rozsahu</div>
       </article>
       <article className="card">
         <div className="ico"><svg viewBox="0 0 24 24"><path d="M12 9.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5z"/><path d="M9.8 9.8L5.5 5.5M14.2 9.8l4.3-4.3M9.8 14.2l-4.3 4.3M14.2 14.2l4.3 4.3"/></svg></div>
@@ -255,25 +267,45 @@ export const Home = () => {
   </div>
 </section>
 
+{SHOWREEL_URL && (
 <section className="section" id="prace">
   <div className="wrap">
     <div className="head rv">
       <span className="slate">04 &nbsp;·&nbsp; <b>Ukázka</b></span>
       <h2>Podívejte se, jak to vypadá.</h2>
-      <p className="lede">Devadesát vteřin z toho, co jsme natočili. Celé projekty i jednotlivá videa najdete v portfoliu.</p>
+      <p className="lede">Výběr z toho, co jsme natočili. Celé projekty i jednotlivá videa najdete v portfoliu.</p>
     </div>
-    <Link className="reel rv" to="/portfolio" aria-label="Přehrát showreel">
-      <i className="sheen"></i><i className="scan"></i>
-      <span className="slot">Místo pro upoutávkové video</span>
-      <span className="reel-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>
-      <div className="reel-meta">
-        <div><h3>Showreel</h3><small>Výběr z naší práce &nbsp;·&nbsp; 90 s &nbsp;·&nbsp; 4K</small></div>
-        <span className="btn btn-ghost">Celé portfolio
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    <div className="rv showreel">
+      <VideoEmbed url={SHOWREEL_URL} title="Showreel AsperroStudio" />
+      <div className="showreel-meta">
+        <div><h3>Showreel</h3><small>Výběr z naší práce</small></div>
+        <Link className="btn btn-ghost" to="/portfolio">Celé portfolio
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></Link>
       </div>
-    </Link>
+    </div>
   </div>
 </section>
+)}
+
+{TESTIMONIALS.length > 0 && (
+<section className="section" id="reference">
+  <div className="wrap">
+    <div className="head rv">
+      <span className="slate">Reference &nbsp;·&nbsp; <b>Co říkají klienti</b></span>
+      <h2>Nemusíte věřit nám.<br />Věřte jim.</h2>
+    </div>
+    <div className="svc rv">
+      {TESTIMONIALS.map((t) => (
+        <article className="card" key={t.name}>
+          <p className="testimonial-quote">„{t.quote}“</p>
+          {t.result && <div className="tags"><span className="tag">{t.result}</span></div>}
+          <div className="price"><b>{t.name}</b> {t.company}</div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+)}
 
 <section className="section" id="cenik">
   <div className="wrap">
@@ -284,9 +316,10 @@ export const Home = () => {
     </div>
     <div className="plans rv">
       <article className="plan">
-        <h3>Reel</h3>
+        <h3>Střih reelu</h3>
         <div className="amt">250 Kč <em>/ video · od</em></div>
         <ul>
+          <li><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg>Střih vašeho natočeného materiálu</li>
           <li><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg>Jedno vertikální video 9:16</li>
           <li><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg>Střih, titulky, hudba</li>
           <li><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg>Barevné sladění</li>
@@ -319,7 +352,11 @@ export const Home = () => {
         <Link className="btn btn-ghost" to="/cenik">Domluvit podmínky</Link>
       </article>
     </div>
-    <p className="note">Všechny ceny jsou bez DPH · Konzultace a kalkulace je zdarma a nezávazná</p>
+    <p className="note">
+      {COMPANY_INFO.vatPayer === false && <>Nejsme plátci DPH — uvedené ceny jsou konečné · </>}
+      {COMPANY_INFO.vatPayer === true && <>Ceny jsou uvedeny bez DPH · </>}
+      Konzultace a kalkulace je zdarma a nezávazná
+    </p>
   </div>
 </section>
 
@@ -340,7 +377,7 @@ export const Home = () => {
       <div className="lq-list">
         <div className="lq-item" style={{ '--md': '-1.7s' } as React.CSSProperties}>
           <button className="lq-q" type="button" id="q1" aria-expanded="false" aria-controls="a1"><span>Kolik bude moje video stát?</span><i className="drop" aria-hidden="true"></i></button>
-          <div className="lq-a" id="a1" role="region" aria-labelledby="q1"><div><p>Záleží na délce natáčení a náročnosti postprodukce. Reels začínají na 250 Kč za video, u firemních videí cenu spočítáme podle rozsahu. Kalkulace je zdarma a nezávazná — dozvíte se konkrétní číslo, ne rozpětí.</p></div></div>
+          <div className="lq-a" id="a1" role="region" aria-labelledby="q1"><div><p>Záleží na délce natáčení a náročnosti postprodukce. Samotný střih reelu z vašeho materiálu začíná na 250 Kč, s naším natáčením počítáme podle rozsahu; u firemních videí cenu spočítáme podle rozsahu. Kalkulace je zdarma a nezávazná — dozvíte se konkrétní číslo, ne rozpětí.</p></div></div>
         </div>
         <div className="lq-item" style={{ '--md': '-3.4s' } as React.CSSProperties}>
           <button className="lq-q" type="button" id="q2" aria-expanded="false" aria-controls="a2"><span>Jak dlouho to celé trvá?</span><i className="drop" aria-hidden="true"></i></button>
@@ -351,8 +388,8 @@ export const Home = () => {
           <div className="lq-a" id="a3" role="region" aria-labelledby="q3"><div><p>Ne. Stačí, když nám řeknete, komu chcete co sdělit a čeho chcete dosáhnout. Scénář, lokace i harmonogram připravíme my a předem vám je pošleme ke schválení.</p></div></div>
         </div>
         <div className="lq-item" style={{ '--md': '-6.8s' } as React.CSSProperties}>
-          <button className="lq-q" type="button" id="q4" aria-expanded="false" aria-controls="a4"><span>Vyjedete i mimo Prahu?</span><i className="drop" aria-hidden="true"></i></button>
-          <div className="lq-a" id="a4" role="region" aria-labelledby="q4"><div><p>Ano, vyjíždíme prakticky kamkoliv po České republice — s kamerou i dronem. Cestovné si vyjasníme předem, aby vás nic nepřekvapilo na faktuře.</p></div></div>
+          <button className="lq-q" type="button" id="q4" aria-expanded="false" aria-controls="a4"><span>Vyjedete i mimo Plzeň?</span><i className="drop" aria-hidden="true"></i></button>
+          <div className="lq-a" id="a4" role="region" aria-labelledby="q4"><div><p>Ano. Sídlíme v Plzni, ale vyjíždíme prakticky kamkoliv po České republice — s kamerou i dronem. Cestovné si vyjasníme předem, aby vás nic nepřekvapilo na faktuře.</p></div></div>
         </div>
         <div className="lq-item" style={{ '--md': '-8.5s' } as React.CSSProperties}>
           <button className="lq-q" type="button" id="q5" aria-expanded="false" aria-controls="a5"><span>Co když se mi výsledek nebude líbit?</span><i className="drop" aria-hidden="true"></i></button>

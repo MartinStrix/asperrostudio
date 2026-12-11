@@ -23,8 +23,8 @@ interface ServiceOption {
 }
 
 const SERVICES: ServiceOption[] = [
-  { id: 'edit', label: 'Video edit / střih', price: 'od 250 Kč za video' },
-  { id: 'reels', label: 'Reels & social videa', price: 'od 250 Kč za video' },
+  { id: 'edit', label: 'Video edit / střih', price: 'od 250 Kč za krátké video' },
+  { id: 'reels', label: 'Reels & social videa', price: 'od 250 Kč za střih dodaného materiálu' },
   { id: 'reklama', label: 'Reklamní video', price: 'od 7 500 Kč' },
   { id: 'firemni', label: 'Firemní video', price: 'od 4 500 Kč' },
   { id: 'svatba', label: 'Svatební video', price: 'od 10 000 Kč' },

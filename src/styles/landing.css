@@ -64,7 +64,8 @@ html{scroll-behavior:smooth}
 @media(max-width:520px){.nav .btn-primary{display:none}}
 
 /* ---------- HERO / 3D ---------- */
-.hero{height:360vh;position:relative}
+.hero{height:250vh;position:relative}
+@media(max-width:760px){.hero{height:190vh}}
 .hero-sticky{position:sticky;top:0;height:100svh;min-height:600px;overflow:hidden;display:grid;place-items:center}
 .scene{position:absolute;inset:0;perspective:900px;perspective-origin:50% 46%;overflow:hidden}
 .tunnel{position:absolute;inset:0;transform-style:preserve-3d}
@@ -358,3 +359,9 @@ html.low-perf .landing .steps > *{opacity:1;transform:none}
 /* plynulé sjíždění na kotvy (Služby, Ceník…) */
 html{scroll-behavior:smooth}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* ---------- showreel (skutečné video) a reference ---------- */
+.landing .showreel{border:1px solid var(--line-soft);border-radius:22px;overflow:hidden;background:var(--bg-2)}
+.landing .showreel-meta{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 22px;flex-wrap:wrap}
+.landing .showreel-meta small{color:var(--fg-mute)}
+.landing .testimonial-quote{font-size:1.05rem;line-height:1.6;color:var(--fg);margin-bottom:14px}
