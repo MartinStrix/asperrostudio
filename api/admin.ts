@@ -81,6 +81,27 @@ function isReadOnly(u: User): boolean {
   return list.includes(emailOf(u));
 }
 
+/** Přesný důvod, proč přihlášení není nastavené (bez prozrazení hodnot). */
+function configProblem(): string | null {
+  const raw = process.env.ADMIN_USERS;
+  if (!raw || !raw.trim()) return 'Ve Vercelu chybí proměnná ADMIN_USERS (nebo není pro Production).';
+  let list: unknown;
+  try {
+    list = JSON.parse(raw);
+  } catch {
+    const t = raw.trim();
+    return `ADMIN_USERS není platný seznam z generátoru (začíná „${t.slice(0, 2)}…“, má začínat „[{“). Vlož ho znovu tlačítkem Kopírovat.`;
+  }
+  if (!Array.isArray(list)) return 'ADMIN_USERS musí začínat „[“ – vlož celý obsah pole z generátoru.';
+  const valid = users() || [];
+  if (!valid.length) return 'ADMIN_USERS neobsahuje žádného platného uživatele – vygeneruj ho znovu.';
+  const s = process.env.SESSION_SECRET;
+  if (!s || !s.trim()) return 'Ve Vercelu chybí proměnná SESSION_SECRET (nebo není pro Production).';
+  if (s.trim().startsWith('[')) return 'SESSION_SECRET obsahuje seznam uživatelů – hodnoty ADMIN_USERS a SESSION_SECRET jsou nejspíš prohozené.';
+  if (s.length < 32) return `SESSION_SECRET je moc krátký (${s.length} znaků, potřeba aspoň 32) – vlož ho znovu z generátoru.`;
+  return null;
+}
+
 function secret(): string | null {
   const s = process.env.SESSION_SECRET;
   return s && s.length >= 32 ? s : null;
@@ -307,7 +328,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const list = users();
     const key = secret();
     if (!list || !list.length || !key)
-      return json(res, 503, { ok: false, error: 'Přihlašování není na serveru nastavené (ADMIN_USERS / SESSION_SECRET).' });
+      return json(res, 503, { ok: false, error: configProblem() || 'Přihlašování není na serveru nastavené (ADMIN_USERS / SESSION_SECRET).' });
     if (!kv())
       return json(res, 503, { ok: false, error: 'Chybí databáze pro ověřovací kódy (Upstash Redis ve Vercel Storage).' });
     if (!process.env.RESEND_API_KEY)
