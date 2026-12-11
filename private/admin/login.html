@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0a0a0a">
+<title>Přihlášení · AsperroStudio</title>
+<link rel="icon" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0a;--fg:#f4f4f5;--mute:#a1a1aa;--line:rgba(255,255,255,.09);--c1:#22d3ee;--c2:#c084fc;--c3:#f472b6;--err:#fb7185}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 Inter,system-ui,sans-serif;display:grid;place-items:center;overflow:hidden;-webkit-font-smoothing:antialiased}
+/* pozadí */
+.bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.orb{position:absolute;border-radius:50%;filter:blur(90px);opacity:.38;will-change:transform}
+.o1{width:520px;height:520px;background:var(--c1);top:-160px;left:-120px;animation:d1 22s ease-in-out infinite alternate}
+.o2{width:460px;height:460px;background:var(--c2);bottom:-180px;right:-100px;animation:d2 26s ease-in-out infinite alternate}
+.o3{width:320px;height:320px;background:var(--c3);top:55%;left:55%;opacity:.22;animation:d3 30s ease-in-out infinite alternate}
+@keyframes d1{to{transform:translate(140px,120px) scale(1.15)}}
+@keyframes d2{to{transform:translate(-160px,-90px) scale(1.1)}}
+@keyframes d3{to{transform:translate(-220px,-160px) scale(.85)}}
+.grid{position:absolute;inset:-50%;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:56px 56px;transform:perspective(700px) rotateX(62deg) translateY(-8%);mask-image:radial-gradient(ellipse at 50% 40%,#000 10%,transparent 62%);-webkit-mask-image:radial-gradient(ellipse at 50% 40%,#000 10%,transparent 62%);opacity:.55;animation:gr 14s linear infinite}
+@keyframes gr{to{background-position:0 56px,0 0}}
+.noise{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 40%,rgba(0,0,0,.75))}
+/* karta */
+main{position:relative;z-index:1;width:min(420px,calc(100vw - 32px));animation:in .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes in{from{opacity:0;transform:translateY(18px) scale(.98)}}
+.card{position:relative;padding:36px 32px 28px;border-radius:22px;background:rgba(18,18,20,.72);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);box-shadow:0 30px 80px -20px rgba(0,0,0,.8)}
+.card::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;background:linear-gradient(135deg,rgba(34,211,238,.55),rgba(192,132,252,.15) 40%,rgba(244,114,182,.5));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:26px}
+.brand img{width:44px;height:44px;border-radius:12px}
+.brand b{font:700 18px/1.1 Poppins,sans-serif;letter-spacing:-.01em}
+.brand small{display:block;color:var(--mute);font-size:12px;letter-spacing:.14em;text-transform:uppercase;margin-top:3px}
+h1{font:700 26px/1.15 Poppins,sans-serif;letter-spacing:-.02em;margin-bottom:6px}
+.gt{background:linear-gradient(90deg,var(--c1),var(--c2) 55%,var(--c3));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--mute);font-size:14px;margin-bottom:24px}
+label{display:block;font-size:12.5px;font-weight:600;color:var(--mute);margin:0 0 7px;letter-spacing:.02em}
+.f{margin-bottom:16px;position:relative}
+input{width:100%;height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--fg);font:500 15px Inter,sans-serif;outline:none;transition:border-color .2s,box-shadow .2s,background .2s}
+input:focus{border-color:rgba(34,211,238,.6);box-shadow:0 0 0 4px rgba(34,211,238,.12);background:rgba(255,255,255,.06)}
+input.bad{border-color:rgba(251,113,133,.6)}
+.pw input{padding-right:48px}
+.eye{position:absolute;right:6px;bottom:6px;width:36px;height:36px;border:0;border-radius:9px;background:transparent;color:var(--mute);cursor:pointer;display:grid;place-items:center}
+.eye:hover,.eye:focus-visible{color:var(--fg);background:rgba(255,255,255,.06);outline:none}
+.err{min-height:20px;color:var(--err);font-size:13.5px;margin:2px 0 12px;display:flex;gap:7px;align-items:center}
+.err:empty{visibility:hidden}
+button.go{position:relative;width:100%;height:50px;border:0;border-radius:13px;cursor:pointer;font:600 15px Poppins,sans-serif;color:#0a0a0a;background:linear-gradient(90deg,var(--c1),var(--c2) 55%,var(--c3));background-size:200% 100%;transition:background-position .5s,transform .15s,box-shadow .3s;box-shadow:0 10px 30px -10px rgba(192,132,252,.6)}
+button.go:hover{background-position:100% 0;box-shadow:0 14px 38px -10px rgba(34,211,238,.6)}
+button.go:active{transform:scale(.985)}
+button.go:focus-visible{outline:2px solid #fff;outline-offset:3px}
+button.go[disabled]{cursor:wait;opacity:.85}
+.spin{display:none;width:18px;height:18px;border:2px solid rgba(10,10,10,.25);border-top-color:#0a0a0a;border-radius:50%;animation:sp .7s linear infinite;margin:0 auto}
+button.go[disabled] .spin{display:block}
+button.go[disabled] .t{display:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:20px;font-size:12.5px;color:var(--mute)}
+.foot a{color:var(--mute);text-decoration:none;transition:color .2s}
+.foot a:hover{color:var(--fg)}
+.lock{display:inline-flex;gap:6px;align-items:center}
+.shake{animation:sh .42s}
+@keyframes sh{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.step2{display:none}
+.card.code .step1{display:none}
+.card.code .step2{display:block}
+.codes{display:flex;gap:8px;justify-content:space-between;margin:4px 0 6px}
+.codes input{width:100%;max-width:52px;height:58px;padding:0;text-align:center;font:700 24px/1 'Courier New',monospace;letter-spacing:0}
+.codes input:nth-child(3){margin-right:8px}
+.sent{color:var(--mute);font-size:14px;margin-bottom:20px}
+.sent b{color:var(--fg);font-weight:600}
+.links{justify-content:space-between;gap:12px;margin-top:16px;font-size:13px}
+.card .links{display:none}
+.card.code .links{display:flex}
+.links button{background:none;border:0;padding:0;color:var(--mute);font:500 13px Inter,sans-serif;cursor:pointer;transition:color .2s}
+.links button:hover:not([disabled]){color:var(--c1)}
+.links button[disabled]{opacity:.5;cursor:default}
+.ok{color:#4ade80}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+@media (max-width:420px){.card{padding:28px 22px 22px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><div class="grid"></div><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="noise"></div></div>
+<main>
+  <form class="card" id="f" novalidate>
+    <div class="brand"><img src="data:image/png;base64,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" alt=""><div><b>AsperroStudio</b><small>Administrace</small></div></div>
+    <div class="step1">
+      <h1>Vítej <span class="gt">zpátky</span></h1>
+      <p class="lead">Přihlas se do týmového dashboardu.</p>
+      <div class="f">
+        <label for="u">E-mail</label>
+        <input id="u" name="email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" inputmode="email" required autofocus>
+      </div>
+      <div class="f pw">
+        <label for="p">Heslo</label>
+        <input id="p" name="password" type="password" autocomplete="current-password" required>
+        <button type="button" class="eye" id="eye" aria-label="Zobrazit heslo" aria-pressed="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="step2">
+      <h1>Ověřovací <span class="gt">kód</span></h1>
+      <p class="sent">Poslali jsme 6místný kód na <b id="to">tvůj e-mail</b>. Platí 10 minut.</p>
+      <div class="codes" id="codes" role="group" aria-label="Ověřovací kód">
+        <input inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="Číslice 1">
+        <input inputmode="numeric" maxlength="1" aria-label="Číslice 2">
+        <input inputmode="numeric" maxlength="1" aria-label="Číslice 3">
+        <input inputmode="numeric" maxlength="1" aria-label="Číslice 4">
+        <input inputmode="numeric" maxlength="1" aria-label="Číslice 5">
+        <input inputmode="numeric" maxlength="1" aria-label="Číslice 6">
+      </div>
+    </div>
+    <div class="err" id="err" role="alert" aria-live="polite"></div>
+    <button class="go" id="go" type="submit"><span class="t">Pokračovat</span><span class="spin" aria-hidden="true"></span></button>
+    <div class="links step2">
+      <button type="button" id="back">← Jiný účet</button>
+      <button type="button" id="again">Poslat nový kód</button>
+    </div>
+    <div class="foot">
+      <a href="/">← Zpět na web</a>
+      <span class="lock"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Šifrované spojení</span>
+    </div>
+  </form>
+</main>
+<script>
+(function(){
+  var f=document.getElementById('f'),u=document.getElementById('u'),p=document.getElementById('p'),
+      go=document.getElementById('go'),err=document.getElementById('err'),eye=document.getElementById('eye'),
+      to=document.getElementById('to'),again=document.getElementById('again'),back=document.getElementById('back'),
+      boxes=[].slice.call(document.querySelectorAll('#codes input')),label=go.querySelector('.t'),cool=0,timer=null;
+
+  eye.addEventListener('click',function(){var s=p.type==='password';p.type=s?'text':'password';
+    eye.setAttribute('aria-pressed',s);eye.setAttribute('aria-label',s?'Skrýt heslo':'Zobrazit heslo');p.focus()});
+
+  function inCode(){return f.classList.contains('code')}
+  function shake(){f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake')}
+  function say(msg,good){err.textContent=msg;err.classList.toggle('ok',!!good)}
+  function fail(msg){say(msg);shake();go.disabled=false;
+    if(inCode()){boxes.forEach(function(b){b.value='';b.classList.add('bad')});boxes[0].focus()}else{p.classList.add('bad');p.select()}}
+  function post(action,body){
+    return fetch('/api/admin?action='+action,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})})
+      .then(function(r){return r.json().catch(function(){return{ok:false,error:'Server neodpověděl správně ('+r.status+').'}})})}
+  function toLogin(msg){f.classList.remove('code');label.textContent='Pokračovat';go.disabled=false;p.value='';
+    boxes.forEach(function(b){b.value=''});if(msg){say(msg);shake()}else say('');setTimeout(function(){p.focus()},30)}
+  function startCooldown(){cool=60;again.disabled=true;clearInterval(timer);
+    timer=setInterval(function(){cool--;again.textContent=cool>0?'Nový kód za '+cool+' s':'Poslat nový kód';
+      if(cool<=0){again.disabled=false;clearInterval(timer)}},1000);again.textContent='Nový kód za 60 s'}
+  function toCode(masked){f.classList.add('code');to.textContent=masked||'tvůj e-mail';label.textContent='Ověřit a přihlásit';
+    go.disabled=false;say('');boxes.forEach(function(b){b.value='';b.classList.remove('bad')});startCooldown();
+    setTimeout(function(){boxes[0].focus()},30)}
+  function code(){return boxes.map(function(b){return b.value}).join('')}
+
+  [u,p].forEach(function(i){i.addEventListener('input',function(){i.classList.remove('bad');say('')})});
+
+  // pole pro kód: psaní, mazání, vložení celého kódu
+  boxes.forEach(function(b,i){
+    b.addEventListener('input',function(){
+      var d=b.value.replace(/\D/g,'');
+      if(d.length>1){for(var k=0;k<6;k++)boxes[k].value=d[k]||'';boxes[Math.min(d.length,6)-1].focus()}
+      else{b.value=d;if(d&&i<5)boxes[i+1].focus()}
+      boxes.forEach(function(x){x.classList.remove('bad')});say('');
+      if(code().length===6)f.requestSubmit?f.requestSubmit():go.click();
+    });
+    b.addEventListener('keydown',function(e){
+      if(e.key==='Backspace'&&!b.value&&i>0){boxes[i-1].focus();boxes[i-1].value=''}
+      if(e.key==='ArrowLeft'&&i>0)boxes[i-1].focus();
+      if(e.key==='ArrowRight'&&i<5)boxes[i+1].focus();
+    });
+  });
+
+  f.addEventListener('submit',function(e){
+    e.preventDefault();
+    if(go.disabled)return;
+    if(!inCode()){
+      if(!/^\S+@\S+\.\S+$/.test(u.value.trim())){u.classList.add('bad');u.focus();say('Vyplň svůj e-mail.');return}
+      if(!p.value){p.classList.add('bad');p.focus();say('Vyplň heslo.');return}
+      go.disabled=true;say('');
+      post('login',{e:u.value.trim(),p:p.value})
+        .then(function(d){if(d&&d.ok)toCode(d.to);else fail((d&&d.error)||'Přihlášení se nepovedlo.')})
+        .catch(function(){fail('Nepodařilo se spojit se serverem. Zkontroluj připojení.')});
+      return;
+    }
+    var c=code();
+    if(c.length!==6){boxes[c.length].focus();say('Zadej všech 6 číslic.');return}
+    go.disabled=true;say('');
+    post('verify',{c:c})
+      .then(function(d){
+        if(d&&d.ok){label.textContent='Vítej!';location.replace('/admin');return}
+        if(d&&d.restart)return toLogin(d.error);
+        fail((d&&d.error)||'Ověření se nepovedlo.');
+      })
+      .catch(function(){fail('Nepodařilo se spojit se serverem. Zkontroluj připojení.')});
+  });
+
+  again.addEventListener('click',function(){
+    if(again.disabled)return;again.disabled=true;
+    post('resend').then(function(d){
+      if(d&&d.ok){say('Nový kód je na cestě.',true);startCooldown();boxes.forEach(function(b){b.value=''});boxes[0].focus();return}
+      if(d&&d.restart)return toLogin(d.error);
+      again.disabled=false;say((d&&d.error)||'Kód se nepodařilo poslat.');
+    }).catch(function(){again.disabled=false;say('Nepodařilo se spojit se serverem.')});
+  });
+  back.addEventListener('click',function(){toLogin('')});
+})();
+</script>
+</body>
+</html>

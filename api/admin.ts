@@ -1,0 +1,413 @@
+import type { VercelRequest, VercelResponse } from '@vercel/node';
+import { createHmac, pbkdf2, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { Resend } from 'resend';
+
+/**
+ * AsperroStudio – přihlášení do administrace (/admin)
+ *
+ * Postup přihlášení (dvoufázové):
+ *   1) e-mail + heslo  → server pošle na e-mail 6místný kód (platí 10 min)
+ *   2) kód z e-mailu   → server nastaví relační cookie a pustí do dashboardu
+ *
+ *  GET  /admin                     → dashboard (jen s platnou relací, jinak /admin/login)
+ *  GET  /admin/login               → přihlašovací stránka
+ *  POST /api/admin?action=login    { e, p }  → ověří heslo, pošle kód
+ *  POST /api/admin?action=verify   { c }     → ověří kód, přihlásí
+ *  POST /api/admin?action=resend             → pošle nový kód (max 3×, 1× za 60 s)
+ *  POST /api/admin?action=logout             → odhlásí
+ *
+ * Proměnné prostředí (Vercel → Settings → Environment Variables):
+ *  ADMIN_USERS      JSON z generátoru: [{"u":"martin@…","e":"martin@…","n":"Martin Poláček","v":"Martine","h":"pbkdf2_sha256$…"}]
+ *  SESSION_SECRET   dlouhý náhodný řetězec z generátoru (změnou odhlásíte všechny)
+ *  RESEND_API_KEY   už existuje (kontaktní formulář) – posílá kódy
+ *  KV_REST_API_URL + KV_REST_API_TOKEN   (nebo UPSTASH_REDIS_REST_URL + UPSTASH_REDIS_REST_TOKEN)
+ *                   databáze Upstash Redis z Vercel Storage – hlídá kódy a počet pokusů
+ *
+ * Hesla nikde v kódu nejsou – v proměnné jsou jen jejich otisky (PBKDF2-SHA256 se solí).
+ * Kódy se ukládají jen jako otisk (HMAC), nikdy v čitelné podobě.
+ */
+
+const COOKIE = '__Host-asperro_admin';
+const PENDING = '__Host-asperro_2fa';
+const SESSION_DAYS = 7;
+const CODE_TTL_S = 10 * 60;      // platnost kódu
+const CODE_MAX_TRIES = 5;        // pokusů na jeden kód
+const RESEND_COOLDOWN_S = 60;    // nový kód nejdřív po minutě
+const RESEND_MAX = 3;            // max. nových kódů na jedno přihlášení
+const IP_MAX_FAILS = 10;         // špatných hesel z jedné IP za 15 min
+const USER_MAX_FAILS = 6;        // špatných hesel na jeden účet za 15 min
+const FAIL_WINDOW_S = 15 * 60;
+const MAIL_FROM = 'AsperroStudio <noreply@asperrostudio.cz>';
+
+type User = { u: string; e?: string; n: string; v?: string; h: string };
+type Challenge = { u: string; h: string; t: number; r: number; at: number };
+
+const b64u = (b: Buffer) => b.toString('base64url');
+const fromB64u = (s: string) => Buffer.from(s, 'base64url');
+const emailOf = (x: User) => (x.e || x.u).trim().toLowerCase();
+
+// ---------------------------------------------------------------------------
+// Konfigurace
+// ---------------------------------------------------------------------------
+function users(): User[] | null {
+  const raw = process.env.ADMIN_USERS;
+  if (!raw) return null;
+  try {
+    const list = JSON.parse(raw);
+    if (!Array.isArray(list)) return null;
+    return list.filter(
+      (x): x is User => x && typeof x.u === 'string' && typeof x.h === 'string' && typeof x.n === 'string',
+    );
+  } catch {
+    return null;
+  }
+}
+
+function secret(): string | null {
+  const s = process.env.SESSION_SECRET;
+  return s && s.length >= 32 ? s : null;
+}
+
+function kv(): { url: string; token: string } | null {
+  const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
+  const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+  return url && token ? { url: url.replace(/\/$/, ''), token } : null;
+}
+
+// ---------------------------------------------------------------------------
+// Upstash Redis přes REST (bez další knihovny)
+// ---------------------------------------------------------------------------
+async function redis(cmd: (string | number)[]): Promise<unknown> {
+  const c = kv();
+  if (!c) throw new Error('kv-missing');
+  const r = await fetch(c.url, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${c.token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(cmd),
+  });
+  if (!r.ok) throw new Error(`kv-${r.status}`);
+  const data = (await r.json()) as { result?: unknown; error?: string };
+  if (data.error) throw new Error(`kv-${data.error}`);
+  return data.result;
+}
+
+/** Zvýší čítač s expirací a vrátí novou hodnotu. */
+async function bump(key: string, ttl: number): Promise<number> {
+  const n = Number(await redis(['INCR', key]));
+  if (n === 1) await redis(['EXPIRE', key, ttl]);
+  return n;
+}
+async function count(key: string): Promise<number> {
+  return Number((await redis(['GET', key])) || 0);
+}
+
+// ---------------------------------------------------------------------------
+// Podpisy, relace, cookies
+// ---------------------------------------------------------------------------
+function sign(payload: string, key: string) {
+  return b64u(createHmac('sha256', key).update(payload).digest());
+}
+
+function makeSession(u: string, key: string) {
+  const payload = b64u(Buffer.from(JSON.stringify({ u, exp: Date.now() + SESSION_DAYS * 864e5 })));
+  return `${payload}.${sign(payload, key)}`;
+}
+
+function codeHash(code: string, id: string, key: string) {
+  return sign(`2fa|${id}|${code}`, key);
+}
+
+function readCookie(req: VercelRequest, name: string): string | null {
+  const header = req.headers.cookie || '';
+  for (const part of header.split(';')) {
+    const i = part.indexOf('=');
+    if (i > -1 && part.slice(0, i).trim() === name) return decodeURIComponent(part.slice(i + 1).trim());
+  }
+  return null;
+}
+
+function cookie(name: string, value: string, maxAge: number) {
+  return `${name}=${value}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${maxAge}`;
+}
+
+function safeEq(a: string, b: string) {
+  const x = Buffer.from(a);
+  const y = Buffer.from(b);
+  return x.length === y.length && timingSafeEqual(x, y);
+}
+
+/** Vrátí přihlášeného uživatele, nebo null. Uživatel smazaný z ADMIN_USERS je okamžitě odhlášen. */
+function currentUser(req: VercelRequest): User | null {
+  const key = secret();
+  const list = users();
+  const tok = readCookie(req, COOKIE);
+  if (!key || !list || !tok) return null;
+  const [payload, sig] = tok.split('.');
+  if (!payload || !sig || !safeEq(sig, sign(payload, key))) return null;
+  try {
+    const data = JSON.parse(fromB64u(payload).toString('utf8'));
+    if (typeof data.exp !== 'number' || data.exp < Date.now()) return null;
+    return list.find((x) => x.u === data.u) || null;
+  } catch {
+    return null;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Hesla
+// ---------------------------------------------------------------------------
+function pbkdf2Async(pass: string, salt: Buffer, iter: number, len: number) {
+  return new Promise<Buffer>((res, rej) => pbkdf2(pass, salt, iter, len, 'sha256', (e, k) => (e ? rej(e) : res(k))));
+}
+
+/** Formát otisku: pbkdf2_sha256$<iterace>$<sůl base64url>$<hash base64url> */
+async function checkPassword(pass: string, stored: string | null): Promise<boolean> {
+  const parts = (stored || '').split('$');
+  const ok = parts.length === 4 && parts[0] === 'pbkdf2_sha256';
+  const iter = ok ? Math.min(Math.max(parseInt(parts[1], 10) || 0, 10000), 2000000) : 210000;
+  const salt = ok ? fromB64u(parts[2]) : randomBytes(16);
+  const want = ok ? fromB64u(parts[3]) : randomBytes(32);
+  const got = await pbkdf2Async(pass, salt, iter, want.length || 32); // počítá se vždy – stejná doba odpovědi
+  return ok && got.length === want.length && timingSafeEqual(got, want);
+}
+
+// ---------------------------------------------------------------------------
+// E-mail s kódem
+// ---------------------------------------------------------------------------
+async function sendCode(to: string, name: string, code: string) {
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) throw new Error('mail-missing');
+  const resend = new Resend(apiKey);
+  const spaced = `${code.slice(0, 3)} ${code.slice(3)}`;
+  const { error } = await resend.emails.send({
+    from: MAIL_FROM,
+    to: [to],
+    subject: `${spaced} – přihlašovací kód AsperroStudio`,
+    text:
+      `Ahoj ${name},\n\ntvůj přihlašovací kód do administrace AsperroStudio je:\n\n${spaced}\n\n` +
+      `Kód platí 10 minut. Pokud ses nepřihlašoval(a), tento e-mail ignoruj a dej vědět Martinovi.\n`,
+    html: `<div style="font-family:Arial,sans-serif;max-width:480px;margin:0 auto;padding:28px;background:#0b0b0f;color:#e5e7eb;border-radius:14px">
+  <p style="margin:0 0 6px;font-size:13px;color:#22d3ee;letter-spacing:2px;text-transform:uppercase">AsperroStudio · Administrace</p>
+  <p style="margin:0 0 22px">Ahoj ${name.replace(/[<>&"]/g, '')}, tvůj přihlašovací kód je:</p>
+  <p style="margin:0 0 22px;font-size:36px;font-weight:700;letter-spacing:10px;font-family:'Courier New',monospace;color:#fff">${spaced}</p>
+  <p style="margin:0;font-size:13px;color:#9ca3af">Kód platí 10 minut. Pokud ses nepřihlašoval(a), tento e-mail ignoruj a dej vědět Martinovi.</p>
+</div>`,
+  });
+  if (error) throw new Error('mail-failed');
+}
+
+function newCode() {
+  return String(randomInt(0, 1_000_000)).padStart(6, '0');
+}
+
+function maskEmail(e: string) {
+  const [name, domain] = e.split('@');
+  if (!domain) return e;
+  return `${name.slice(0, 2)}${'•'.repeat(Math.max(1, name.length - 2))}@${domain}`;
+}
+
+// ---------------------------------------------------------------------------
+// Pomocné odpovědi
+// ---------------------------------------------------------------------------
+function clientIp(req: VercelRequest) {
+  const f = req.headers['x-forwarded-for'];
+  return (typeof f === 'string' ? f.split(',')[0] : req.socket?.remoteAddress || '?').trim();
+}
+
+function sameOrigin(req: VercelRequest) {
+  const origin = req.headers.origin;
+  if (!origin) return true;
+  const host = (req.headers['x-forwarded-host'] as string) || req.headers.host || '';
+  try {
+    return new URL(origin).host === host;
+  } catch {
+    return false;
+  }
+}
+
+function page(file: string) {
+  return readFileSync(join(process.cwd(), 'private', 'admin', file), 'utf8');
+}
+
+function noStore(res: VercelResponse) {
+  res.setHeader('Cache-Control', 'private, no-store, max-age=0');
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+}
+
+function redirect(res: VercelResponse, to: string) {
+  noStore(res);
+  res.statusCode = 302;
+  res.setHeader('Location', to);
+  res.end();
+}
+
+function json(res: VercelResponse, code: number, body: unknown) {
+  noStore(res);
+  res.statusCode = code;
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.end(JSON.stringify(body));
+}
+
+function html(res: VercelResponse, body: string) {
+  noStore(res);
+  res.statusCode = 200;
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.end(body);
+}
+
+async function readBody(req: VercelRequest): Promise<Record<string, unknown>> {
+  const b = (req as { body?: unknown }).body;
+  if (b && typeof b === 'object') return b as Record<string, unknown>;
+  if (typeof b === 'string') {
+    try {
+      return JSON.parse(b);
+    } catch {
+      return {};
+    }
+  }
+  return {};
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+// ---------------------------------------------------------------------------
+// Handler
+// ---------------------------------------------------------------------------
+export default async function handler(req: VercelRequest, res: VercelResponse) {
+  const url = new URL(req.url || '/', 'http://x');
+  const q = (k: string) => {
+    const v = (req.query && req.query[k]) ?? url.searchParams.get(k);
+    return Array.isArray(v) ? v[0] : v || '';
+  };
+  const action = q('action');
+  const view = q('view') || (/\/login\/?$/.test(url.pathname) ? 'login' : '');
+
+  // ---------- POST akce ----------
+  if (action === 'login' || action === 'verify' || action === 'resend') {
+    if (req.method !== 'POST') return json(res, 405, { ok: false, error: 'Použijte POST.' });
+    if (!sameOrigin(req)) return json(res, 403, { ok: false, error: 'Neplatný původ požadavku.' });
+    const list = users();
+    const key = secret();
+    if (!list || !list.length || !key)
+      return json(res, 503, { ok: false, error: 'Přihlašování není na serveru nastavené (ADMIN_USERS / SESSION_SECRET).' });
+    if (!kv())
+      return json(res, 503, { ok: false, error: 'Chybí databáze pro ověřovací kódy (Upstash Redis ve Vercel Storage).' });
+    if (!process.env.RESEND_API_KEY)
+      return json(res, 503, { ok: false, error: 'Chybí RESEND_API_KEY – kód nelze poslat e-mailem.' });
+
+    try {
+      // ----- krok 1: e-mail + heslo -----
+      if (action === 'login') {
+        const ip = clientIp(req);
+        if ((await count(`adm:fail:ip:${ip}`)) >= IP_MAX_FAILS)
+          return json(res, 429, { ok: false, error: 'Příliš mnoho pokusů. Zkus to za 15 minut.' });
+
+        const body = await readBody(req);
+        const e = String(body.e ?? body.u ?? '').trim().toLowerCase().slice(0, 120);
+        const p = String(body.p ?? '').slice(0, 256);
+        if (e && (await count(`adm:fail:u:${e}`)) >= USER_MAX_FAILS)
+          return json(res, 429, { ok: false, error: 'Účet je dočasně zablokovaný kvůli pokusům. Zkus to za 15 minut.' });
+
+        const user = list.find((x) => emailOf(x) === e) || null;
+        const ok = !!e && !!p && (await checkPassword(p, user ? user.h : null));
+        if (!ok || !user) {
+          await bump(`adm:fail:ip:${ip}`, FAIL_WINDOW_S);
+          if (e) await bump(`adm:fail:u:${e}`, FAIL_WINDOW_S);
+          await sleep(400 + Math.random() * 300);
+          return json(res, 401, { ok: false, error: 'Nesprávný e-mail nebo heslo.' });
+        }
+
+        const id = b64u(randomBytes(24));
+        const code = newCode();
+        const ch: Challenge = { u: user.u, h: codeHash(code, id, key), t: 0, r: 0, at: Date.now() };
+        await redis(['SET', `adm:2fa:${id}`, JSON.stringify(ch), 'EX', CODE_TTL_S]);
+        await sendCode(emailOf(user), user.v || user.n, code);
+        res.setHeader('Set-Cookie', cookie(PENDING, id, CODE_TTL_S));
+        return json(res, 200, { ok: true, step: 'code', to: maskEmail(emailOf(user)) });
+      }
+
+      // společné pro verify / resend: rozpracované přihlášení
+      const id = readCookie(req, PENDING) || '';
+      const raw = id ? ((await redis(['GET', `adm:2fa:${id}`])) as string | null) : null;
+      if (!raw) {
+        res.setHeader('Set-Cookie', cookie(PENDING, '', 0));
+        return json(res, 410, { ok: false, restart: true, error: 'Kód vypršel. Přihlas se prosím znovu.' });
+      }
+      const ch = JSON.parse(raw) as Challenge;
+      const user = list.find((x) => x.u === ch.u);
+      if (!user) {
+        await redis(['DEL', `adm:2fa:${id}`]);
+        return json(res, 410, { ok: false, restart: true, error: 'Účet už neexistuje.' });
+      }
+      const ttl = Math.max(1, Number(await redis(['TTL', `adm:2fa:${id}`])) || 1);
+
+      // ----- nový kód -----
+      if (action === 'resend') {
+        const wait = Math.ceil((ch.at + RESEND_COOLDOWN_S * 1000 - Date.now()) / 1000);
+        if (wait > 0) return json(res, 429, { ok: false, error: `Nový kód půjde poslat za ${wait} s.` });
+        if (ch.r >= RESEND_MAX)
+          return json(res, 429, { ok: false, restart: true, error: 'Kódů už bylo dost. Přihlas se prosím znovu.' });
+        const code = newCode();
+        const next: Challenge = { u: ch.u, h: codeHash(code, id, key), t: 0, r: ch.r + 1, at: Date.now() };
+        await redis(['SET', `adm:2fa:${id}`, JSON.stringify(next), 'EX', CODE_TTL_S]);
+        await sendCode(emailOf(user), user.v || user.n, code);
+        res.setHeader('Set-Cookie', cookie(PENDING, id, CODE_TTL_S));
+        return json(res, 200, { ok: true, to: maskEmail(emailOf(user)) });
+      }
+
+      // ----- krok 2: ověření kódu -----
+      const body = await readBody(req);
+      const c = String(body.c ?? '').replace(/\D/g, '');
+      if (c.length !== 6) return json(res, 400, { ok: false, error: 'Kód má 6 číslic.' });
+
+      if (!safeEq(codeHash(c, id, key), ch.h)) {
+        const tries = ch.t + 1;
+        if (tries >= CODE_MAX_TRIES) {
+          await redis(['DEL', `adm:2fa:${id}`]);
+          res.setHeader('Set-Cookie', cookie(PENDING, '', 0));
+          return json(res, 401, { ok: false, restart: true, error: 'Příliš mnoho špatných kódů. Přihlas se prosím znovu.' });
+        }
+        await redis(['SET', `adm:2fa:${id}`, JSON.stringify({ ...ch, t: tries }), 'EX', ttl]);
+        await sleep(300 + Math.random() * 300);
+        const left = CODE_MAX_TRIES - tries;
+        return json(res, 401, { ok: false, error: `Nesprávný kód. Zbývá pokusů: ${left}.` });
+      }
+
+      await redis(['DEL', `adm:2fa:${id}`]);
+      await redis(['DEL', `adm:fail:u:${emailOf(user)}`]);
+      res.setHeader('Set-Cookie', [
+        cookie(COOKIE, makeSession(user.u, key), SESSION_DAYS * 86400),
+        cookie(PENDING, '', 0),
+      ]);
+      return json(res, 200, { ok: true });
+    } catch (err) {
+      const m = err instanceof Error ? err.message : '';
+      if (m.startsWith('mail'))
+        return json(res, 502, { ok: false, error: 'Kód se nepodařilo odeslat e-mailem. Zkus to prosím za chvíli.' });
+      return json(res, 503, { ok: false, error: 'Ověřovací služba teď neodpovídá. Zkus to prosím za chvíli.' });
+    }
+  }
+
+  // ---------- odhlášení ----------
+  if (action === 'logout') {
+    res.setHeader('Set-Cookie', [cookie(COOKIE, '', 0), cookie(PENDING, '', 0)]);
+    if (req.method === 'POST') return json(res, 200, { ok: true });
+    return redirect(res, '/admin/login');
+  }
+
+  // ---------- stránky ----------
+  const me = currentUser(req);
+
+  if (view === 'login') {
+    if (me) return redirect(res, '/admin');
+    return html(res, page('login.html'));
+  }
+
+  if (!me) return redirect(res, '/admin/login');
+
+  const who = JSON.stringify({ u: me.u, n: me.n, v: me.v || '' }).replace(/</g, '\\u003c');
+  const doc = page('dashboard.html').replace('</head>', () => `<script>window.ASPERRO_USER=${who}</script></head>`);
+  return html(res, doc);
+}
