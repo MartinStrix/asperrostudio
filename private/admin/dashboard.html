@@ -74,6 +74,13 @@ p{margin:0}
 .mini-store{padding:12px;border:1px solid var(--line-soft);border-radius:14px;background:rgba(255,255,255,.02)}
 .mini-store .r{display:flex;justify-content:space-between;font-size:12px;color:var(--fg-dim);margin-bottom:8px}
 .mini-store .r b{color:var(--fg);font-weight:600}
+.sync{display:flex;align-items:center;gap:8px;padding:2px 12px 8px;font-size:11.5px;color:var(--fg-dim);letter-spacing:.01em}
+.sync i{width:7px;height:7px;border-radius:50%;background:#fbbf24;box-shadow:0 0 0 3px rgba(251,191,36,.15);flex:none}
+.sync[data-s="ok"] i{background:#34d399;box-shadow:0 0 0 3px rgba(52,211,153,.15)}
+.sync[data-s="err"] i{background:#f87171;box-shadow:0 0 0 3px rgba(248,113,113,.15)}
+.sync[data-s="wait"] i{animation:syncp 1s ease-in-out infinite alternate}
+@keyframes syncp{to{opacity:.35}}
+body.ro #content .btn-primary,body.ro .btn-new,body.ro [data-act="new"]{display:none!important}
 .eco{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px 9px 12px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.02);font-size:12.5px;font-weight:500;color:var(--fg-dim);transition:border-color .25s}
 .eco:hover{border-color:rgba(251,191,36,.4)}
 .eco>svg{color:var(--warn)}
@@ -845,6 +852,7 @@ span.lg{display:grid;place-items:center;font:700 13px var(--display);color:#fff;
   <div class="sb-foot">
     
     </div>
+    <div class="sync" id="syncBadge" data-s="wait" title="Načítám…" role="status" aria-live="polite"><i></i><span>Načítám…</span></div>
     <button class="eco" data-act="eco" aria-label="Přepnout úsporný režim"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg>Bez animací<span class="sw" id="ecoSw"></span></button>
     <div class="me">
       <div class="ring" id="meRing"></div>
@@ -3718,7 +3726,7 @@ function loadDash(){
   refreshDash();
 }
 function refreshDash(){const t=todayISO();P.forEach(p=>{if(!p.due)p.due=t;p.dl=diffDays(t,p.due)});LEADS.forEach(l=>{if(!l.at)l.at=t;l.d=diffDays(t,l.at)});}
-function saveDash(){try{localStorage.setItem(DKEY,JSON.stringify({P,LEADS,EV}))}catch(e){}}
+function saveDash(){try{localStorage.setItem(DKEY,JSON.stringify({P,LEADS,EV}))}catch(e){} syncSoon();}
 
 /* ================= FAKTURACE: stav ================= */
 const KEY='asperro-fakturace-v1';
@@ -3759,8 +3767,104 @@ function loadInv(){
 let saveT;
 function persist(now){
   clearTimeout(saveT);
-  const go=()=>{try{const {draft,...rest}=IS;localStorage.setItem(KEY,JSON.stringify(rest));storageOK=true;}catch(e){storageOK=false;}};
+  const go=()=>{try{const {draft,...rest}=IS;localStorage.setItem(KEY,JSON.stringify(rest));storageOK=true;}catch(e){storageOK=false;} syncSoon();};
   if(now)go();else saveT=setTimeout(go,250);
+}
+
+/* ================= SPOLEČNÁ DATA: synchronizace se serverem =================
+   Všechno (projekty, poptávky, kalendář, klienti, faktury, nastavení) se ukládá
+   na server, takže celý tým vidí stejný stav v jakémkoliv prohlížeči.
+   Prohlížeč si drží jen kopii pro rychlé načtení. Změny od ostatních se
+   načítají každých 15 s a při návratu do okna. */
+const SYNC={v:null,ready:false,dirty:false,t:null,pushing:false,last:null,
+  ro:!!(window.ASPERRO_USER&&window.ASPERRO_USER.r==='view'),online:!!window.ASPERRO_USER};
+function snapshot(){const {draft,...rest}=IS;return{is:rest,dash:{P,LEADS,EV}}}
+function hasContent(d){return !!d&&((d.is&&((d.is.clients||[]).length||(d.is.invoices||[]).length||(d.is.services||[]).length))||(d.dash&&((d.dash.P||[]).length||(d.dash.LEADS||[]).length||(d.dash.EV||[]).length)))}
+function applyRemote(d){
+  if(!d)return;
+  const draft=IS&&IS.draft;
+  IS={settings:{...DEFAULT_SETTINGS,...((d.is&&d.is.settings)||{}),demo:false},clients:((d.is&&d.is.clients)||[]).map(migrateClient),services:(d.is&&d.is.services)||[],invoices:((d.is&&d.is.invoices)||[]).map(migrateInv),draft:draft||null};
+  if(!IS.settings.brand)IS.settings.brand='AsperroStudio';
+  if(!IS.draft)IS.draft=newDraft();
+  P=(d.dash&&d.dash.P)||[];LEADS=(d.dash&&d.dash.LEADS)||[];EV=(d.dash&&d.dash.EV)||[];
+  refreshDash();
+  try{const {draft:_,...rest}=IS;localStorage.setItem(KEY,JSON.stringify(rest));localStorage.setItem(DKEY,JSON.stringify({P,LEADS,EV}))}catch(e){}
+}
+function syncBadge(state,txt){const b=document.getElementById('syncBadge');if(!b)return;b.dataset.s=state;b.title=txt;b.querySelector('span').textContent=txt}
+function userBusy(){
+  const a=document.activeElement;
+  if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return true;
+  if(document.querySelector('[id$="Dlg"].open,.dlg.open,.modal.open'))return true;
+  return /^#faktury\/./.test(location.hash||'');
+}
+function redraw(){const k=CUR;CUR='';route();buildNav();}
+function syncSoon(){
+  if(!SYNC.online||!SYNC.ready)return;
+  if(SYNC.ro){
+    // jen čtení: změnu vrátíme zpět podle serveru
+    if(SYNC.last){applyRemote(SYNC.last);setTimeout(redraw,0);}
+    toast('Jen pro čtení','Máš přístup jen pro prohlížení – změna se neuložila.','eye','#fbbf24');
+    return;
+  }
+  SYNC.dirty=true;syncBadge('wait','Ukládám…');
+  clearTimeout(SYNC.t);SYNC.t=setTimeout(push,700);
+}
+async function push(){
+  if(SYNC.pushing){SYNC.t=setTimeout(push,400);return}
+  SYNC.pushing=true;
+  const snap=snapshot();
+  try{
+    const r=await fetch('/api/admin?action=save',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({v:SYNC.v,data:snap})});
+    const d=await r.json().catch(()=>({}));
+    if(r.status===401){location.replace('/admin/login');return}
+    if(d.ok){SYNC.v=d.v;SYNC.last=snap;SYNC.dirty=false;syncBadge('ok','Uloženo · aktuální');}
+    else if(d.conflict){
+      SYNC.v=d.v;SYNC.last=d.data;SYNC.dirty=false;applyRemote(d.data);redraw();
+      toast('Mezitím ukládal někdo jiný','Načetl jsem aktuální stav. Poslední úpravu prosím zopakuj.','alert','#fbbf24');
+      syncBadge('ok','Aktuální');
+    }
+    else{syncBadge('err',d.error||'Neuloženo');toast('Změny se neuložily',d.error||'Zkusím to znovu.','alert','#f87171');SYNC.t=setTimeout(push,5000);}
+  }catch(e){syncBadge('err','Offline – zkusím znovu');SYNC.t=setTimeout(push,5000);}
+  finally{SYNC.pushing=false}
+}
+async function pull(force){
+  if(!SYNC.online||SYNC.dirty||SYNC.pushing)return;
+  if(!force&&(document.hidden||userBusy()))return;
+  try{
+    const r=await fetch('/api/admin?action=data'+(SYNC.v!=null?'&since='+SYNC.v:''),{credentials:'same-origin',cache:'no-store'});
+    if(r.status===401){location.replace('/admin/login');return}
+    const d=await r.json();
+    if(!d.ok){syncBadge('err',d.error||'Nelze načíst');return}
+    if(d.same){syncBadge('ok',SYNC.ro?'Jen čtení · aktuální':'Uloženo · aktuální');return}
+    if(SYNC.dirty)return;
+    const first=SYNC.v==null;
+    SYNC.v=d.v;
+    if(d.data){SYNC.last=d.data;applyRemote(d.data);redraw();if(!first)toast('Aktualizováno','Načetl jsem změny od ostatních.','check','#22d3ee');}
+    syncBadge('ok',SYNC.ro?'Jen čtení · aktuální':'Uloženo · aktuální');
+  }catch(e){syncBadge('err','Offline – data se načtou po připojení')}
+}
+async function initSync(){
+  if(!SYNC.online){return}
+  syncBadge('wait','Načítám společná data…');
+  try{
+    const r=await fetch('/api/admin?action=data',{credentials:'same-origin',cache:'no-store'});
+    if(r.status===401){location.replace('/admin/login');return}
+    const d=await r.json();
+    if(!d.ok){syncBadge('err',d.error||'Nelze načíst');return}
+    SYNC.v=d.v;
+    const local=snapshot();
+    if(d.data){SYNC.last=d.data;applyRemote(d.data);redraw();}
+    else if(!SYNC.ro&&hasContent(local)){
+      // první spuštění: na serveru zatím nic není → nahrajeme, co je v tomto prohlížeči
+      SYNC.ready=true;SYNC.dirty=true;await push();
+    }
+    SYNC.ready=true;
+    syncBadge('ok',SYNC.ro?'Jen čtení · aktuální':'Uloženo · aktuální');
+  }catch(e){syncBadge('err','Offline – data se načtou po připojení');SYNC.ready=true}
+  setInterval(()=>pull(false),15000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull(false)});
+  window.addEventListener('focus',()=>pull(false));
+  window.addEventListener('beforeunload',e=>{if(SYNC.dirty){e.preventDefault();e.returnValue=''}});
 }
 
 /* ================= číslování ================= */
@@ -5102,7 +5206,7 @@ document.addEventListener('click',async e=>{
   if(el=Q('[data-accent]')){IS.settings.accent=el.dataset.accent;persist();$$('.swatch').forEach(b=>b.classList.toggle('on',b===el));const c=$('#invSet input[type=color]');if(c)c.value=el.dataset.accent.toLowerCase();toast('Barva faktury změněna','Uvidíš ji v náhledu a PDF','check','#22d3ee');return}
   if(Q('[data-backup]')){exportBackup();return}
   if(Q('[data-cleardemo]')){clearDemo();return}
-  if(Q('[data-resetdash]')){if(await ask('Vymazat projekty, poptávky a kalendář?','Smaže se všechno z těchto tří sekcí v tomto prohlížeči. Faktury a klienti zůstanou.','Vymazat',true)){try{localStorage.removeItem(DKEY)}catch(_){}loadDash();buildNav();route();}return}
+  if(Q('[data-resetdash]')){if(await ask('Vymazat projekty, poptávky a kalendář?','Smaže se všechno z těchto tří sekcí pro celý tým. Faktury a klienti zůstanou. Nejdřív si stáhni zálohu.','Vymazat',true)){try{localStorage.removeItem(DKEY)}catch(_){}P=[];LEADS=[];EV=[];saveDash();buildNav();route();}return}
   // --- ostatní ---
   if(el=Q('[data-lreply]')){const l=LEADS.find(x=>x.id==el.dataset.lreply);l.st='contacted';saveDash();buildNav();refreshView();toast('Odpověď připravená',`Šablona pro ${l.n} — stav: Kontaktováno`,'mail','#c084fc');return}
   if(el=Q('[data-lconv]')){const l=LEADS.find(x=>x.id==el.dataset.lconv);l.st='won';saveDash();buildNav();const c=IS.clients.find(x=>x.name.toLowerCase()===l.f.toLowerCase());openProjDlg(null,{n:`${SVC[l.svc[0]].n} · ${l.f}`,c:c?.id||'',svc:l.svc[0]});return}
@@ -5177,7 +5281,8 @@ if(ME.online){const lo=$('.me .ibtn');lo.removeAttribute('data-toast');lo.title=
     try{await fetch('/api/admin?action=logout',{method:'POST',credentials:'same-origin'})}catch(_){}
     location.replace('/admin/login')})}
 loadInv(); loadDash(); applyEco();
-CUR=''; route(); buildNav();
+if(SYNC.ro)document.body.classList.add('ro');
+CUR=''; route(); buildNav(); initSync();
 })();
 
 </script>
