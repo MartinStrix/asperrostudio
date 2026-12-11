@@ -3688,8 +3688,8 @@ const SVC={
   web:{n:'Web & AI',c:'#4f7cf0'}
 };
 const TEAM={
-  MP:{n:'Martin Poláček',s:'Martin',role:'Founder · Kameraman · Editor · Web',c:'#22d3ee'},
-  VI:{n:'Václav Ivančo',s:'Václav',role:'Editor · AI workflow',c:'#c084fc'},
+  MP:{n:'Martin Poláček',s:'Martin',role:'Founder · Kameraman · Editor · Web designer',c:'#22d3ee'},
+  VI:{n:'Václav Ivančo',s:'Václav',role:'Editor',c:'#c084fc'},
   EH:{n:'Eva Havrdová',s:'Eva',role:'Editorka',c:'#f472b6'}
 };
 /* přihlášený uživatel – na webu ho do stránky vloží server (window.ASPERRO_USER) */
@@ -3702,42 +3702,13 @@ const PHASES=['Pre-produkce','Natáčení','Střih','Revize','Revize klienta','D
 const PH_IC=['spark','video','film','eye','user','check'];
 const EVT={shoot:{n:'Natáčení',c:'#0ea5c4',ic:'video'},meeting:{n:'Schůzka',c:'#a855f7',ic:'users'},deadline:{n:'Termín',c:'#ec4899',ic:'target'},other:{n:'Jiné',c:'#9aa2b1',ic:'cal'}};
 const LST={new:['Nová','new'],contacted:['Kontaktováno','info'],offer:['Nabídka odeslána','info'],won:['Vyhráno','good'],lost:['Prohráno','']};
-const P0=[
- {id:1,n:'Firemní video 2027',c:'demo-c0',svc:'firemni',ph:2,dl:6,team:['MP','VI'],price:38000,zal:50,info:'Image video na web a LinkedIn, 2–3 min + 3 cutdowny na sociální sítě.'},
- {id:2,n:'Reels balíček · prosinec',c:'demo-c1',svc:'reels',ph:4,dl:2,team:['EH'],price:6000,zal:0,info:'6 reels měsíčně, předplatné.'},
- {id:3,n:'Svatba Novákovi',c:'demo-c9',svc:'svatby',ph:3,dl:11,team:['MP','EH'],price:24000,zal:50,info:'Highlight film 4–5 min + celý obřad.'},
- {id:4,n:'Dokument: Řemeslo z Plzně',c:'demo-c3',svc:'dokument',ph:1,dl:24,team:['MP','VI'],price:52000,zal:30,info:'Krátký dokument o místních řemeslnících, 12–15 min.'},
- {id:5,n:'Spot · Vánoční pobyty',c:'demo-c2',svc:'firemni',ph:2,dl:4,team:['VI'],price:18500,zal:50,info:'30s spot + vertikální verze, záběry z dronu.'},
- {id:6,n:'Web + AI asistent poptávek',c:'demo-c4',svc:'web',ph:0,dl:30,team:['MP'],price:29000,zal:50,info:'Nový web a AI asistent pro poptávky.'},
- {id:7,n:'Reels 8× · zimní výzva',c:'demo-c5',svc:'reels',ph:1,dl:9,team:['EH','VI'],price:9600,zal:0,info:'8 krátkých videí ke kampani.'},
- {id:8,n:'Dron · areál a hala',c:'demo-c6',svc:'firemni',ph:5,dl:-3,team:['MP'],price:7500,zal:0,info:'Letecké záběry areálu pro web.'},
- {id:9,n:'Promo menu · zima',c:'demo-c7',svc:'reels',ph:4,dl:1,team:['EH'],price:4800,zal:0,info:'4 krátká videa k zimnímu menu.'},
- {id:10,n:'Image video značky',c:'demo-c8',svc:'firemni',ph:0,dl:40,team:['MP','VI'],price:31000,zal:50,info:'Brand video, natáčení na 2 lokacích.'},
- {id:11,n:'Aftermovie · firemní večírek',c:'demo-c0',svc:'firemni',ph:5,dl:-1,team:['VI','EH'],price:12000,zal:0,info:'Aftermovie 90 s.'}
-];
-const EV0=[
- {d:1,time:'09:00',title:'Fitko Bory · Reels 8×',type:'shoot',c:'demo-c5',place:'Plzeň-Bory',team:['EH','VI']},
- {d:2,time:'14:00',title:'Schůzka · Pekárna Málek (poptávka)',type:'meeting',c:null,place:'Online',team:['MP']},
- {d:3,time:'10:30',title:'Muzeum · rozhovory s řemeslníky',type:'shoot',c:'demo-c3',place:'Plzeň, centrum',team:['MP','VI']},
- {d:5,time:'08:00',title:'Hotel Panorama · doplňky z dronu',type:'shoot',c:'demo-c2',place:'Šumava',team:['MP']},
- {d:8,time:'14:00',title:'Green Roots · obhlídka lokace',type:'shoot',c:'demo-c8',place:'Rokycany',team:['MP']},
- {d:12,time:'16:00',title:'Muzeum · dílna a detaily',type:'shoot',c:'demo-c3',place:'Plzeň-Doubravka',team:['MP','EH']},
- {d:17,time:'10:00',title:'TechNova · pick-upy v kanceláři',type:'shoot',c:'demo-c0',place:'Plzeň, Borská pole',team:['MP','VI']}
-];
-const LEADS0=[
- {id:1,n:'Jana Kořínková',f:'Salon Bella',svc:['reels'],b:'5–10 tis.',src:'Instagram',d:0,st:'new',code:'OpenAS2026'},
- {id:2,n:'Petr Hájek',f:'AutoHájek s.r.o.',svc:['firemni'],b:'30–50 tis.',src:'Web',d:-1,st:'new'},
- {id:3,n:'Lucie & Tomáš',f:'Svatba · červen 2027',svc:['svatby'],b:'20–30 tis.',src:'Doporučení',d:-1,st:'new'},
- {id:4,n:'Ondřej Málek',f:'Pekárna Málek',svc:['reels','web'],b:'10–20 tis.',src:'Web',d:-2,st:'new',code:'AS10'},
- {id:5,n:'Kristýna Vávrová',f:'Plzeňský festival',svc:['dokument'],b:'50+ tis.',src:'LinkedIn',d:-4,st:'contacted'},
- {id:6,n:'Marek Dvořák',f:'Dvořák Reality',svc:['firemni'],b:'20–30 tis.',src:'Web',d:-6,st:'offer'},
- {id:7,n:'Adéla Krausová',f:'Studio Forma',svc:['web'],b:'20–30 tis.',src:'Web',d:-15,st:'won'},
- {id:8,n:'Tereza Novotná',f:'Yoga Flow',svc:['reels'],b:'5–10 tis.',src:'TikTok',d:-12,st:'lost'}
-];
+const P0=[];
+const EV0=[];
+const LEADS0=[];
 let notifReadAll=false;
 
 /* ================= stav dashboardu (projekty, poptávky, události) ================= */
-const DKEY='asperro-dash-v3';
+const DKEY='asperro-dash-v4';
 let P=[], LEADS=[], EV=[];
 function loadDash(){
   let d=null; try{d=JSON.parse(localStorage.getItem(DKEY)||'null')}catch(e){}
@@ -3767,63 +3738,7 @@ const DEFAULT_SETTINGS={
 let IS, storageOK=true;
 const SEED_V=3;
 
-function seedInvoicing(){
-  let seed=20261210; const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
-  const S={...DEFAULT_SETTINGS,demo:true,seedV:SEED_V};
-  const CL=[
-   ['TechNova s.r.o.','firemni','Borská 12','301 00 Plzeň','Marketing: Jana Malá. Faktury e-mailem, splatnost 14 dní.',[['Natáčecí den (kamera + dron)',1,9000],['Střih firemního videa',1,6500],['Cutdown pro sociální sítě',3,1200]]],
-   ['Kavárna Na Rohu','reels','Americká 8','301 00 Plzeň','Měsíční předplatné reels, fakturovat vždy na konci měsíce.',[['Reels video – natáčení a střih',6,1000]]],
-   ['Hotel Panorama','firemni','Horská 210','342 01 Sušice','Sezónní kampaně (léto / Vánoce).',[['Promo spot 30 s',1,12000],['Letecké záběry dronem',1,3500],['Vertikální verze pro sociální sítě',1,3000]]],
-   ['Městské muzeum','dokument','Náměstí 1','301 00 Plzeň','Grantový projekt, fakturace po etapách.',[['Natáčecí den',1,8000],['Střih a color grading',1,14000]]],
-   ['Studio Forma','web','Klatovská 44','301 00 Plzeň','Web + AI asistent poptávek.',[['Web design a vývoj',1,22000],['AI asistent poptávek',1,7000]]],
-   ['Fitko Bory','reels','Slovanská 77','326 00 Plzeň','Kampaně na sociální sítě.',[['Reels video – natáčení a střih',4,1200]]],
-   ['BuildTech CZ','firemni','Průmyslová 5','330 23 Nýřany','Stavební firma, letecké záběry areálů.',[['Letecké záběry dronem',1,7500]]],
-   ['Restaurace U Mlýna','reels','Mlýnská 3','301 00 Plzeň','Pravidelná promo videa k menu.',[['Promo video k menu',4,1200]]],
-   ['Green Roots','firemni','Zahradní 19','337 01 Rokycany','Eko značka, image video.',[['Natáčecí den',2,9000],['Střih a grading',1,9000]]],
-   ['Nováková & Svoboda','svatby','','Plzeň','Svatba 2026.',[['Svatební video – celý den',1,24000]]]
-  ];
-  const clients=CL.map((c,i)=>({id:'demo-c'+i,name:c[0],street:c[2],city:c[3],country:'Česká republika',ico:'',dic:'',email:'',phone:'',link:'',note:c[4],dueDays:'',svc:c[1],items:c[5].map(([desc,qty,price])=>({desc,qty,unit:'ks',price:String(price)})),demo:true,lastUsed:Date.now()-i*1e6}));
-  const byName=n=>clients.find(c=>c.name===n);
-  const DESC={firemni:['Firemní video – natáčení a střih','Reklamní spot – produkce','Letecké záběry dronem','Promo video – natáčecí den'],reels:['Reels video – natáčení a střih'],svatby:['Svatební video – highlight film','Svatební video – celý den'],dokument:['Dokumentární film – natáčecí den','Dokumentární film – střih a grading'],web:['Web design a AI automatizace','Úprava webu a správa']};
-  const mk=o=>{const c=byName(o.c);const iss=o.iss;const due=addDays(iss,14);
-    const items=o.items||[{desc:o.desc,qty:o.qty||1,unit:'ks',price:String(Math.round(o.a/(o.qty||1)))}];
-    const inv={id:uid(),type:o.type||'Faktura',number:'',clientId:c.id,client:{name:c.name,street:c.street,city:c.city,country:c.country,ico:'',dic:'',email:''},issueDate:iss,taxDate:iss,dueDays:14,dueDate:due,payMethod:'Bankovním převodem',status:o.paid?'paid':(o.st||'sent'),paid:!!o.paid,paidDate:o.paid?addDays(due,-3):'',currency:'CZK',items,note:o.note||'',svc:o.svc,projectId:o.pid||null,demo:true,createdAt:Date.now()};
-    if(o.zal)inv.zaloha={pct:o.zal,base:o.base};
-    return inv;};
-  const inv=[
-   mk({c:'BuildTech CZ',a:7500,iss:isoOff(-3),svc:'firemni',desc:'Letecké záběry dronem – areál a výrobní hala',pid:8,st:'issued'}),
-   mk({c:'Kavárna Na Rohu',a:6000,qty:6,iss:isoOff(-12),svc:'reels',desc:'Reels balíček · listopad'}),
-   mk({c:'Restaurace U Mlýna',a:4800,qty:4,iss:isoOff(-24),svc:'reels',desc:'Promo videa – podzimní menu'}),
-   mk({c:'TechNova s.r.o.',a:19000,iss:isoOff(-30),svc:'firemni',type:'Zálohová faktura',desc:'Záloha 50 % – Firemní video 2027',pid:1,paid:1,zal:50,base:38000}),
-   mk({c:'Studio Forma',a:14500,iss:isoOff(-33),svc:'web',type:'Zálohová faktura',desc:'Záloha 50 % – Web + AI asistent poptávek',pid:6,paid:1,zal:50,base:29000}),
-   mk({c:'Hotel Panorama',a:9250,iss:isoOff(-36),svc:'firemni',type:'Zálohová faktura',desc:'Záloha 50 % – Spot Vánoční pobyty',pid:5,paid:1,zal:50,base:18500}),
-   mk({c:'Fitko Bory',a:4800,qty:4,iss:isoOff(-40),svc:'reels',desc:'Reels · říjen',paid:1}),
-   mk({c:'Nováková & Svoboda',a:12000,iss:isoOff(-45),svc:'svatby',type:'Zálohová faktura',desc:'Záloha 50 % – Svatba Novákovi',pid:3,paid:1,zal:50,base:24000})
-  ];
-  const Y=NOW.getFullYear(), CM=NOW.getMonth();
-  const tCur=[42,48,55,51,63,70,58,66,79,88,94,96], tPrev=[30,34,38,36,41,47,40,45,52,58,64,72];
-  const W=[['firemni',.41],['reels',.22],['svatby',.17],['dokument',.11],['web',.09]];
-  const pickSvc=()=>{let r=rnd(),a=0;for(const [k,w] of W){a+=w;if(r<=a)return k}return'firemni'};
-  const monthSum=(y,m)=>inv.filter(i=>+i.issueDate.slice(0,4)===y&&+i.issueDate.slice(5,7)===m+1).reduce((s,i)=>s+i.items.reduce((a,it)=>a+num(it.qty)*num(it.price),0),0);
-  const months=[];for(let m=0;m<12;m++)months.push([Y-1,m,tPrev[m]]);for(let m=0;m<CM;m++)months.push([Y,m,tCur[m]]);
-  months.forEach(([y,m,t])=>{
-    const ds=k=>`${y}-${String(m+1).padStart(2,'0')}-${String(k).padStart(2,'0')}`;
-    if(!inv.some(i=>i.clientId==='demo-c1'&&i.issueDate.slice(0,7)===ds(1).slice(0,7)))inv.push(mk({c:'Kavárna Na Rohu',a:6000,qty:6,iss:ds(21),svc:'reels',desc:`Reels balíček · ${MON[m]}`,paid:1}));
-    let rest=t*1000-monthSum(y,m);
-    while(rest>2500){
-      let a=Math.round((4000+rnd()*18000)/500)*500; if(rest-a<2500)a=rest; rest-=a;
-      const svc=pickSvc(); const cands=clients.filter(c=>c.svc===svc&&c.id!=='demo-c1'); const c=cands[Math.floor(rnd()*cands.length)]||clients[0];
-      const day=3+Math.floor(rnd()*24); const L=DESC[svc]; const desc=L[Math.floor(rnd()*L.length)];
-      const qty=svc==='reels'?Math.max(1,Math.round(a/1200)):1;
-      inv.push(mk({c:c.name,a,qty:(a%qty===0)?qty:1,iss:ds(day),svc,desc,paid:1}));
-    }
-  });
-  const t=todayISO();
-  inv.forEach(i=>{if(i.paid&&i.paidDate>t)i.paidDate=t;});
-  inv.sort((a,b)=>a.issueDate.localeCompare(b.issueDate));
-  const seq={};inv.forEach(i=>{const y=+i.issueDate.slice(0,4);seq[y]=(seq[y]||0)+1;i.number=fmtNumber(S.pattern,y,seq[y]);i.total=invTotal(i);});
-  return{settings:S,clients,services:[],invoices:inv,draft:null};
-}
+
 // starší data (původní nástroj Fakturace i předchozí verze dashboardu) převedeme na nový model
 function migrateInv(i){
   if(!i.status)i.status=i.paid?'paid':'sent';
@@ -3835,8 +3750,8 @@ function migrateClient(c){c.items=c.items||[];c.note=c.note||'';c.link=c.link||'
 function loadInv(){
   let raw=null;try{raw=localStorage.getItem(KEY);}catch(e){storageOK=false;}
   let d=null;try{d=raw?JSON.parse(raw):null;}catch(e){d=null;}
-  if(!d||(d.settings&&d.settings.demo&&d.settings.seedV!==SEED_V)){IS=seedInvoicing();}
-  else IS={settings:{...DEFAULT_SETTINGS,...(d.settings||{})},clients:(d.clients||[]).map(migrateClient),services:d.services||[],invoices:(d.invoices||[]).map(migrateInv),draft:null};
+  if(!d){IS={settings:{...DEFAULT_SETTINGS,demo:false},clients:[],services:[],invoices:[],draft:null};}
+  else IS={settings:{...DEFAULT_SETTINGS,...(d.settings||{}),demo:false},clients:(d.clients||[]).filter(c=>!c.demo).map(migrateClient),services:d.services||[],invoices:(d.invoices||[]).filter(i=>!i.demo).map(migrateInv),draft:null};
   if(!IS.settings.brand)IS.settings.brand='AsperroStudio';
   IS.draft=newDraft();
   persist(true);
@@ -4591,7 +4506,7 @@ function vSettings(){
       <div class="tg"><div><b>Úsporný režim</b><span>Vypne animace — pro slabší počítače</span></div><button class="sw ${ECO?'on':''}" data-act="eco" aria-label="Úsporný režim"></button></div>
       <div class="tg"><div><b>Záloha faktur a klientů</b><span>Soubor .json — přeneseš s ním data i do jiného počítače</span></div><div class="acts-row"><button class="btn btn-ghost btn-sm" data-backup>${ic('dl',14)}Stáhnout</button><label class="btn btn-ghost btn-sm">${ic('upload',14)}Nahrát<input type="file" accept=".json,application/json" data-import hidden></label></div></div>
       ${IS.settings.demo?`<div class="tg"><div><b>Smazat ukázkové faktury a klienty</b><span>Tvoje údaje a nastavení zůstanou</span></div><button class="btn btn-ghost btn-sm danger" data-cleardemo>Smazat</button></div>`:''}
-      <div class="tg"><div><b>Obnovit ukázkové projekty, poptávky a kalendář</b><span>Faktury a klienti zůstanou</span></div><button class="btn btn-ghost btn-sm" data-resetdash>Obnovit</button></div></div>
+      <div class="tg"><div><b>Vymazat projekty, poptávky a kalendář</b><span>Faktury a klienti zůstanou. Nejdřív si stáhni zálohu.</span></div><button class="btn btn-ghost btn-sm danger" data-resetdash>Vymazat</button></div></div>
   </div></div>`;
 }
 function mSettings(){
@@ -5187,7 +5102,7 @@ document.addEventListener('click',async e=>{
   if(el=Q('[data-accent]')){IS.settings.accent=el.dataset.accent;persist();$$('.swatch').forEach(b=>b.classList.toggle('on',b===el));const c=$('#invSet input[type=color]');if(c)c.value=el.dataset.accent.toLowerCase();toast('Barva faktury změněna','Uvidíš ji v náhledu a PDF','check','#22d3ee');return}
   if(Q('[data-backup]')){exportBackup();return}
   if(Q('[data-cleardemo]')){clearDemo();return}
-  if(Q('[data-resetdash]')){if(await ask('Obnovit ukázková data?','Projekty, poptávky a kalendář se vrátí do výchozího stavu. Faktury a klienti zůstanou.','Obnovit')){try{localStorage.removeItem(DKEY)}catch(_){}loadDash();buildNav();route();}return}
+  if(Q('[data-resetdash]')){if(await ask('Vymazat projekty, poptávky a kalendář?','Smaže se všechno z těchto tří sekcí v tomto prohlížeči. Faktury a klienti zůstanou.','Vymazat',true)){try{localStorage.removeItem(DKEY)}catch(_){}loadDash();buildNav();route();}return}
   // --- ostatní ---
   if(el=Q('[data-lreply]')){const l=LEADS.find(x=>x.id==el.dataset.lreply);l.st='contacted';saveDash();buildNav();refreshView();toast('Odpověď připravená',`Šablona pro ${l.n} — stav: Kontaktováno`,'mail','#c084fc');return}
   if(el=Q('[data-lconv]')){const l=LEADS.find(x=>x.id==el.dataset.lconv);l.st='won';saveDash();buildNav();const c=IS.clients.find(x=>x.name.toLowerCase()===l.f.toLowerCase());openProjDlg(null,{n:`${SVC[l.svc[0]].n} · ${l.f}`,c:c?.id||'',svc:l.svc[0]});return}
