@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
 import { ShieldCheckIcon } from '@heroicons/react/24/outline';
 import { Container } from '../components/common/Container';
 import { AnimatedBackground } from '../components/common/AnimatedBackground';
@@ -121,7 +122,11 @@ export const CookiesPage = () => {
 
             <Section title="Vaše práva">
               <p>
-                V souvislosti se zpracováním osobních údajů máte zejména právo
+                Podrobnosti o zpracování údajů z kontaktního formuláře najdete v{' '}
+                <Link to="/ochrana-osobnich-udaju" className="text-cyan-400 hover:text-cyan-300 underline transition-colors">
+                  Zásadách zpracování osobních údajů
+                </Link>
+                . V souvislosti se zpracováním osobních údajů máte zejména právo
                 na informace, přístup, opravu, výmaz a právo vznést námitku.
                 Se svými požadavky se na nás můžete kdykoliv obrátit e-mailem.
                 Máte také právo podat stížnost u Úřadu pro ochranu osobních

@@ -121,6 +121,10 @@ export const Footer = () => {
           <div className="mt-3 pt-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-4 text-sm text-gray-500 text-center">
             <p>&copy; {currentYear} AsperroStudio. Všechna práva vyhrazena.</p>
             <span className="hidden sm:inline text-gray-700">•</span>
+            <Link to="/ochrana-osobnich-udaju" className="hover:text-white transition-colors">
+              Ochrana osobních údajů
+            </Link>
+            <span className="hidden sm:inline text-gray-700">•</span>
             <Link to="/cookies" className="hover:text-white transition-colors">
               Zásady cookies
             </Link>

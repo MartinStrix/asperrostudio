@@ -20,6 +20,7 @@ const PortfolioPage = lazy(() => import('./pages/PortfolioPage').then(m => ({ de
 const AboutPage = lazy(() => import('./pages/AboutPage').then(m => ({ default: m.AboutPage })));
 const TeamMemberPage = lazy(() => import('./pages/TeamMemberPage').then(m => ({ default: m.TeamMemberPage })));
 const CookiesPage = lazy(() => import('./pages/CookiesPage').then(m => ({ default: m.CookiesPage })));
+const PrivacyPage = lazy(() => import('./pages/PrivacyPage').then(m => ({ default: m.PrivacyPage })));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then(m => ({ default: m.NotFoundPage })));
 
 // Loading fallback component
@@ -108,6 +109,8 @@ const AnimatedRoutes = () => {
               <Route path="/cenik" element={<Navigate to="/kontakt" replace />} />
               <Route path="/kontakt" element={<PageWrapper><KontaktPage /></PageWrapper>} />
               <Route path="/cookies" element={<PageWrapper><CookiesPage /></PageWrapper>} />
+              <Route path="/ochrana-osobnich-udaju" element={<PageWrapper><PrivacyPage /></PageWrapper>} />
+              <Route path="/gdpr" element={<Navigate to="/ochrana-osobnich-udaju" replace />} />
               <Route path="*" element={<PageWrapper><NotFoundPage /></PageWrapper>} />
             </Routes>
           </AnimatePresence>

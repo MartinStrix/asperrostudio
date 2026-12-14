@@ -1,5 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { Resend } from 'resend';
+import { createCipheriv, createECDH, createHmac, createPrivateKey, generateKeyPairSync, randomBytes, sign as cryptoSign, type JsonWebKey } from 'node:crypto';
 
 // Validate API key exists before initializing
 const apiKey = process.env.RESEND_API_KEY;
@@ -47,6 +48,101 @@ async function kvCmd(cmd: (string | number)[]): Promise<unknown> {
   return data.result;
 }
 
+// ---------------------------------------------------------------------------
+// Upozornění na telefon (Web Push) – bez další knihovny, jen node:crypto.
+// Stejný blok je v api/admin.ts i api/contact.ts – při úpravě změň oba.
+// Klíče (VAPID) se vytvoří samy při prvním zapnutí a leží v Redis (adm:vapid).
+// Odběry zařízení leží v Redis hash adm:push.
+// ---------------------------------------------------------------------------
+type PushSub = { endpoint: string; keys: { p256dh: string; auth: string } };
+type Kv = (cmd: (string | number)[]) => Promise<unknown>;
+const PUSH_KEY = 'adm:push';
+const VAPID_KEY = 'adm:vapid';
+const PUSH_SUBJECT = 'mailto:asperro.spoluprace@gmail.com';
+
+async function vapidKeys(kvc: Kv, create: boolean): Promise<{ pub: string; jwk: JsonWebKey } | null> {
+  const raw = (await kvc(['GET', VAPID_KEY])) as string | null;
+  if (raw) return JSON.parse(raw);
+  if (!create) return null;
+  const { privateKey } = generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
+  const jwk = privateKey.export({ format: 'jwk' }) as JsonWebKey;
+  const pub = Buffer.concat([Buffer.from([4]), Buffer.from(jwk.x!, 'base64url'), Buffer.from(jwk.y!, 'base64url')]).toString('base64url');
+  await kvc(['SET', VAPID_KEY, JSON.stringify({ pub, jwk }), 'NX']);
+  return JSON.parse((await kvc(['GET', VAPID_KEY])) as string);
+}
+
+const hmac256 = (key: Buffer, data: Buffer) => createHmac('sha256', key).update(data).digest();
+
+/** Zašifruje zprávu pro jedno zařízení (RFC 8291, aes128gcm). */
+function encryptPush(sub: PushSub, text: string): Buffer {
+  const uaPub = Buffer.from(sub.keys.p256dh, 'base64url');
+  const auth = Buffer.from(sub.keys.auth, 'base64url');
+  const ecdh = createECDH('prime256v1');
+  const asPub = ecdh.generateKeys();
+  const shared = ecdh.computeSecret(uaPub);
+  const prkKey = hmac256(auth, shared);
+  const ikm = hmac256(prkKey, Buffer.concat([Buffer.from('WebPush: info\0'), uaPub, asPub, Buffer.from([1])]));
+  const salt = randomBytes(16);
+  const prk = hmac256(salt, ikm);
+  const cek = hmac256(prk, Buffer.from('Content-Encoding: aes128gcm\0\x01')).subarray(0, 16);
+  const nonce = hmac256(prk, Buffer.from('Content-Encoding: nonce\0\x01')).subarray(0, 12);
+  const c = createCipheriv('aes-128-gcm', cek, nonce);
+  const body = Buffer.concat([c.update(Buffer.concat([Buffer.from(text, 'utf8'), Buffer.from([2])])), c.final(), c.getAuthTag()]);
+  const head = Buffer.alloc(21);
+  salt.copy(head, 0);
+  head.writeUInt32BE(4096, 16);
+  head.writeUInt8(asPub.length, 20);
+  return Buffer.concat([head, asPub, body]);
+}
+
+function vapidAuth(endpoint: string, keys: { pub: string; jwk: JsonWebKey }): string {
+  const enc = (o: unknown) => Buffer.from(JSON.stringify(o)).toString('base64url');
+  const aud = new URL(endpoint).origin;
+  const unsigned = `${enc({ typ: 'JWT', alg: 'ES256' })}.${enc({ aud, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: PUSH_SUBJECT })}`;
+  const key = createPrivateKey({ key: keys.jwk, format: 'jwk' });
+  const sig = cryptoSign('sha256', Buffer.from(unsigned), { key, dsaEncoding: 'ieee-p1363' }).toString('base64url');
+  return `vapid t=${unsigned}.${sig}, k=${keys.pub}`;
+}
+
+/** Pošle upozornění na všechna zapnutá zařízení. Vrátí počet doručených. Neplatné odběry smaže. */
+async function pushAll(kvc: Kv, msg: { title: string; body: string; url?: string; tag?: string }, only?: string): Promise<number> {
+  const keys = await vapidKeys(kvc, false);
+  if (!keys) return 0;
+  const flat = ((await kvc(['HGETALL', PUSH_KEY])) as string[] | null) || [];
+  const text = JSON.stringify(msg);
+  let sent = 0;
+  const jobs: Promise<void>[] = [];
+  for (let i = 0; i + 1 < flat.length; i += 2) {
+    const id = flat[i];
+    if (only && id !== only) continue;
+    let sub: PushSub;
+    try { sub = (JSON.parse(flat[i + 1]) as { sub: PushSub }).sub; } catch { continue; }
+    jobs.push((async () => {
+      try {
+        const r = await fetch(sub.endpoint, {
+          method: 'POST',
+          headers: {
+            Authorization: vapidAuth(sub.endpoint, keys),
+            'Content-Encoding': 'aes128gcm',
+            'Content-Type': 'application/octet-stream',
+            TTL: '86400',
+            Urgency: 'high',
+          },
+          body: encryptPush(sub, text),
+        });
+        if (r.status === 404 || r.status === 410) await kvc(['HDEL', PUSH_KEY, id]);
+        else if (r.ok) sent++;
+        else console.error('push', r.status, (await r.text()).slice(0, 200));
+      } catch (e) {
+        console.error('push', e instanceof Error ? e.message : e);
+      }
+    })());
+  }
+  await Promise.all(jobs);
+  return sent;
+}
+// --------------------------- konec bloku Web Push ---------------------------
+
 // služby z formuláře „Poptávka bez bariér“ → kategorie v dashboardu
 const SVC_MAP: Record<string, string> = {
   'Video edit / střih': 'reels',
@@ -82,7 +178,7 @@ function pragueDate() {
 }
 
 async function addLeadToDashboard(f: { name: string; email: string; phone?: string; message: string; budget?: string }) {
-  if (!(process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL)) return;
+  if (!(process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL)) return null;
   const msg = f.message.slice(0, 4000);
   const fromCenik = /z vašeho ceníku/i.test(msg);
   const picked = lineVal(msg, 'Hledám').split(',').map((x) => SVC_MAP[x.trim()]).filter(Boolean);
@@ -118,13 +214,14 @@ async function addLeadToDashboard(f: { name: string; email: string; phone?: stri
     for (const k of ['P', 'LEADS', 'EV', 'NOTES']) if (!Array.isArray(data.dash[k])) data.dash[k] = [];
     data.dash.LEADS.unshift(lead);
     const payload = JSON.stringify(data);
-    if (Buffer.byteLength(payload) > DATA_MAX_BYTES) { console.error('lead: data too large'); return; }
+    if (Buffer.byteLength(payload) > DATA_MAX_BYTES) { console.error('lead: data too large'); return lead; }
     const day = new Date().toISOString().slice(0, 10);
     const r = (await kvCmd(['EVAL', script, 3, DATA_KEY, DATA_VER, `adm:data:snap:${day}`, v, payload, SNAP_TTL_S])) as [number, string];
-    if (Number(r[0]) === 1) return;
+    if (Number(r[0]) === 1) return lead;
     await new Promise((ok) => setTimeout(ok, 150 + Math.random() * 250));
   }
   console.error('lead: could not save after retries');
+  return lead;
 }
 
 /**
@@ -407,7 +504,16 @@ export default async function handler(
 
     // poptávka se zapíše i do admin dashboardu (když to nevyjde, e-mail už stejně odešel)
     try {
-      await addLeadToDashboard({ name, email, phone, message, budget });
+      const lead = await addLeadToDashboard({ name, email, phone, message, budget });
+      // pípnutí na telefony týmu (jen pokud si někdo v dashboardu zapnul upozornění)
+      if (lead) {
+        const SVC_NAME: Record<string, string> = { reels: 'Reels & social', firemni: 'Firemní video', svatby: 'Svatba', web: 'Web & AI' };
+        const bits = [lead.f, lead.b, lead.svc.map((x) => SVC_NAME[x] || x).join(', ')].filter(Boolean).join(' · ');
+        await Promise.race([
+          pushAll(kvCmd, { title: `Nová poptávka: ${lead.n}`, body: bits || lead.msg.slice(0, 120), url: '/admin#poptavky', tag: lead.id }),
+          new Promise((ok) => setTimeout(ok, 5000)),
+        ]);
+      }
     } catch (e) {
       console.error('lead → dashboard:', e instanceof Error ? e.message : e);
     }

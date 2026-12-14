@@ -521,6 +521,11 @@ body.ro #content .btn-primary,body.ro .btn-new,body.ro [data-act="new"]{display:
 .field input:focus,.field select:focus,.field textarea:focus{border-color:rgba(34,211,238,.5);box-shadow:0 0 0 4px rgba(34,211,238,.08)}
 .frow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .tg{display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--line-soft)}
+#pushRow .tg{border-bottom:0;padding-bottom:4px}
+.pdot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#71717a;margin-right:6px;vertical-align:1px}.pdot.on{background:#34d399;box-shadow:0 0 0 3px rgba(52,211,153,.18)}
+.push-hint{display:flex;align-items:center;gap:12px;margin-bottom:16px;padding:12px 14px;border-radius:14px;background:linear-gradient(90deg,rgba(12,224,255,.08),rgba(178,86,246,.08));border:1px solid rgba(91,149,254,.28)}
+.push-hint>svg{color:#5b95fe;flex:none}.push-hint>div{flex:1;min-width:0}.push-hint b{display:block;font-size:13.5px;font-weight:600}.push-hint span{font-size:12.5px;color:var(--fg-dim)}
+@media(max-width:640px){.push-hint{flex-wrap:wrap}.push-hint>div{flex-basis:calc(100% - 70px)}.push-hint .btn{order:3;flex:1}}
 .tg:last-child{border-bottom:0}
 .tg div{flex:1}
 .tg b{display:block;font-weight:600;font-size:13.5px}
@@ -989,11 +994,18 @@ span.lg{display:grid;place-items:center;font:700 13px var(--display);color:#fff;
 .htbl td.desc-cell{white-space:normal;min-width:150px;max-width:240px}
 .htbl td:nth-child(2){white-space:normal;min-width:120px}
 .tcard .tstats b span{font-size:inherit;color:inherit}
-@media (max-width:760px){.seg[data-seg=psvc],.seg[data-seg=hst]{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}.seg[data-seg=psvc] button,.seg[data-seg=hst] button{flex:none}}
+@media (max-width:760px){.seg[data-seg=psvc],.seg[data-seg=hst],.seg[data-seg=quote],.seg[data-seg=lead]{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}.seg[data-seg=psvc] button,.seg[data-seg=hst] button,.seg[data-seg=quote] button,.seg[data-seg=lead] button{flex:none}.sumline{flex-wrap:wrap}#qFit{flex-basis:100%;margin-bottom:4px}}
 
 
+.qfit{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;margin-right:auto}.qfit.ok{color:var(--good)}.qfit.warn{color:var(--warn)}.qfit.low{color:var(--cyan)}
+#qFit{margin-right:auto}.warn-t{color:var(--warn);font-size:11.5px}.qtbl small{font-size:11.5px}
 /* ================= MOBIL + TABLET: rozložení ================= */
 @media (max-width:1020px){
+  .qtbl{display:block}.qtbl thead{display:none}.qtbl tbody{display:block}
+  .qtbl tr{display:grid;gap:6px 10px;align-items:center;padding:12px 2px;border-bottom:1px solid var(--line-soft);grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"pn pn amt" "no val st" "act act act"}
+  .qtbl tr:last-child{border-bottom:0}.qtbl td{display:block;padding:0;border:0;min-width:0;white-space:normal;text-align:left}.qtbl td[colspan]{grid-column:1/-1}
+  .qtbl .c-pn{grid-area:pn;min-width:0}.qtbl .c-pn b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qtbl .c-amt{grid-area:amt;text-align:right}.qtbl .c-no{grid-area:no;font-size:12px}.qtbl .c-val{grid-area:val;font-size:12px}.qtbl .c-st{grid-area:st;text-align:right}
+  .qtbl .c-act{grid-area:act;display:flex;gap:8px;flex-wrap:wrap;text-align:left}.qtbl .c-act .mute{display:none}.qtbl .c-act:empty{display:none}
   .search{white-space:nowrap;overflow:hidden}.search kbd{display:none}
   /* tabulky jako kompaktní karty, nic se nescrolluje do strany */
   .tbl-wrap{overflow:visible;margin:0;padding:0}
@@ -3993,18 +4005,19 @@ let notifReadAll=false;
 
 /* ================= stav dashboardu (projekty, poptávky, události) ================= */
 const DKEY='asperro-dash-v4';
-let P=[], LEADS=[], EV=[], NOTES=[], EXP=[];
+let P=[], LEADS=[], EV=[], NOTES=[], EXP=[], NAB=[];
 function loadDash(){
   let d=null; try{d=JSON.parse(localStorage.getItem(DKEY)||'null')}catch(e){}
   P=(d&&Array.isArray(d.P))?d.P:P0.map(p=>({...p,due:isoOff(p.dl),link:''}));
   LEADS=(d&&Array.isArray(d.LEADS))?d.LEADS:LEADS0.map(l=>({...l,at:isoOff(l.d)}));
   NOTES=(d&&Array.isArray(d.NOTES))?d.NOTES:[];
   EXP=(d&&Array.isArray(d.EXP))?d.EXP:[];
+  NAB=(d&&Array.isArray(d.Q))?d.Q:[];
   EV=(d&&Array.isArray(d.EV))?d.EV:EV0.map(e=>({...e,id:uid(),date:isoOff(e.d),note:''}));
   refreshDash();
 }
 function refreshDash(){const t=todayISO();P.forEach(p=>{if(!p.due)p.due=t;p.dl=diffDays(t,p.due)});LEADS.forEach(l=>{if(!l.at)l.at=t;l.d=diffDays(t,l.at)});}
-function saveDash(){try{localStorage.setItem(DKEY,JSON.stringify({P,LEADS,EV,NOTES,EXP}))}catch(e){} syncSoon();}
+function saveDash(){try{localStorage.setItem(DKEY,JSON.stringify({P,LEADS,EV,NOTES,EXP,Q:NAB}))}catch(e){} syncSoon();}
 
 /* ================= FAKTURACE: stav ================= */
 const KEY='asperro-fakturace-v1';
@@ -4057,8 +4070,8 @@ function persist(now){
    načítají každých 15 s a při návratu do okna. */
 const SYNC={v:null,ready:false,dirty:false,t:null,pushing:false,last:null,
   ro:!!(window.ASPERRO_USER&&window.ASPERRO_USER.r==='view'),online:!!window.ASPERRO_USER};
-function snapshot(){const {draft,...rest}=IS;return{is:rest,dash:{P,LEADS,EV,NOTES,EXP}}}
-function hasContent(d){return !!d&&((d.is&&((d.is.clients||[]).length||(d.is.invoices||[]).length||(d.is.services||[]).length))||(d.dash&&((d.dash.P||[]).length||(d.dash.LEADS||[]).length||(d.dash.EV||[]).length||(d.dash.NOTES||[]).length||(d.dash.EXP||[]).length)))}
+function snapshot(){const {draft,...rest}=IS;return{is:rest,dash:{P,LEADS,EV,NOTES,EXP,Q:NAB}}}
+function hasContent(d){return !!d&&((d.is&&((d.is.clients||[]).length||(d.is.invoices||[]).length||(d.is.services||[]).length))||(d.dash&&((d.dash.P||[]).length||(d.dash.LEADS||[]).length||(d.dash.EV||[]).length||(d.dash.NOTES||[]).length||(d.dash.EXP||[]).length||(d.dash.Q||[]).length)))}
 function fixTagline(){if(IS&&IS.settings&&IS.settings.tagline==='Video produkce · Web · AI')IS.settings.tagline='Videoprodukce · Web · AI';}
 function applyRemote(d){
   if(!d)return;
@@ -4067,9 +4080,9 @@ function applyRemote(d){
   if(!IS.settings.brand)IS.settings.brand='AsperroStudio';
   fixTagline();
   if(!IS.draft)IS.draft=newDraft();
-  P=(d.dash&&d.dash.P)||[];LEADS=(d.dash&&d.dash.LEADS)||[];EV=(d.dash&&d.dash.EV)||[];NOTES=(d.dash&&d.dash.NOTES)||[];EXP=(d.dash&&d.dash.EXP)||[];
+  P=(d.dash&&d.dash.P)||[];LEADS=(d.dash&&d.dash.LEADS)||[];EV=(d.dash&&d.dash.EV)||[];NOTES=(d.dash&&d.dash.NOTES)||[];EXP=(d.dash&&d.dash.EXP)||[];NAB=(d.dash&&d.dash.Q)||[];
   refreshDash();
-  try{const {draft:_,...rest}=IS;localStorage.setItem(KEY,JSON.stringify(rest));localStorage.setItem(DKEY,JSON.stringify({P,LEADS,EV,NOTES,EXP}))}catch(e){}
+  try{const {draft:_,...rest}=IS;localStorage.setItem(KEY,JSON.stringify(rest));localStorage.setItem(DKEY,JSON.stringify({P,LEADS,EV,NOTES,EXP,Q:NAB}))}catch(e){}
 }
 /* nová verze dashboardu (po nahrání na GitHub a nasazení na Vercel) */
 const BUILD=window.ASPERRO_BUILD||'';
@@ -4093,7 +4106,7 @@ function userBusy(){
   const a=document.activeElement;
   if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return true;
   if(document.querySelector('[id$="Dlg"].open,.dlg.open,.modal.open'))return true;
-  return /^#faktury\/./.test(location.hash||'');
+  return /^#(faktury|nabidky)\/./.test(location.hash||'');
 }
 function redraw(){const k=CUR;CUR='';route();buildNav();}
 function syncSoon(){
@@ -4301,7 +4314,13 @@ function docModel(inv){
   const totalLabel=paid?'Zaplaceno':(inv.type==='Zálohová faktura'?'Záloha k úhradě':'Celkem k úhradě');
   const title=inv.type==='Zálohová faktura'?'Zálohová faktura':inv.type==='Příjmový doklad'?'Příjmový doklad':'Faktura';
   const foot=[S.web,S.email,S.phone].filter(Boolean).join('   ·   ');
-  return{S,brand,sup,cli,dates,pay,items,sum,total:invTotal(inv),totalLabel,title,paid,cur:inv.currency||'CZK',qr:showQR(inv)?spayd(inv):null,foot,logo:S.logo||LOGO};
+  if(inv.kind==='quote'){
+    const zal=Math.round(num(inv.zal));
+    const qd=[['Datum vystavení',fmtDate(inv.issueDate)],['Platnost do',fmtDate(inv.validUntil)||'—'],['Termín realizace',inv.deadline?fmtDate(inv.deadline):'dle dohody'],['Vypracoval',inv.by||S.name||'']];
+    const qp=[['Platnost nabídky',`${inv.validDays||14} dní · do ${fmtDate(inv.validUntil)}`],['Platba',zal>=100?'předem, fakturou':zal>0?`záloha ${zal} % předem, zbytek po předání`:'fakturou po předání'],...(inv.showBudget&&String(inv.budget||'').trim()?[['Váš rozpočet',String(inv.budget).trim()]]:[])];
+    return{S:{...S,footer:'Těšíme se na spolupráci.'},brand,sup,cli,dates:qd,pay:qp,payLabel:'Podmínky nabídky',items,sum:[],total:itemsSum(inv),totalLabel:'Cena celkem',title:'Cenová nabídka',paid:false,cur:inv.currency||'CZK',qr:null,foot,logo:S.logo||LOGO};
+  }
+  return{S,brand,sup,cli,dates,pay,payLabel:'Platební údaje',items,sum,total:invTotal(inv),totalLabel,title,paid,cur:inv.currency||'CZK',qr:showQR(inv)?spayd(inv):null,foot,logo:S.logo||LOGO};
 }
 const showQR=inv=>statusOf(inv).k!=='paid'&&(inv.payMethod||'Bankovním převodem')==='Bankovním převodem'&&!!spayd(inv);
 function renderPaper(inv){
@@ -4318,7 +4337,7 @@ function renderPaper(inv){
   <table class="pp-items"><colgroup><col style="width:92mm"><col style="width:26mm"><col style="width:30mm"><col style="width:30mm"></colgroup>
     <thead><tr><th>Popis</th><th class="r">Množství</th><th class="r">Cena / j.</th><th class="r">Celkem</th></tr></thead><tbody>${rows}</tbody></table>
   <div class="pp-bottom">
-    <div class="pp-pay"><div class="lbl">Platební údaje</div>${M.paid?`<div class="paidline">Uhrazeno ${esc(fmtDate(inv.paidDate))}. Děkujeme!</div>`:`<div class="pp-payin"><div class="rows">${M.pay.map(([k,v])=>`<div><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div>${M.qr?`<div class="qr">${qrSVG(M.qr)}<span>QR Platba</span></div>`:''}</div>`}</div>
+    <div class="pp-pay"><div class="lbl">${M.payLabel}</div>${M.paid?`<div class="paidline">Uhrazeno ${esc(fmtDate(inv.paidDate))}. Děkujeme!</div>`:`<div class="pp-payin"><div class="rows">${M.pay.map(([k,v])=>`<div><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div>${M.qr?`<div class="qr">${qrSVG(M.qr)}<span>QR Platba</span></div>`:''}</div>`}</div>
     <div class="pp-sum">${M.sum.map(([k,v,c])=>`<div class="sr ${c||''}"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}
       <div class="pp-total"><div class="lbl">${M.totalLabel}</div><div class="amt">${money(M.total,M.cur)}</div><i></i></div>
       ${S.vatNote?`<div class="vat">${esc(S.vatNote)}</div>`:''}</div>
@@ -4407,7 +4426,7 @@ function buildPDF(inv){
   sy+=20;if(S.vatNote){font('normal',7.6,MUT);doc.text(S.vatNote,R,sy+5,{align:'right'});sy+=6;}
   const pw=W-sw-8;
   doc.setFillColor(...CARD);doc.roundedRect(L,top,pw,payH,2.6,2.6,'F');
-  label('Platební údaje',L+5,top+6.4);
+  label(M.payLabel,L+5,top+6.4);
   if(M.paid){font('bold',9.6,OK);doc.text(`Uhrazeno ${fmtDate(inv.paidDate)}. Děkujeme!`,L+5,top+12.4);}
   else{
     let py=top+11.4;const qrS=26,maxW=M.qr?pw-qrS-13:pw-10;
@@ -4719,7 +4738,7 @@ function vExp(){
   const ms=monthSums(Y), me=expMonths(Y), cm=Y===NOW.getFullYear()?NOW.getMonth():11;
   const row=(l,v,cls='')=>`<div class="tx-row ${cls}"><span>${l}</span><b>${v}</b></div>`;
   const bar=(lab,val,lim,warn,note)=>{const pc=Math.min(100,Math.round(val/lim*100));return`<div class="tx-lim"><div class="r"><span>${lab}</span><b>${kc(val)} / ${kc(lim)}</b></div><div class="cap-bar ${pc>=100?'full':pc>=warn?'mid':''}"><i style="width:${Math.max(2,pc)}%"></i></div><small>${note}</small></div>`};
-  return`${phd('08 / Finance','Výdaje a zisk','Náklady studia, čistý zisk a orientační rezerva na daně a odvody. Výdaje se ukládají pro celý tým.',`<button class="btn btn-ghost" data-xhelp>${ic('file',16)}Vysvětlivky</button>${ro?'':`<button class="btn btn-ghost" data-xcsv>${ic('dl',16)}Export CSV</button><button class="btn btn-primary" data-xnew>${ic('plus',16)}Nový výdaj</button>`}`)}
+  return`${phd('09 / Finance','Výdaje a zisk','Náklady studia, čistý zisk a orientační rezerva na daně a odvody. Výdaje se ukládají pro celý tým.',`<button class="btn btn-ghost" data-xhelp>${ic('file',16)}Vysvětlivky</button>${ro?'':`<button class="btn btn-ghost" data-xcsv>${ic('dl',16)}Export CSV</button><button class="btn btn-primary" data-xnew>${ic('plus',16)}Nový výdaj</button>`}`)}
   <div class="toolbar rv" style="--i:1"><div class="seg">${years.map(y=>`<button class="${y===Y?'on':''}" data-xy="${y}">${y}</button>`).join('')}</div></div>
   <section class="grid">
   ${tiles.map((k,i)=>`<div class="card tile s3 rv" style="--i:${i+1};--k:${k[3]}"><div class="tl">${ic(k[2],16)}${k[0]}</div><div class="tv"><span data-count="${Math.round(k[1])}">0</span><small>Kč</small></div><div class="ts">${k[4]}</div></div>`).join('')}
@@ -4869,6 +4888,13 @@ function attentionItems(){
   zalToIssue().forEach(p=>out.push({p:2,ic:'coins',c:'#c084fc',t:`Vystavit zálohu: ${p.n}`,s:`${pClientName(p)} · ${p.zal} % ${zz(p.price)} ${kc(p.price)} = ${kc(zalAmount(p))}`,b:`<button class="btn btn-ghost btn-sm accent" data-pzal="${p.id}">${ic('receipt',14)}Záloha</button>`,go:'projekty'}));
   toInvoiceProjects().forEach(p=>{const z=zalInv(p);out.push({p:2,ic:'receipt',c:'#22d3ee',t:`Vyfakturovat: ${p.n}`,s:`${pClientName(p)} · ${kc(p.price)}${z?` − záloha ${kc(invTotal(z))} = ${kc(p.price-invTotal(z))}`:''}`,b:`<button class="btn btn-ghost btn-sm accent" data-pinv="${p.id}">${ic('receipt',14)}Vystavit</button>`,go:'faktury'})});
   IS.invoices.filter(i=>statusOf(i).k==='issued').forEach(i=>out.push({p:3,ic:'send',c:'#c084fc',t:`Odeslat fakturu ${i.number}`,s:`${i.client?.name||''} · ${kc(invTotal(i))} · vystavena, zatím neodeslaná`,b:`<button class="btn btn-ghost btn-sm" data-isend="${i.id}">${ic('mail',14)}Odeslat</button>`,go:'faktury'}));
+  NAB.forEach(q=>{const s=qState(q),nm=q.client?.name||'';
+    if(s==='sent'){const w=qWait(q),left=diffDays(t,q.validUntil);
+      if(left<=2)out.push({p:3,ic:'clock',c:'#fbbf24',t:`Nabídka ${q.number} ${left<=0?'propadá dnes':'propadne '+rel(left)}`,s:`${nm} · ${kc(qTotal(q))} · zatím bez odpovědi`,b:`<button class="btn btn-ghost btn-sm" data-qremind="${q.id}">${ic('mail',14)}Připomenout</button>`,go:'nabidky/'+q.id});
+      else if(w>=5)out.push({p:3,ic:'send',c:'#c084fc',t:`Nabídka ${q.number} bez odpovědi ${w} ${pl(w,'den','dny','dní')}`,s:`${nm} · ${kc(qTotal(q))} · platí do ${fmtDate(q.validUntil)}`,b:`<button class="btn btn-ghost btn-sm" data-qremind="${q.id}">${ic('mail',14)}Připomenout</button>`,go:'nabidky/'+q.id});}
+    else if(s==='expired')out.push({p:4,ic:'clock',c:'#a1a1aa',t:`Propadlá nabídka ${q.number}`,s:`${nm} · prodluž ji, nebo označ, jak dopadla`,b:`<button class="btn btn-ghost btn-sm" data-qopen="${q.id}">Otevřít</button>`,go:'nabidky/'+q.id});
+    else if(s==='accepted'&&!q.projectId)out.push({p:2,ic:'film',c:'#34d399',t:`Založit zakázku z nabídky ${q.number}`,s:`${nm} · ${kc(qTotal(q))} · klient přijal`,b:`<button class="btn btn-ghost btn-sm accent" data-qacc="${q.id}">${ic('film',14)}Zakázka</button>`,go:'nabidky/'+q.id});
+  });
   LEADS.filter(l=>l.st==='new').sort((a,b)=>b.d-a.d).forEach(l=>out.push({p:4,ic:'inbox',c:'#f472b6',t:`Nová poptávka: ${l.n}`,s:`${l.f} · ${l.b} · ${rel(l.d)}`,b:`<button class="btn btn-ghost btn-sm" data-lreply="${l.id}">${ic('mail',14)}Odpovědět</button>`,go:'poptavky'}));
   return out.sort((a,b)=>a.p-b.p);
 }
@@ -5004,7 +5030,7 @@ function openLeadDlg(l){
     ${x.msg?`<div class="field"><label>Zpráva z webu</label><div class="lead-msg">${esc(x.msg)}</div></div>`:''}
     <div class="field"><label>Poznámka</label><textarea data-l="note" rows="3" placeholder="Co jsme domluvili, kdy se ozvat…" ${ro?'readonly':''}>${esc(x.note||'')}</textarea></div>
   </div>
-  <div class="dlg-f">${l&&!ro?`<button type="button" class="btn btn-ghost danger" data-ldel>${ic('trash',14)}Smazat</button><span style="flex:1"></span>`:''}<button type="button" class="btn btn-ghost" data-closebtn>${ro?'Zavřít':'Zrušit'}</button>${ro?'':`${l&&x.st!=='won'?`<button type="button" class="btn btn-ghost accent" data-lconvd>${ic('check',14)}Na zakázku</button>`:''}<button type="button" class="btn btn-primary" data-lsave>${l?'Uložit':'Přidat poptávku'}</button>`}</div>`);
+  <div class="dlg-f">${l&&!ro?`<button type="button" class="btn btn-ghost danger" data-ldel>${ic('trash',14)}Smazat</button><span style="flex:1"></span>`:''}<button type="button" class="btn btn-ghost" data-closebtn>${ro?'Zavřít':'Zrušit'}</button>${ro?'':`${l&&x.st!=='won'&&x.st!=='lost'?`<button type="button" class="btn btn-ghost" data-lquote>${ic('file',14)}${NAB.some(q=>q.leadId!=null&&q.leadId==x.id&&q.st!=='rejected')?'Otevřít nabídku':'Nabídka'}</button>`:''}${l&&x.st!=='won'?`<button type="button" class="btn btn-ghost accent" data-lconvd>${ic('check',14)}Na zakázku</button>`:''}<button type="button" class="btn btn-primary" data-lsave>${l?'Uložit':'Přidat poptávku'}</button>`}</div>`);
   const f=$('#leadForm');
   f.addEventListener('input',e=>{const k=e.target.dataset.l;if(k)leadEdit[k]=e.target.value});
   f.addEventListener('change',e=>{const k=e.target.dataset.l;if(k)leadEdit[k]=e.target.value});
@@ -5023,6 +5049,7 @@ function vLeads(){
   const c=s=>LEADS.filter(l=>l.st===s).length, dec=c('won')+c('lost');
   const tiles=[['Nové poptávky',c('new'),'','inbox','#22d3ee','čekají na první odpověď'],['V jednání',c('contacted')+c('offer'),'','mail','#c084fc','kontaktováno + nabídka'],['Vyhráno',c('won'),'','check','#34d399','převedeno na zakázku'],['Úspěšnost',dec?Math.round(c('won')/dec*100):0,'%','target','#f472b6',dec?`${zz(dec)} ${dec} ${pl(dec,'uzavřené poptávky','uzavřených poptávek','uzavřených poptávek')}`:'zatím nic uzavřeného']];
   return`${phd('05 / Obchod','Poptávky','Poptávky z kontaktního formuláře na webu se sem zapisují samy i s rozpočtem. Ty z Instagramu, telefonu nebo doporučení přidáš tlačítkem.',SYNC.ro?'':`<button class="btn btn-primary" data-lnew>${ic('plus',16)}Nová poptávka</button>`)}
+  <div id="pushHint"></div>
   <div class="grid" style="margin-bottom:18px">${tiles.map((t,i)=>`<div class="card tile s3 rv" style="--i:${i+1};--k:${t[4]}"><div class="tl">${ic(t[3],16)}${t[0]}</div><div class="tv"><span data-count="${t[1]}">0</span>${t[2]?`<small>${t[2]}</small>`:''}</div><div class="ts">${t[5]}</div></div>`).join('')}</div>
   <div class="card rv" style="--i:5"><div class="ch"><div><h3>${ic('inbox',17)}Přehled poptávek</h3><div class="sub">${LEADS.length} ${pl(LEADS.length,'záznam','záznamy','záznamů')}</div></div>
   <div class="seg" data-seg="lead">${[['all','Vše'],['new','Nové'],['contacted','Kontaktováno'],['offer','Nabídka'],['won','Vyhráno'],['lost','Prohráno']].map(([k,n])=>`<button data-v="${k}" class="${lF===k?'on':''}">${n}</button>`).join('')}</div></div>
@@ -5033,7 +5060,240 @@ function renderLeads(){
   const list=LEADS.filter(l=>lF==='all'||l.st===lF);
   el.innerHTML=`<div class="tbl-wrap"><table class="tbl ltbl"><thead><tr><th>Kontakt</th><th>Služby</th><th>Rozpočet</th><th>Zdroj</th><th>Přijato</th><th>Stav</th><th class="r">Akce</th></tr></thead><tbody>${list.map((l,i)=>`<tr class="rv click" style="--i:${i}" data-lopen="${l.id}"><td class="pn c-pn"><b>${esc(l.n||l.email||'Bez jména')}</b><span>${esc(l.f||l.email||l.phone||'')}${l.code?` · <span class="code">${esc(l.code)}</span>`:''}</span></td><td class="c-svc"><div class="svcs">${(l.svc||[]).map(svcTag).join('')||'<span class="mute">—</span>'}</div></td><td class="num-t c-b">${esc(l.b||'—')}</td><td class="dim c-src">${esc(l.src||'')}</td><td class="dim c-at">${rel(l.d)}</td><td class="c-st"><span class="chip ${LST[l.st][1]}">${LST[l.st][0]}</span></td><td class="r c-act" style="white-space:nowrap">${l.st==='won'||l.st==='lost'?'<span class="mute">—</span>':`${l.email||!l.phone?`<button class="btn btn-ghost btn-sm" data-lreply="${l.id}">${ic('mail',14)}Odpovědět</button>`:`<a class="btn btn-ghost btn-sm" href="tel:${esc(String(l.phone).replace(/\s/g,''))}" data-lcall="${l.id}">${ic('phone',14)}Zavolat</a>`} <button class="btn btn-ghost btn-sm accent" data-lconv="${l.id}">${ic('check',14)}Na zakázku</button>`}</td></tr>`).join('')||'<tr><td colspan="7" class="mute">Zatím žádné poptávky. Ty z webu se sem zapíšou samy, ostatní přidáš tlačítkem Nová poptávka.</td></tr>'}</tbody></table></div>`;
 }
-function mLeads(){renderLeads()}
+function mLeads(){renderLeads();if(PUSH.known)renderPush();else pushCheck();}
+
+/* ================= pohled: CENOVÉ NABÍDKY ================= */
+const QST={draft:['Rozpracovaná','','edit'],sent:['Odeslaná','info','send'],accepted:['Přijatá','good','check'],rejected:['Odmítnutá','','x'],expired:['Propadlá','warn','clock']};
+const QDESC={firemni:'Firemní / reklamní video – natáčení a střih',reels:'Reels & social – krátká vertikální videa',svatby:'Svatební video – natáčení a střih',dokument:'Dokumentární video – natáčení a střih',web:'Web & AI – návrh a realizace'};
+const QNOTE='Nabídka je nezávazná. Po jejím odsouhlasení vám pošleme zálohovou fakturu a domluvíme termín natáčení. Rádi ji upravíme podle vašich představ.';
+const qState=q=>q.st==='sent'&&q.validUntil&&q.validUntil<todayISO()?'expired':(q.st||'draft');
+const qTotal=q=>itemsSum(q);
+const qWait=q=>q.sentAt?Math.max(0,diffDays(q.sentAt,todayISO())):0;
+const qChip=q=>{const s=QST[qState(q)];return`<span class="chip ${s[1]}">${ic(s[2],12)}${s[0]}</span>`};
+const qLead=q=>q.leadId!=null?LEADS.find(l=>l.id==q.leadId):null;
+const qOpenCnt=()=>NAB.filter(q=>['sent','expired'].includes(qState(q))).length;
+function nextQuoteNumber(){const y=new Date().getFullYear(),re=new RegExp('^NAB-'+y+'-(\\d+)$');let m=0;NAB.forEach(q=>{const r=re.exec(q.number||'');if(r)m=Math.max(m,+r[1])});return`NAB-${y}-${String(m+1).padStart(3,'0')}`;}
+function newQuote(o={}){
+  const t=todayISO(),S=IS.settings;
+  return{kind:'quote',type:'Cenová nabídka',id:uid(),number:nextQuoteNumber(),clientId:null,client:emptyClient(),title:'',issueDate:t,validDays:14,validUntil:addDays(t,14),deadline:'',zal:50,
+    currency:S.currency||'CZK',items:[{desc:'',qty:1,unit:'ks',price:''}],budget:'',showBudget:false,note:QNOTE,st:'draft',leadId:null,projectId:null,svc:'firemni',by:ME.n,createdAt:Date.now(),...o};
+}
+// rozpočet klienta z textu („30–60 tis. Kč“, „do 10 000 Kč“, „100 tis. Kč a více“) → [od, do]
+function budgetRange(b){
+  const s=String(b||'').toLowerCase().replace(/ /g,' ');if(!s.trim()||/nevím|nevim|poradí/.test(s))return null;
+  const k=/tis|k\b|000\s*k/.test(s)&&!/\d\s\d{3}/.test(s)?1000:1;
+  const ns=(s.match(/\d[\d ]*(?:[.,]\d+)?/g)||[]).map(x=>parseFloat(x.replace(/ /g,'').replace(',','.'))*k).filter(n=>n>0);
+  if(!ns.length)return null;
+  if(/^\s*do\b|max/.test(s))return[0,ns[0]];
+  if(/víc|vic|nad|\+|více/.test(s))return[ns[0],Infinity];
+  return ns.length>1?[Math.min(ns[0],ns[1]),Math.max(ns[0],ns[1])]:[ns[0],ns[0]];
+}
+function budgetFit(q){
+  const r=budgetRange(q.budget),t=qTotal(q);if(!r||!(t>0))return'';
+  if(t>r[1])return`<span class="qfit warn">${ic('alert',13)}O ${kc(t-r[1])} nad rozpočtem klienta</span>`;
+  if(t<r[0])return`<span class="qfit low">${ic('up',13)}Pod rozpočtem — je prostor přidat (${kc(r[0]-t)})</span>`;
+  return`<span class="qfit ok">${ic('check',13)}Sedí do rozpočtu klienta</span>`;
+}
+let qF='all', QD=null, qSaveT=null;
+function vQuotes(sub){
+  if(sub){
+    if(!QD||QD.id!==sub){const q=NAB.find(x=>x.id===sub);QD=q?clone(q):null;}
+    if(QD)return vQuoteEd();
+  }
+  const cnt=s=>NAB.filter(q=>qState(q)===s).length, dec=cnt('accepted')+cnt('rejected');
+  const wait=NAB.filter(q=>qState(q)==='sent'), won=NAB.filter(q=>qState(q)==='accepted');
+  const tiles=[['Rozpracované',cnt('draft'),'','edit','#a1a1aa','ještě neodeslané'],['Čeká na odpověď',wait.length,'','send','#c084fc',wait.length?kc(wait.reduce((s,q)=>s+qTotal(q),0)):'nic nevisí'],
+    ['Přijaté',won.length,'','check','#34d399',won.length?kc(won.reduce((s,q)=>s+qTotal(q),0)):'zatím žádná'],['Úspěšnost',dec?Math.round(cnt('accepted')/dec*100):0,'%','target','#f472b6',dec?`z ${dec} ${pl(dec,'rozhodnuté','rozhodnutých','rozhodnutých')}`:'až klienti odpoví']];
+  return`${phd('06 / Obchod','Cenové nabídky','Nabídka v designu faktury — z poptávky jedním klikem. Pošleš ji e-mailem, tady hlídáš odpověď, a když klient kývne, je z ní zakázka a pak faktura bez přepisování.',SYNC.ro?'':`<button class="btn btn-primary" data-qnew>${ic('plus',16)}Nová nabídka</button>`)}
+  <div class="grid" style="margin-bottom:18px">${tiles.map((t,i)=>`<div class="card tile s3 rv" style="--i:${i+1};--k:${t[4]}"><div class="tl">${ic(t[3],16)}${t[0]}</div><div class="tv"><span data-count="${t[1]}">0</span>${t[2]?`<small>${t[2]}</small>`:''}</div><div class="ts">${t[5]}</div></div>`).join('')}</div>
+  <div class="card rv" style="--i:5"><div class="ch"><div><h3>${ic('file',17)}Přehled nabídek</h3><div class="sub">${NAB.length} ${pl(NAB.length,'nabídka','nabídky','nabídek')}</div></div>
+  <div class="seg" data-seg="quote">${[['all','Vše'],['draft','Rozpracované'],['sent','Odeslané'],['accepted','Přijaté'],['rejected','Odmítnuté']].map(([k,n])=>`<button data-v="${k}" class="${qF===k?'on':''}">${n}</button>`).join('')}</div></div>
+  <div id="qTbl"></div></div>`;
+}
+function renderQuotes(){
+  const el=$('#qTbl');if(!el)return;
+  const list=NAB.filter(q=>{const s=qState(q);return qF==='all'||s===qF||(qF==='sent'&&s==='expired')}).slice().sort((a,b)=>(b.issueDate||'').localeCompare(a.issueDate||'')||(b.createdAt||0)-(a.createdAt||0));
+  if(!NAB.length){el.innerHTML=`<div class="empty">${ic('file',22)}<b>Zatím žádné nabídky</b><span>Otevři poptávku a klikni na <b>Nabídka</b> — klient, služby i rozpočet se vyplní samy. Nebo začni tlačítkem Nová nabídka.</span></div>`;return;}
+  el.innerHTML=`<div class="tbl-wrap"><table class="tbl qtbl"><thead><tr><th>Číslo</th><th>Klient · zakázka</th><th>Platná do</th><th class="r">Cena</th><th>Stav</th><th class="r">Akce</th></tr></thead><tbody>${list.map((q,i)=>{const s=qState(q),w=qWait(q);
+    const info=s==='sent'?`<small class="${w>=5?'warn-t':'mute'}">${w?`bez odpovědi ${w} ${pl(w,'den','dny','dní')}`:'odesláno dnes'}</small>`:s==='expired'?`<small class="warn-t">platnost vypršela</small>`:'';
+    const act=SYNC.ro?'':s==='draft'?`<button class="btn btn-ghost btn-sm" data-qopen="${q.id}">${ic('edit',14)}Dokončit</button>`:(s==='sent'||s==='expired')?`<button class="btn btn-ghost btn-sm" data-qremind="${q.id}">${ic('mail',14)}Připomenout</button> <button class="btn btn-ghost btn-sm accent" data-qacc="${q.id}">${ic('check',14)}Přijato</button>`:s==='accepted'&&!q.projectId?`<button class="btn btn-ghost btn-sm accent" data-qacc="${q.id}">${ic('film',14)}Založit zakázku</button>`:'<span class="mute">—</span>';
+    return`<tr class="rv click" style="--i:${i}" data-qopen="${q.id}"><td class="c-no"><span class="mono" style="font-weight:600">${esc(q.number)}</span></td><td class="pn c-pn"><b>${esc(q.client?.name||'Bez klienta')}</b><span>${esc(q.title||q.items?.[0]?.desc||'')}</span></td><td class="dim c-val">${q.validUntil?fmtDate(q.validUntil):'—'}</td><td class="r c-amt"><b class="num-t">${kc(qTotal(q))}</b></td><td class="c-st">${qChip(q)}${info?'<br>'+info:''}</td><td class="r c-act" style="white-space:nowrap">${act}</td></tr>`}).join('')||'<tr><td colspan="6" class="mute">Nic neodpovídá filtru.</td></tr>'}</tbody></table></div>`;
+}
+function qHeadInfo(q){
+  const s=qState(q),l=qLead(q),w=qWait(q),p=q.projectId&&P.find(x=>x.id===q.projectId);
+  const st=s==='draft'?'Ukládá se sama — klientovi ji pošleš tlačítkem Odeslat e-mailem.'
+    :s==='sent'?`Odesláno ${fmtDate(q.sentAt)}${w?` · bez odpovědi ${w} ${pl(w,'den','dny','dní')}`:''} · platí do ${fmtDate(q.validUntil)}`
+    :s==='expired'?`Platnost vypršela ${fmtDate(q.validUntil)} — prodluž ji a pošli znovu, nebo nabídku uzavři.`
+    :s==='accepted'?`Klient přijal ${fmtDate(q.decidedAt)}${p?` · zakázka <a class="link inl-link" href="#projekty" data-popen="${p.id}">${esc(p.n)}</a>`:' · zbývá založit zakázku'}`
+    :`Klient odmítl ${fmtDate(q.decidedAt)}.`;
+  return`${qChip(q)} ${st}${l?` <span class="mute">· z poptávky <a class="link inl-link" href="#poptavky" data-lopen="${l.id}">${esc(l.n||l.email||'')}</a></span>`:''}`;
+}
+function qActsHTML(q){
+  const s=qState(q),p=q.projectId&&P.find(x=>x.id===q.projectId);
+  let h=`<button class="btn btn-ghost" data-qx="pdf">${ic('dl',16)}PDF</button>`;
+  if(SYNC.ro)return h;
+  if(s==='draft')h+=`<button class="btn btn-primary" data-qx="send">${ic('send',16)}Odeslat e-mailem</button>`;
+  if(s==='sent'||s==='expired')h+=`<button class="btn btn-ghost" data-qx="${s==='expired'?'send':'remind'}">${ic('mail',16)}${s==='expired'?'Poslat znovu':'Připomenout'}</button><button class="btn btn-ghost" data-qx="reject">${ic('x',16)}Odmítl</button><button class="btn btn-primary" data-qx="accept">${ic('check',16)}Přijal → zakázka</button>`;
+  if(s==='accepted')h+=p?`<button class="btn btn-ghost" data-popen="${p.id}">${ic('film',16)}Zakázka</button>${p.zal>0&&!zalInv(p)?`<button class="btn btn-primary" data-pzal="${p.id}">${ic('coins',16)}Zálohová faktura</button>`:`<button class="btn btn-primary" data-pinv="${p.id}">${ic('receipt',16)}Vystavit fakturu</button>`}`:`<button class="btn btn-primary" data-qx="accept">${ic('film',16)}Založit zakázku</button>`;
+  if(s==='rejected')h+=`<button class="btn btn-ghost" data-qx="reopen">${ic('undo',16)}Vrátit do rozpracovaných</button>`;
+  return h;
+}
+function vQuoteEd(){
+  const q=QD,ex=NAB.some(x=>x.id===q.id);
+  return`<div class="ph rv"><div><a class="link back" href="#nabidky">${ic('chl',14)}Nabídky</a><h1 style="margin-top:10px">${ex?'Nabídka '+esc(q.number):'Nová cenová nabídka'}</h1>
+    <p id="qHead">${qHeadInfo(q)}</p></div>
+    <div class="acts" id="qActs">${qActsHTML(q)}</div></div>
+  <div class="inv-ed" id="qEd"><div class="inv-form" id="qForm"></div>
+  <div class="inv-prev rv" style="--i:2"><div class="pv-bar"><span class="pv-l">Náhled nabídky · A4</span></div><div class="paper-wrap" id="paperWrap"><div class="pp" id="paper"></div></div></div></div>`;
+}
+function qFormHTML(){
+  const q=QD,c=q.clientId&&clientById(q.clientId),one=!q.clientId,ro=SYNC.ro?'disabled':'';
+  return`
+  <div class="card"><div class="ch"><div><h3>${ic('building',17)}Klient</h3><div class="sub">Komu nabídku posíláš</div></div>${c?`<a class="link" href="#klienti/${c.id}">Karta klienta ${ic('arrow',14)}</a>`:''}</div>
+    <div class="field"><select id="qClient" ${ro}><option value="">— vyber stálého klienta —</option>${IS.clients.map(x=>`<option value="${x.id}" ${x.id===q.clientId?'selected':''}>${esc(x.name)}</option>`).join('')}<option value="__one" ${one&&(q.client.name||q._one)?'selected':''}>Nový / jednorázový klient…</option></select></div>
+    ${c?`<div class="csum"><span class="lg" style="--c:${SVC[c.svc||'firemni'].c}">${initials(c.name)}</span><div><b>${esc(c.name)}</b><span>${esc([c.street,c.city].filter(Boolean).join(', ')||'adresa nevyplněná')}${c.ico?' · IČO '+esc(c.ico):''}</span>${c.email?`<span>${esc(c.email)}</span>`:''}</div></div>`
+    :(one&&(q.client.name||q._one)?`<div class="fgrid g2" style="margin-top:12px">
+      <div class="field span2"><label>Název / jméno</label><input data-q="client.name" value="${esc(q.client.name)}" ${ro}></div>
+      <div class="field"><label>E-mail</label><input data-q="client.email" type="email" value="${esc(q.client.email)}" ${ro}></div>
+      <div class="field"><label>IČO <span class="mute">(nepovinné)</span></label><div class="inl"><input data-q="client.ico" inputmode="numeric" value="${esc(q.client.ico)}" ${ro}><button class="btn btn-ghost" data-ares="quote" ${ro}>ARES</button></div></div>
+      <div class="field"><label>Ulice a číslo</label><input data-q="client.street" value="${esc(q.client.street)}" ${ro}></div>
+      <div class="field"><label>PSČ a město</label><input data-q="client.city" value="${esc(q.client.city)}" ${ro}></div></div>`:'')}
+  </div>
+  <div class="card"><div class="ch"><div><h3>${ic('file',17)}Nabídka</h3><div class="sub">Zakázka, platnost a termín</div></div></div>
+    <div class="fgrid g2">
+      <div class="field span2"><label>Název zakázky</label><input data-q="title" value="${esc(q.title)}" placeholder="např. Image video pro e-shop" ${ro}></div>
+      <div class="field"><label>Číslo nabídky</label><input data-q="number" class="mono" value="${esc(q.number)}" ${ro}></div>
+      <div class="field"><label>Služba</label><select data-q="svc" ${ro}>${Object.entries(SVC).map(([k,v])=>`<option value="${k}" ${q.svc===k?'selected':''}>${v.n}</option>`).join('')}</select></div>
+      <div class="field"><label>Datum vystavení</label><input type="date" data-q="issueDate" value="${esc(q.issueDate)}" ${ro}></div>
+      <div class="field"><label>Termín realizace <span class="mute">(nepovinné)</span></label><input type="date" data-q="deadline" value="${esc(q.deadline||'')}" ${ro}></div>
+      <div class="field span2"><label>Platnost nabídky <span class="mute" id="qValidTo">— do ${fmtDate(q.validUntil)}</span></label><div class="chips-row">${[7,14,30].map(n=>`<button class="pill ${+q.validDays===n?'on':''}" data-qvalid="${n}" ${ro}>${n} dní</button>`).join('')}<input type="number" min="1" data-q="validDays" value="${esc(q.validDays)}" class="mini-in" aria-label="Vlastní platnost" ${ro}></div></div>
+      <div class="field span2"><label>Záloha před zahájením</label><div class="chips-row">${[0,30,50,100].map(n=>`<button class="pill ${+q.zal===n?'on':''}" data-qzal="${n}" ${ro}>${n?n+' %':'bez zálohy'}</button>`).join('')}</div></div>
+    </div></div>
+  <div class="card"><div class="ch"><div><h3>${ic('layers',17)}Položky</h3><div class="sub">Co klient dostane · množství · cena</div></div>${ro?'':`<button class="btn btn-ghost btn-sm" data-qx="additem">${ic('plus',14)}Položka</button>`}</div>
+    ${!ro&&c&&c.items&&c.items.length?`<div class="chips-row" style="margin-bottom:12px"><span class="mute" style="font-size:12px">Z ceníku klienta:</span>${c.items.map((it,i)=>`<button class="pill" data-qcpi="${i}">${ic('plus',12)}${esc(it.desc)}${num(it.price)?' · '+moneyShort(num(it.price)):''}</button>`).join('')}</div>`:''}
+    <div class="items-head"><span>Služba / popis</span><span class="r">Množ.</span><span class="r">Cena / j.</span><span class="r">Celkem</span><span></span></div>
+    <div id="qItems">${q.items.map((it,i)=>`<div class="item ed" data-i="${i}"><input data-k="desc" placeholder="Popis — např. Natáčení 1 den (kamera + dron)" value="${esc(it.desc)}" ${ro}><input data-k="qty" inputmode="decimal" value="${esc(it.qty)}" ${ro}><input data-k="price" inputmode="decimal" placeholder="0" value="${esc(it.price)}" ${ro}><div class="lt">${money(lineTotal(it),q.currency)}</div>${ro?'<span></span>':`<button class="x" data-qrm aria-label="Odebrat položku">${ic('x',14)}</button>`}</div>`).join('')}</div>
+    <div class="sumline"><span id="qFit">${budgetFit(q)}</span><span class="dim">Cena celkem</span><b id="qSum">${money(qTotal(q),q.currency)}</b></div></div>
+  <div class="card"><div class="ch"><div><h3>${ic('wallet',17)}Rozpočet klienta</h3><div class="sub">Z poptávky — pro tvoji kontrolu</div></div></div>
+    <div class="field"><input data-q="budget" value="${esc(q.budget||'')}" placeholder="např. 30–60 tis. Kč" ${ro}></div>
+    <label class="chk" style="margin-top:10px"><input type="checkbox" data-qb ${q.showBudget?'checked':''} ${ro}><span>Uvést rozpočet klienta i v nabídce (PDF)</span></label></div>
+  <div class="card"><div class="ch"><div><h3>${ic('note',17)}Poznámka v nabídce</h3><div class="sub">Zobrazí se pod cenou</div></div></div>
+    <div class="field"><textarea data-q="note" rows="3" ${ro}>${esc(q.note||'')}</textarea></div>
+    ${!SYNC.ro&&NAB.some(x=>x.id===q.id)?`<div style="margin-top:12px;text-align:right"><button class="btn btn-ghost btn-sm danger" data-qx="del">${ic('trash',14)}Smazat nabídku</button></div>`:''}</div>`;
+}
+function renderQForm(){const f=$('#qForm');if(!f)return;f.innerHTML=qFormHTML();qPreview();}
+function qPreview(){
+  const paper=$('#paper');if(!paper)return;
+  paper.style.setProperty('--pacc',/^#[0-9a-f]{6}$/i.test(IS.settings.accent)?IS.settings.accent:'#0891B2');
+  try{paper.innerHTML=renderPaper(QD);}catch(e){console.error(e);}
+  fitPaper();
+}
+function qRefreshHead(){const h=$('#qHead'),a=$('#qActs');if(h)h.innerHTML=qHeadInfo(QD);if(a)a.innerHTML=qActsHTML(QD);}
+function mQuotes(sub){
+  if(!sub||!QD||QD.id!==sub){renderQuotes();return;}
+  renderQForm();
+  const ed=$('#qEd');
+  ed.addEventListener('input',onQInput);
+  ed.addEventListener('change',e=>{
+    if(e.target.id==='qClient'){const v=e.target.value,q=QD;
+      if(v==='__one'){q.clientId=null;q.client=emptyClient();q._one=true;}
+      else if(v){applyClient(q,clientById(v));}
+      else{q.clientId=null;q.client=emptyClient();q._one=false;}
+      renderQForm();qAutosave();}
+    else if(e.target.dataset.qb!=null){QD.showBudget=e.target.checked;qPreview();qAutosave();}
+    else onQInput(e);
+  });
+  if(paperRO)paperRO.disconnect();
+  if(window.ResizeObserver){paperRO=new ResizeObserver(fitPaper);paperRO.observe($('#paperWrap'));}
+}
+function onQInput(e){
+  const el=e.target,q=QD;if(SYNC.ro||!q)return;
+  const row=el.closest('#qItems .item');
+  if(row&&el.dataset.k){q.items[row.dataset.i][el.dataset.k]=el.value;row.querySelector('.lt').textContent=money(lineTotal(q.items[row.dataset.i]),q.currency);qUpdSum();qPreview();qAutosave();return;}
+  const f=el.dataset.q;if(!f)return;
+  setPath(q,f,el.value);
+  if(f==='issueDate'||f==='validDays'){q.validUntil=addDays(q.issueDate,q.validDays);const v=$('#qValidTo');if(v)v.textContent=`— do ${fmtDate(q.validUntil)}`;$$('[data-qvalid]').forEach(b=>b.classList.toggle('on',+b.dataset.qvalid===+q.validDays));}
+  if(f==='budget')qUpdSum();
+  qPreview();qAutosave();
+}
+function qUpdSum(){const o=$('#qSum');if(o)o.textContent=money(qTotal(QD),QD.currency);const f=$('#qFit');if(f)f.innerHTML=budgetFit(QD);}
+const qHasContent=q=>!!(q.client?.name||q.title||(q.items||[]).some(it=>String(it.desc).trim()||num(it.price)));
+function qAutosave(){clearTimeout(qSaveT);qSaveT=setTimeout(()=>qCommit(),600);}
+function qCommit(force){
+  clearTimeout(qSaveT);const q=QD;if(!q||SYNC.ro)return false;
+  if(!force&&!qHasContent(q))return false;
+  const rec=clone(q);delete rec._one;rec.total=qTotal(rec);rec.updatedAt=Date.now();
+  const i=NAB.findIndex(x=>x.id===q.id),isNew=i<0;
+  if(isNew)NAB.unshift(rec);else NAB[i]=rec;
+  saveDash();if(isNew)buildNav();
+  return true;
+}
+function qSaveRec(q){if(QD&&QD.id===q.id){Object.assign(QD,q);qCommit(true);}else{const i=NAB.findIndex(x=>x.id===q.id);if(i>-1)NAB[i]=q;saveDash();}}
+function qCheck(q){
+  if(!String(q.client?.name||'').trim()){toast('Chybí klient','Vyber stálého klienta, nebo vyplň jméno nového.','alert','#fbbf24');return false;}
+  if(!(qTotal(q)>0)){toast('Nabídka je na 0 Kč','Doplň ceny položek.','alert','#fbbf24');return false;}
+  return true;
+}
+function qMailHref(q,kind){
+  const S=IS.settings,to=q.client?.email||clientById(q.clientId)?.email||'',brand=S.brand||'AsperroStudio';
+  const what=q.title?` na ${q.title}`:'';
+  const sub=kind==='remind'?`Připomenutí: cenová nabídka ${q.number}`:`Cenová nabídka ${q.number}${q.title?' – '+q.title:''} | ${brand}`;
+  const body=kind==='remind'
+    ?`Dobrý den,\n\nchtěl bych se zeptat, jestli jste měli čas projít naši cenovou nabídku ${q.number}${what}. Platí do ${fmtDate(q.validUntil)}.\n\nPokud by bylo potřeba cokoliv upravit (rozsah, termín, cena), stačí odpovědět na tento e-mail — rádi ji přizpůsobíme.\n\nS pozdravem\n${ME.n}\n${brand}\n${S.phone||''}\n${S.web||'www.asperrostudio.cz'}`
+    :`Dobrý den,\n\nděkujeme za Vaši poptávku. V příloze posílám cenovou nabídku ${q.number}${what}.\n\nCena celkem: ${money(qTotal(q),q.currency)}\nPlatnost nabídky: do ${fmtDate(q.validUntil)}${q.deadline?`\nTermín realizace: ${fmtDate(q.deadline)}`:''}\n\nPokud Vám nabídka vyhovuje, stačí odpovědět na tento e-mail a domluvíme další postup. Když budete chtít cokoliv upravit, rádi ji přizpůsobíme.\n\nS pozdravem\n${ME.n}\n${brand}\n${S.phone||''}\n${S.web||'www.asperrostudio.cz'}`;
+  return`mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(body.replace(/\n{3,}/g,'\n\n').trim())}`;
+}
+function qOpenMail(href){const a=document.createElement('a');a.href=href;a.click();}
+function qSend(){
+  const q=QD;if(!q||!qCheck(q))return;
+  if(qState(q)==='expired'||q.validUntil<todayISO()){q.issueDate=todayISO();q.validUntil=addDays(q.issueDate,q.validDays||14);}
+  q.st='sent';q.sentAt=todayISO();q.decidedAt=null;
+  const l=qLead(q);if(l&&['new','contacted'].includes(l.st))l.st='offer';
+  qCommit(true);buildNav();
+  if(!downloadPDF(q))return;
+  setTimeout(()=>qOpenMail(qMailHref(q,'send')),400);
+  renderQForm();qRefreshHead();
+  toast('PDF staženo — přilož ho k e-mailu',`${pdfName(q)} najdeš ve Stažených souborech. Nabídka je teď Odeslaná a hlídám odpověď.`,'send','#c084fc');
+}
+function qRemind(q){
+  qOpenMail(qMailHref(q,'remind'));q.remindedAt=todayISO();qSaveRec(q);
+  toast('Otevírám připomenutí',`${q.client?.name||''} · nabídka ${q.number}`,'mail','#c084fc');
+}
+function qAccept(q){
+  if(SYNC.ro||!q)return;
+  if(QD&&QD.id===q.id)q=QD;
+  const old=q.projectId&&P.find(p=>p.id===q.projectId);if(old){openProjDlg(old);return;}
+  if(!String(q.client?.name||'').trim()){if(QD!==q){QD=clone(q);go('nabidky/'+q.id);}toast('Chybí klient','Nejdřív doplň, komu nabídka byla.','alert','#fbbf24');return;}
+  let cid=q.clientId;
+  if(!cid){
+    const nm=q.client.name.trim(),ex=IS.clients.find(c=>(c.name||'').trim().toLowerCase()===nm.toLowerCase());
+    if(ex)cid=ex.id;
+    else{const c={id:uid(),name:nm,street:q.client.street||'',city:q.client.city||'',country:'Česká republika',ico:q.client.ico||'',dic:q.client.dic||'',email:q.client.email||'',phone:qLead(q)?.phone||'',link:'',note:`Z přijaté nabídky ${q.number}`,dueDays:'',svc:q.svc||'firemni',items:[]};
+      IS.clients.push(c);cid=c.id;persist();toast('Nový stálý klient',`${nm} — údaje se převzaly z nabídky`,'users','#22d3ee');}
+    q.clientId=cid;
+  }
+  if(q.st!=='accepted'){q.st='accepted';q.decidedAt=todayISO();}
+  const l=qLead(q);if(l&&l.st!=='won')l.st='won';
+  qSaveRec(q);buildNav();
+  const t=Math.round(qTotal(q));
+  openProjDlg(null,{n:q.title||`${SVC[q.svc||'firemni'].n} · ${q.client.name}`,c:cid,svc:q.svc||'firemni',price:t,zal:Math.round(num(q.zal)),due:q.deadline||isoOff(14),quoteId:q.id,
+    info:`Z nabídky ${q.number}:\n`+q.items.filter(it=>String(it.desc).trim()||num(it.price)).map(it=>`• ${it.desc}${num(it.qty)!==1?` (${qtyFmt(num(it.qty))}×)`:''} — ${kc(lineTotal(it))}`).join('\n')});
+  if(CUR==='nabidky'&&SUB===q.id){renderQForm();qRefreshHead();}
+}
+function quoteFromLead(l){
+  const ex=NAB.find(q=>q.leadId!=null&&q.leadId==l.id&&q.st!=='rejected');
+  if(ex){QD=clone(ex);closeAll();go('nabidky/'+ex.id);return;}
+  const who=(l.f||l.n||'').trim();
+  const c=who?IS.clients.find(x=>(x.name||'').trim().toLowerCase()===who.toLowerCase()):null;
+  const svc=(l.svc||[]).filter(k=>SVC[k]);const k0=svc[0]||'firemni';
+  const q=newQuote({leadId:l.id,budget:l.b||'',svc:k0,title:`${SVC[k0].n}${who?' · '+who:''}`});
+  if(c)applyClient(q,c);else{q.client={...emptyClient(),name:who,email:l.email||''};q._one=true;}
+  if(q.items.every(it=>!String(it.desc).trim()&&!num(it.price)))q.items=(svc.length?svc:[k0]).map(k=>({desc:QDESC[k]||SVC[k].n,qty:1,unit:'ks',price:''}));
+  QD=q;closeAll();go('nabidky/'+q.id);
+  toast('Nabídka připravená','Klient, služby a rozpočet jsou z poptávky — doplň ceny a pošli ji.','file','#22d3ee');
+}
+function openQuote(q){QD=clone(q);go('nabidky/'+q.id);}
+function newQuoteBlank(){QD=newQuote();QD._one=false;go('nabidky/'+QD.id);}
 
 /* ================= pohled: KALENDÁŘ ================= */
 let calY=NOW.getFullYear(), calM=NOW.getMonth();
@@ -5075,7 +5335,7 @@ let cQ='';
 function clientStats(c){const Y=NOW.getFullYear();const inv=IS.invoices.filter(i=>i.clientId===c.id);const yr=inv.filter(i=>yearOf(i)===Y);const last=inv.map(i=>i.issueDate).sort().pop();return{n:inv.length,rev:yr.reduce((s,i)=>s+invTotal(i),0),all:inv.reduce((s,i)=>s+invTotal(i),0),open:inv.filter(i=>statusOf(i).k!=='paid').reduce((s,i)=>s+invTotal(i),0),over:inv.filter(i=>statusOf(i).k==='over').length,last,proj:P.filter(p=>p.c===c.id).length,svc:c.svc||'firemni'}}
 function vClients(sub){
   if(sub){const c=clientById(sub);if(c)return vClientDetail(c);}
-  return`${phd('06 / Obchod','Stálí klienti',`${IS.clients.length} ${pl(IS.clients.length,'stálý klient','stálí klienti','stálých klientů')}. U každého máš popis, odkaz, vlastní ceník služeb a všechny jeho faktury.`,`<label class="inp">${ic('search',16)}<input id="cSearch" placeholder="Hledat klienta…" value="${esc(cQ)}"></label><button class="btn btn-primary" data-cnew>${ic('plus',16)}Nový stálý klient</button>`)}<div class="cgrid" id="cgrid"></div>`;
+  return`${phd('07 / Obchod','Stálí klienti',`${IS.clients.length} ${pl(IS.clients.length,'stálý klient','stálí klienti','stálých klientů')}. U každého máš popis, odkaz, vlastní ceník služeb a všechny jeho faktury.`,`<label class="inp">${ic('search',16)}<input id="cSearch" placeholder="Hledat klienta…" value="${esc(cQ)}"></label><button class="btn btn-primary" data-cnew>${ic('plus',16)}Nový stálý klient</button>`)}<div class="cgrid" id="cgrid"></div>`;
 }
 function renderClients(){
   const g=$('#cgrid'); if(!g)return;
@@ -5123,7 +5383,7 @@ function mClients(sub){
 /* ================= pohled: TÝM ================= */
 function vTeam(){
   const t=todayISO(), act=P.filter(p=>p.ph<5);
-  return`${phd('09 / Tým','Tým AsperroStudia','Kdo na čem dělá a co ho čeká v kalendáři. Počítá se z projektů a událostí.','')}
+  return`${phd('10 / Tým','Tým AsperroStudia','Kdo na čem dělá a co ho čeká v kalendáři. Počítá se z projektů a událostí.','')}
   <div class="grid">${Object.entries(TEAM).map(([id,m],i)=>{
     const pr=act.filter(p=>p.team.includes(id)).sort((a,b)=>a.dl-b.dl);
     const ev=EV.filter(e=>(e.team||[]).includes(id)&&diffDays(t,e.date)>=0&&diffDays(t,e.date)<14).sort((a,b)=>a.date.localeCompare(b.date));
@@ -5152,7 +5412,7 @@ function vAnalytics(){
   const srcL=Object.entries(src).sort((a,b)=>b[1]-a[1]);
   const fun=[['Všechny poptávky',LEADS.length],['Kontaktováno',LEADS.filter(l=>l.st!=='new').length],['Nabídka',LEADS.filter(l=>['offer','won'].includes(l.st)).length],['Vyhráno',LEADS.filter(l=>l.st==='won').length]];
   const t=[['Tržby '+Y,Math.round(tot),'Kč','wallet','#22d3ee',`<span>${yr.length} ${pl(yr.length,'faktura','faktury','faktur')}</span>`],['Průměrná faktura',Math.round(avg),'Kč','receipt','#c084fc','<span>z letošních faktur</span>'],['Opakovaní klienti',rep,'%','repeat','#f472b6','<span>2 a více faktur</span>'],['Zakázky dodané',P.filter(p=>p.ph===5).length,'','check','#34d399',`<span>${zz(P.length)} ${P.length} ${pl(P.length,'projektu','projektů','projektů')}</span>`]];
-  return`${phd('10 / Data','Analytika','Tržby, nejlepší klienti a odkud chodí poptávky — všechno spočítané z tvých faktur, projektů a poptávek.','')}
+  return`${phd('11 / Data','Analytika','Tržby, nejlepší klienti a odkud chodí poptávky — všechno spočítané z tvých faktur, projektů a poptávek.','')}
   <div class="grid">${t.map((x,i)=>`<div class="card tile s3 rv" style="--i:${i+1};--k:${x[4]}"><div class="tl">${ic(x[3],16)}${x[0]}</div><div class="tv"><span data-count="${x[1]}">0</span><small>${x[2]}</small></div><div class="ts">${x[5]}</div></div>`).join('')}
   <div class="card s8 rv" style="--i:5"><div class="ch"><div><h3>${ic('chart',17)}Tržby po měsících</h3><div class="sub">${Y} vs. ${Y-1} · z faktur · tis. Kč</div></div><div class="seg" data-seg="rev2"><button class="on" data-v="12">12M</button><button data-v="6">6M</button><button data-v="t">Tabulka</button></div></div>
   <div class="legend"><span><i style="--c:#22d3ee"></i>${Y}</span><span><i class="dash"></i>${Y-1}</span></div><div class="chart" id="rev2"></div></div>
@@ -5172,6 +5432,74 @@ function mAnalytics(){
 
 /* ================= pohled: NASTAVENÍ ================= */
 const ACCENTS=['#0891B2','#7C3AED','#DB2777','#111318','#059669','#EA580C'];
+/* ================= upozornění na telefon (Web Push) ================= */
+const PUSH={sup:'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&window.isSecureContext,on:false,known:false,busy:false};
+const pushIOS=/iPhone|iPad|iPod/.test(navigator.userAgent), pushStandalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function pushLabel(){const u=navigator.userAgent;
+  const os=/Android/.test(u)?'Android':/iPhone|iPad/.test(u)?'iPhone':/Windows/.test(u)?'Windows':/Mac OS/.test(u)?'Mac':'Zařízení';
+  const br=/Edg\//.test(u)?'Edge':/SamsungBrowser/.test(u)?'Samsung':/Firefox\//.test(u)?'Firefox':/Chrome\//.test(u)?'Chrome':/Safari\//.test(u)?'Safari':'';
+  return`${os}${br?' · '+br:''}${pushStandalone?' (aplikace)':''} · ${ME.n||''}`.trim();}
+const u8key=b=>{const s=atob(b.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-b.length%4)%4));return Uint8Array.from(s,c=>c.charCodeAt(0));};
+async function pushReg(){let r=await navigator.serviceWorker.getRegistration('/admin');
+  if(!r)r=await navigator.serviceWorker.register('/admin-sw.js',{scope:'/admin'});
+  if(!r.active)await new Promise(ok=>{const w=r.installing||r.waiting;if(!w)return ok();w.addEventListener('statechange',()=>{if(w.state==='activated')ok()});setTimeout(ok,4000)});
+  return r;}
+async function pushApi(a,body){const r=await fetch('/api/admin?action='+a,body?{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{credentials:'same-origin',cache:'no-store'});
+  const d=await r.json().catch(()=>({}));if(!r.ok||!d.ok)throw new Error(d.error||'Server neodpovídá.');return d;}
+async function pushCheck(){
+  if(!PUSH.sup){PUSH.known=true;return renderPush();}
+  try{const r=await navigator.serviceWorker.getRegistration('/admin');const sub=r&&await r.pushManager.getSubscription();
+    PUSH.on=!!sub&&Notification.permission==='granted';
+    if(PUSH.on)pushApi('push-sub',{sub:sub.toJSON(),label:pushLabel()}).catch(()=>{});
+  }catch(_){PUSH.on=false}
+  PUSH.known=true;renderPush();}
+async function pushOn(){
+  if(PUSH.busy)return;PUSH.busy=true;renderPush();
+  try{
+    const perm=await Notification.requestPermission();
+    if(perm!=='granted'){toast('Upozornění nejsou povolená',perm==='denied'?'Povol je v nastavení prohlížeče (zámek vedle adresy → Oprávnění → Oznámení).':'Bez povolení ti telefon pípnout nemůže.','alert','#fbbf24');return;}
+    const {key}=await pushApi('push-key');
+    const r=await pushReg();
+    let sub=await r.pushManager.getSubscription();
+    if(sub&&sub.options&&sub.options.applicationServerKey){const old=btoa(String.fromCharCode(...new Uint8Array(sub.options.applicationServerKey))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');if(old!==key){await sub.unsubscribe();sub=null;}}
+    if(!sub)sub=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8key(key)});
+    const d=await pushApi('push-sub',{sub:sub.toJSON(),label:pushLabel()});
+    PUSH.on=true;try{localStorage.removeItem('as-push-hide')}catch(_){}
+    toast('Upozornění zapnutá','Nová poptávka z webu ti teď pípne na tomhle zařízení'+(d.devices>1?` (zapnuto na ${d.devices} zařízeních).`:'.'),'bell');
+  }catch(e){toast('Upozornění se nepodařilo zapnout',e&&e.message||'','alert','#f87171');}
+  finally{PUSH.busy=false;renderPush();}
+}
+async function pushOff(){
+  if(PUSH.busy)return;PUSH.busy=true;renderPush();
+  try{const r=await navigator.serviceWorker.getRegistration('/admin');const sub=r&&await r.pushManager.getSubscription();
+    if(sub){await pushApi('push-unsub',{endpoint:sub.endpoint}).catch(()=>{});await sub.unsubscribe();}
+    PUSH.on=false;toast('Upozornění vypnutá','Na tomhle zařízení už nepípne.','bell','#a1a1aa');
+  }catch(e){toast('Nepodařilo se vypnout',e&&e.message||'','alert','#f87171');}
+  finally{PUSH.busy=false;renderPush();}
+}
+async function pushTest(){
+  if(PUSH.busy)return;PUSH.busy=true;renderPush();
+  try{const r=await navigator.serviceWorker.getRegistration('/admin');const sub=r&&await r.pushManager.getSubscription();
+    if(!sub)throw new Error('Na tomhle zařízení nejsou zapnutá.');
+    await pushApi('push-test',{endpoint:sub.endpoint});toast('Zkušební upozornění odesláno','Mělo by ti za pár vteřin pípnout.','send');
+  }catch(e){toast('Zkouška se nepovedla',e&&e.message||'','alert','#f87171');}
+  finally{PUSH.busy=false;renderPush();}
+}
+function pushRowHTML(){
+  if(!PUSH.sup)return`<div class="tg"><div><b>Upozornění na nové poptávky</b><span>${pushIOS&&!pushStandalone?'Na iPhonu fungují jen z aplikace na ploše: v Safari Sdílet → Přidat na plochu, otevři dashboard z ikony a zapni je tady.':'Tenhle prohlížeč upozornění neumí. Otevři dashboard v Chromu nebo v aplikaci na telefonu.'}</span></div></div>`;
+  const den=Notification.permission==='denied';
+  const st=!PUSH.known?'Zjišťuju stav…':PUSH.on?'<i class="pdot on"></i>Zapnuto na tomhle zařízení — nová poptávka z webu ti hned pípne':den?'Prohlížeč je zablokoval — povol oznámení v nastavení webu (zámek vedle adresy) a zkus to znovu':'<i class="pdot"></i>Vypnuto — zapni na telefonu, ať ti nic neuteče';
+  const b=PUSH.busy?' disabled':'';
+  const acts=PUSH.on?`<button class="btn btn-ghost btn-sm" data-push="test"${b}>${ic('send',14)}Vyzkoušet</button><button class="btn btn-ghost btn-sm" data-push="off"${b}>Vypnout</button>`:`<button class="btn btn-primary btn-sm" data-push="on"${b||(den?' disabled':'')}>${ic('bell',14)}Zapnout</button>`;
+  return`<div class="tg"><div><b>Upozornění na nové poptávky</b><span>${st}</span></div><div class="acts-row">${acts}</div></div>`;
+}
+function renderPush(){
+  const el=$('#pushRow');if(el)el.innerHTML=pushRowHTML();
+  const h=$('#pushHint');if(h){let hide=false;try{hide=localStorage.getItem('as-push-hide')==='1'}catch(_){}
+    const show=PUSH.sup&&PUSH.known&&!PUSH.on&&Notification.permission!=='denied'&&!hide&&!SYNC.ro;
+    h.innerHTML=show?`<div class="push-hint rv">${ic('bell',18)}<div><b>Ať ti žádná poptávka neuteče</b><span>Zapni si upozornění — telefon pípne hned, jak někdo odešle formulář na webu.</span></div><button class="btn btn-primary btn-sm" data-push="on"${PUSH.busy?' disabled':''}>Zapnout</button><button class="ibtn" data-push="hide" aria-label="Skrýt">${ic('x',16)}</button></div>`:'';}
+}
+
 function vSettings(){
   const s=(k,label,attrs='',cls='')=>`<div class="field ${cls}"><label>${label}</label><input data-s="${k}" ${attrs}></div>`;
   return`${phd('Systém','Nastavení','Tvoje údaje na fakturách, vzhled faktury a data.','')}
@@ -5194,7 +5522,9 @@ function vSettings(){
       <div class="field"><label>Barva akcentu</label><div class="swatches">${ACCENTS.map(c=>`<button class="swatch ${String(IS.settings.accent).toLowerCase()===c.toLowerCase()?'on':''}" data-accent="${c}" style="--sw:${c}" aria-label="${c}"></button>`).join('')}<input type="color" data-s="accent" class="clr" aria-label="Vlastní barva"></div></div>
       <div class="fgrid g2" style="margin-top:12px">${s('footer','Poděkování v patičce')}${s('vatNote','Věta o DPH')}${s('pattern','Formát čísla faktury','class="mono"')}${s('defaultDue','Výchozí splatnost (dní)','type="number" min="0"')}</div>
       <div class="tokens"><code>RRRR</code> rok · <code>NNN</code> pořadí v roce · další volné číslo: <b id="patEx"></b></div></div>
-    <div class="card rv" style="--i:3"><div class="ch"><div><h3>${ic('hdd',17)}Data a výkon</h3><div class="sub">Uloženo na serveru · sdílené s celým týmem</div></div></div>
+    <div class="card rv" style="--i:3"><div class="ch"><div><h3>${ic('bell',17)}Upozornění na telefon</h3><div class="sub">Zapíná se zvlášť na každém zařízení (telefon, počítač)</div></div></div>
+      <div id="pushRow">${pushRowHTML()}</div></div>
+    <div class="card rv" style="--i:4"><div class="ch"><div><h3>${ic('hdd',17)}Data a výkon</h3><div class="sub">Uloženo na serveru · sdílené s celým týmem</div></div></div>
       <div class="tg"><div><b>Kapacita na člověka</b><span>Kolik souběžných prací (střih, natáčení) zvládne jeden člověk za týden — podle toho se počítá vytížení týmu</span></div><input data-s="capacity" type="number" min="1" max="20" class="mini-in" aria-label="Kapacita na člověka"></div>
       <div class="tg eco-row"><div><b>Úsporný režim</b><span>Vypne animace — pro slabší počítače</span></div><button class="sw ${ECO?'on':''}" data-act="eco" aria-label="Úsporný režim"></button></div>
       <div class="tg"><div><b>Záloha celého dashboardu</b><span>Soubor .json — faktury, klienti, výdaje, projekty, poptávky, kalendář i poznámky</span></div><div class="acts-row"><button class="btn btn-ghost btn-sm" data-backup>${ic('dl',14)}Stáhnout</button><label class="btn btn-ghost btn-sm">${ic('upload',14)}Nahrát<input type="file" accept=".json,application/json" data-import hidden></label></div></div>
@@ -5213,6 +5543,7 @@ function mSettings(){
   const st=$('#invSet');
   const onS=e=>{const k=e.target.dataset.s;if(!k)return;IS.settings[k]=e.target.value;if(k==='accent')$$('.swatch').forEach(b=>b.classList.remove('on'));upd();persist();};
   st.addEventListener('input',onS);st.addEventListener('change',onS);
+  pushCheck();
 }
 
 /* ================= FAKTURACE ================= */
@@ -5240,7 +5571,7 @@ function vInv(sub){
   if(sub==='nova'){if(!draftPrepared)IS.draft=newDraft();draftPrepared=false;return vEditor();}
   if(sub){const inv=IS.invoices.find(i=>i.id===sub);if(inv){if(IS.draft.id!==sub)IS.draft=clone(inv);return vEditor();}}
   const years=[...new Set(IS.invoices.map(i=>(i.issueDate||'').slice(0,4)).filter(Boolean).concat(String(NOW.getFullYear())))].sort().reverse();
-  return`${phd('07 / Finance','Fakturace','Celkový přehled, seznam faktur a vystavení nové. Dodavatel AsperroStudio se vyplní sám.',`<button class="btn btn-ghost" data-csv>${ic('dl',16)}Export pro účetní</button><a class="btn btn-primary" href="#faktury/nova">${ic('plus',16)}Nová faktura</a>`)}
+  return`${phd('08 / Finance','Fakturace','Celkový přehled, seznam faktur a vystavení nové. Dodavatel AsperroStudio se vyplní sám.',`<button class="btn btn-ghost" data-csv>${ic('dl',16)}Export pro účetní</button><a class="btn btn-primary" href="#faktury/nova">${ic('plus',16)}Nová faktura</a>`)}
   ${IS.settings.demo?`<div class="banner rv" style="--i:1">${ic('spark',18)}<span><b>Ukázková data.</b> Svoje faktury nahraješ zálohou v Nastavení, tam je i smazání ukázek.</span><div class="acts"><a class="btn btn-ghost btn-sm" href="#nastaveni">Nastavení</a></div></div>`:''}
   <div class="grid" id="hStats" style="margin-bottom:18px"></div>
   <div class="card rv" style="--i:6">
@@ -5395,15 +5726,22 @@ function setProject(d,id){
   if(d.type==='Zálohová faktura'){d.zaloha={pct:p.zal||50,base:p.price||0,autoDesc:true};syncZal(d);}
   else{
     const blank=d.items.every(it=>!String(it.desc).trim()&&!num(it.price));
-    if(blank||confirmReplace(d))d.items=[{desc:p.n,qty:1,unit:'ks',price:String(p.price||'')}];
+    if(blank||confirmReplace(d))d.items=projItems(p);
     const z=zalInv(p);d.deduct=z&&z.id!==d.id?{invId:z.id,number:z.number,amount:invTotal(z),pct:z.zaloha?.pct||p.zal||null}:null;
   }
 }
 const confirmReplace=d=>d.items.length===1&&!num(d.items[0].price);
+// položky faktury z projektu: když vznikl z nabídky a cena sedí, převezmou se položky nabídky
+function projItems(p){
+  const q=p.quoteId&&NAB.find(z=>z.id===p.quoteId);
+  const its=q?(q.items||[]).filter(it=>String(it.desc).trim()||num(it.price)):[];
+  if(its.length&&Math.round(itemsSum({items:its}))===Math.round(num(p.price)))return clone(its).map(it=>({unit:'ks',...it,price:String(it.price)}));
+  return[{desc:p.n,qty:1,unit:'ks',price:String(p.price||'')}];
+}
 function setType(d,t){
   d.type=t;
   if(t==='Zálohová faktura'){const p=d.projectId&&P.find(x=>x.id===d.projectId);d.zaloha={pct:p?.zal||50,base:p?.price||itemsSum(d)||0,autoDesc:true};d.items=[{desc:'',qty:1,unit:'ks',price:''}];syncZal(d);}
-  else{d.zaloha=null;const p=d.projectId&&P.find(x=>x.id===d.projectId);d.items=p?[{desc:p.n,qty:1,unit:'ks',price:String(p.price||'')}]:(clientById(d.clientId)?.items?.length?clone(clientById(d.clientId).items):[{desc:'',qty:1,unit:'ks',price:''}]);if(p){const z=zalInv(p);d.deduct=z?{invId:z.id,number:z.number,amount:invTotal(z),pct:z.zaloha?.pct||null}:null;}}
+  else{d.zaloha=null;const p=d.projectId&&P.find(x=>x.id===d.projectId);d.items=p?projItems(p):(clientById(d.clientId)?.items?.length?clone(clientById(d.clientId).items):[{desc:'',qty:1,unit:'ks',price:''}]);if(p){const z=zalInv(p);d.deduct=z?{invId:z.id,number:z.number,amount:invTotal(z),pct:z.zaloha?.pct||null}:null;}}
 }
 function renderPreview(){
   const paper=$('#paper'); if(!paper)return;
@@ -5440,7 +5778,7 @@ function draftFromProject(p,kind){
   const d=newDraft();const c=pClient(p);if(c)applyClient(d,c);else d.client.name=pClientName(p);
   d.projectId=p.id;d.svc=p.svc;
   if(kind==='zaloha'){d.type='Zálohová faktura';d.zaloha={pct:p.zal||50,base:p.price||0,autoDesc:true};syncZal(d);}
-  else{d.items=[{desc:p.n,qty:1,unit:'ks',price:String(p.price||'')}];const z=zalInv(p);if(z)d.deduct={invId:z.id,number:z.number,amount:invTotal(z),pct:z.zaloha?.pct||p.zal||null};}
+  else{d.items=projItems(p);const z=zalInv(p);if(z)d.deduct={invId:z.id,number:z.number,amount:invTotal(z),pct:z.zaloha?.pct||p.zal||null};}
   openPrepared(d);
   toast(kind==='zaloha'?'Zálohová faktura připravená':'Faktura připravená',kind==='zaloha'?`${p.zal} % ${zz(p.price)} ${kc(p.price)} = ${kc(zalAmount(p))}`:`${p.n}${zalInv(p)?' · záloha už je odečtená':''}`,'receipt','#22d3ee');
 }
@@ -5454,7 +5792,7 @@ const teamPick=(sel,attr)=>`<div class="seg">${Object.entries(TEAM).map(([k,t])=
 /* --- projekt --- */
 let projEdit=null;
 function openProjDlg(p,preset={}){
-  projEdit=p?clone(p):{id:null,n:'',c:preset.c||'',svc:preset.svc||'firemni',ph:0,due:isoOff(14),team:['MP'],price:'',zal:50,info:'',link:''};
+  projEdit=p?clone(p):{id:null,n:'',c:preset.c||'',svc:preset.svc||'firemni',ph:0,due:preset.due||isoOff(14),team:['MP'],price:preset.price??'',zal:preset.zal??50,info:preset.info||'',link:'',...(preset.quoteId?{quoteId:preset.quoteId}:{})};
   const x=projEdit, z=p?zalState(p):'none';
   dlg('projDlg',`${dlgHead(p?'Detail projektu':'Nová zakázka',p?esc(pClientName(p)):'Projekt přiřadíš ke stálému klientovi')}
   <div class="dlg-b scroll form" id="projForm">
@@ -5477,7 +5815,7 @@ function openProjDlg(p,preset={}){
   </div>
   <div class="dlg-f">${p?`<button type="button" class="btn btn-ghost danger" data-pdel="${p.id}" style="margin-right:auto">${ic('trash',14)}Smazat</button>`:''}<button type="button" class="btn btn-ghost" data-closebtn>Zrušit</button><button type="button" class="btn btn-primary" data-psave>${p?'Uložit':'Založit zakázku'}</button></div>`);
   const f=$('#projForm');
-  const upd=()=>{const pr=num(projEdit.price),zz=num(projEdit.zal);$('#pZal').innerHTML=pr&&zz?`${ic('coins',14)}Záloha <b>${zz} %</b> ${zz(pr)} ${kc(pr)} = <b>${kc(Math.round(pr*zz/100))}</b> · doplatek po dodání ${kc(pr-Math.round(pr*zz/100))}`:(pr?`${ic('coins',14)}Bez zálohy — celá částka ${kc(pr)} se vyfakturuje po dodání`:'');};
+  const upd=()=>{const pr=num(projEdit.price),zp=num(projEdit.zal);$('#pZal').innerHTML=pr&&zp?`${ic('coins',14)}Záloha <b>${zp} %</b> ${zz(pr)} ${kc(pr)} = <b>${kc(Math.round(pr*zp/100))}</b> · doplatek po dodání ${kc(pr-Math.round(pr*zp/100))}`:(pr?`${ic('coins',14)}Bez zálohy — celá částka ${kc(pr)} se vyfakturuje po dodání`:'');};
   f.addEventListener('input',e=>{const k=e.target.dataset.p;if(!k)return;projEdit[k]=e.target.value;if(k==='zal')$$('[data-pz]').forEach(b=>b.classList.toggle('on',+b.dataset.pz===+e.target.value));upd();});
   f.addEventListener('change',e=>{const k=e.target.dataset.p;if(!k)return;projEdit[k]=e.target.value;if(k==='c'&&e.target.value){const c=clientById(e.target.value);if(c?.svc){projEdit.svc=c.svc;$('[data-p=svc]').value=c.svc;}}});
   upd();setTimeout(()=>$('[data-p=n]')?.focus(),60);
@@ -5489,6 +5827,7 @@ function saveProj(){
   x.ph=+x.ph;x.price=Math.round(num(x.price));x.zal=Math.max(0,Math.min(100,Math.round(num(x.zal))));x.c=x.c||null;
   if(x.id){const i=P.findIndex(p=>p.id===x.id);const old=P[i];P[i]={...old,...x};}
   else{x.id=Math.max(0,...P.map(p=>p.id))+1;P.unshift(x);}
+  if(x.quoteId){const q=NAB.find(z=>z.id===x.quoteId);if(q&&!q.projectId){q.projectId=x.id;if(QD&&QD.id===q.id)QD.projectId=x.id;}}
   refreshDash();saveDash();closeAll();buildNav();route();
   const p=P.find(q=>q.id===x.id);
   toast(projEdit.id&&P.some(q=>q.id===projEdit.id)?'Projekt uložen':'Zakázka založena',`${p.n} · ${pClientName(p)}`,'check','#22d3ee',p.zal>0&&p.price>0&&!zalInv(p)?{label:`Záloha ${p.zal} %`,fn:()=>draftFromProject(p,'zaloha')}:null);
@@ -5735,6 +6074,7 @@ const VIEWS={
  kalendar:{t:'Kalendář',ic:'cal',g:'Studio',f:vCal,m:mCal},
  poznamky:{t:'Poznámky',ic:'note',g:'Studio',f:vNotes,m:mNotes,cnt:()=>NOTES.reduce((s,n)=>s+(n.items||[]).filter(i=>i.k==='todo'&&!i.d).length,0)},
  poptavky:{t:'Poptávky',ic:'inbox',g:'Obchod',f:vLeads,m:mLeads,cnt:()=>LEADS.filter(l=>l.st==='new').length},
+ nabidky:{t:'Nabídky',ic:'file',g:'Obchod',f:vQuotes,m:mQuotes,cnt:qOpenCnt},
  klienti:{t:'Klienti',ic:'users',g:'Obchod',f:vClients,m:mClients},
  faktury:{t:'Fakturace',ic:'receipt',g:'Obchod',f:vInv,m:mInv,cnt:()=>overInv().length+IS.invoices.filter(i=>statusOf(i).k==='issued').length},
  vydaje:{t:'Výdaje a zisk',ic:'wallet',g:'Obchod',f:vExp,m:mExp},
@@ -5766,6 +6106,7 @@ function route(){
   let crumb=V.t;
   if(v==='faktury'&&sub)crumb+=sub==='nova'?' · Nová faktura':' · '+(IS.draft.number||'');
   if(v==='klienti'&&sub&&clientById(sub))crumb+=' · '+clientById(sub).name;
+  if(v==='nabidky'&&sub&&QD&&QD.id===sub)crumb+=' · '+QD.number;
   $('#crumb').textContent=crumb;
   document.title=`${V.t} · AsperroStudio Admin`;
   $$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v)); moveInd(!first);
@@ -5809,8 +6150,9 @@ const pal=$('#pal'), palIn=$('#palInput'); let palItems=[], palAct=0;
 function palData(){
   const it=[];
   Object.entries(VIEWS).forEach(([k,v])=>it.push({g:'Sekce',t:v.t,ic:v.ic,go:()=>go(k),hint:'↵'}));
-  it.push({g:'Akce',t:'Nová faktura',ic:'receipt',go:()=>go('faktury/nova')},{g:'Akce',t:'Nová zakázka',ic:'plus',go:()=>openProjDlg(null)},{g:'Akce',t:'Nová událost v kalendáři',ic:'cal',go:()=>openDay(todayISO())},{g:'Akce',t:'Nový stálý klient',ic:'users',go:()=>openClientDlg(null)},{g:'Akce',t:ECO?'Zapnout animace':'Úsporný režim (bez animací)',ic:'bolt',go:toggleEco});
+  it.push({g:'Akce',t:'Nová faktura',ic:'receipt',go:()=>go('faktury/nova')},{g:'Akce',t:'Nová cenová nabídka',ic:'file',go:newQuoteBlank},{g:'Akce',t:'Nová zakázka',ic:'plus',go:()=>openProjDlg(null)},{g:'Akce',t:'Nová událost v kalendáři',ic:'cal',go:()=>openDay(todayISO())},{g:'Akce',t:'Nový stálý klient',ic:'users',go:()=>openClientDlg(null)},{g:'Akce',t:ECO?'Zapnout animace':'Úsporný režim (bez animací)',ic:'bolt',go:toggleEco});
   [...IS.invoices].sort((a,b)=>(b.issueDate||'').localeCompare(a.issueDate||'')).slice(0,60).forEach(i=>it.push({g:'Faktury',t:`${i.number} · ${i.client?.name||''}`,sub:moneyShort(invTotal(i),i.currency),ic:'file',go:()=>go('faktury/'+i.id),hint:statusOf(i).t}));
+  NAB.slice(0,60).forEach(q=>it.push({g:'Nabídky',t:`${q.number} · ${q.client?.name||''}`,sub:moneyShort(qTotal(q)),ic:'file',go:()=>openQuote(q),hint:QST[qState(q)][0]}));
   P.forEach(p=>it.push({g:'Projekty',t:p.n,sub:pClientName(p),ic:'film',go:()=>openProjDlg(p),hint:PHASES[p.ph]}));
   IS.clients.forEach(c=>it.push({g:'Klienti',t:c.name,ic:'users',go:()=>go('klienti/'+c.id),hint:c.city||''}));
   return it;
@@ -5877,6 +6219,7 @@ document.addEventListener('click',async e=>{
     else if(s==='psvc'){pF=v;renderPW()}
     else if(s==='pmode'){pM=v;renderPW()}
     else if(s==='lead'){lF=v;renderLeads()}
+    else if(s==='quote'){qF=v;renderQuotes()}
     else if(s==='hst'){hStatus=v;hLimit=15;renderHistory()}
     return;
   }
@@ -5894,11 +6237,30 @@ document.addEventListener('click',async e=>{
   if(el=Q('[data-zpct]')){const d=IS.draft;d.zaloha.pct=+el.dataset.zpct;syncZal(d);renderEdForm();return}
   if(el=Q('[data-cpi]')){const d=IS.draft,c=clientById(d.clientId),it=c?.items?.[+el.dataset.cpi];if(!it)return;const last=d.items.at(-1);const n={unit:'ks',...clone(it)};if(last&&!String(last.desc).trim()&&!num(last.price))d.items[d.items.length-1]=n;else d.items.push(n);renderEdForm();return}
   if(el=Q('#items [data-rm]')){const d=IS.draft;d.items.splice(+el.closest('.item').dataset.i,1);if(!d.items.length)d.items.push({desc:'',qty:1,unit:'ks',price:''});renderEdForm();return}
+  if(Q('[data-qnew]')){newQuoteBlank();return}
+  if(el=Q('[data-qremind]')){const q=NAB.find(x=>x.id===el.dataset.qremind);if(q)qRemind(QD&&QD.id===q.id?QD:q);if(CUR==='nabidky'){if(SUB)qRefreshHead();else renderQuotes()}return}
+  if(el=Q('[data-qacc]')){const q=NAB.find(x=>x.id===el.dataset.qacc);if(q){closeAll();qAccept(q);if(CUR==='nabidky'&&!SUB)renderQuotes();}return}
+  if(el=Q('[data-qvalid]')){const q=QD;if(q&&!SYNC.ro){q.validDays=+el.dataset.qvalid;q.validUntil=addDays(q.issueDate,q.validDays);renderQForm();qAutosave();}return}
+  if(el=Q('[data-qzal]')){const q=QD;if(q&&!SYNC.ro){q.zal=+el.dataset.qzal;renderQForm();qAutosave();}return}
+  if(el=Q('[data-qcpi]')){const q=QD,c=q&&clientById(q.clientId),it=c&&c.items[+el.dataset.qcpi];if(it){const blank=q.items.length===1&&!String(q.items[0].desc).trim()&&!num(q.items[0].price);q.items=blank?[{unit:'ks',...clone(it)}]:[...q.items,{unit:'ks',...clone(it)}];renderQForm();qAutosave();}return}
+  if(el=Q('#qItems [data-qrm]')){const q=QD;q.items.splice(+el.closest('.item').dataset.i,1);if(!q.items.length)q.items.push({desc:'',qty:1,unit:'ks',price:''});renderQForm();qAutosave();return}
+  if(el=Q('[data-qx]')){const a=el.dataset.qx,q=QD;if(!q)return;
+    if(a==='additem'){q.items.push({desc:'',qty:1,unit:'ks',price:''});renderQForm();const r=$$('#qItems .item');r.at(-1)?.querySelector('input')?.focus();return}
+    if(a==='pdf'){if(!SYNC.ro)qCommit();if(downloadPDF(q))toast('PDF staženo',pdfName(q),'dl','#22d3ee');return}
+    if(a==='send'){qSend();return}
+    if(a==='remind'){qRemind(q);qRefreshHead();return}
+    if(a==='accept'){qAccept(q);return}
+    if(a==='reject'){if(await ask('Klient nabídku odmítl?',`${q.number} · ${q.client?.name||''} — nabídka se uzavře${qLead(q)?' a poptávka se označí jako prohraná':''}.`,'Označit jako odmítnutou')){q.st='rejected';q.decidedAt=todayISO();const l=qLead(q);if(l&&l.st!=='won')l.st='lost';qCommit(true);buildNav();renderQForm();qRefreshHead();toast('Nabídka uzavřená','Odmítnutá · zůstává v přehledu','x','#a1a1aa');}return}
+    if(a==='reopen'){q.st='draft';q.decidedAt=null;q.sentAt=null;qCommit(true);buildNav();renderQForm();qRefreshHead();return}
+    if(a==='del'){if(await ask('Smazat nabídku?',`${q.number} · ${q.client?.name||''}`,'Smazat',true)){NAB=NAB.filter(x=>x.id!==q.id);QD=null;saveDash();buildNav();go('nabidky');toast('Nabídka smazána','','trash','#a1a1aa');}return}
+    return}
+  if(el=Q('[data-qopen]')){const q=NAB.find(x=>x.id===el.dataset.qopen);if(q){closeAll();openQuote(q);}return}
   if(el=Q('[data-ares]')){
     e.preventDefault();const w=el.dataset.ares;
-    const ico=w==='editor'?IS.draft.client.ico:w==='settings'?IS.settings.ico:$('#cForm [data-c=ico]').value;
+    const ico=w==='editor'?IS.draft.client.ico:w==='quote'?QD.client.ico:w==='settings'?IS.settings.ico:$('#cForm [data-c=ico]').value;
     el.disabled=true;const old=el.textContent;el.textContent='…';const r=await ares(ico);el.disabled=false;el.textContent=old;if(!r)return;
     if(w==='editor'){Object.assign(IS.draft.client,{name:r.name,ico:r.ico,dic:r.dic,street:r.street,city:r.city,country:r.country});renderEdForm();}
+    else if(w==='quote'){Object.assign(QD.client,{name:r.name,ico:r.ico,dic:r.dic,street:r.street,city:r.city,country:r.country});renderQForm();qAutosave();}
     else if(w==='settings'){Object.assign(IS.settings,{name:r.name||IS.settings.name,ico:r.ico,dic:r.dic,street:r.street,city:r.city,country:r.country});persist();route();}
     else{['name','ico','dic','street','city'].forEach(k=>{const f=$(`#cForm [data-c=${k}]`);if(f)f.value=r[k]||''});}
     toast('Doplněno z ARES',r.name,'check','#34d399');return;
@@ -5946,6 +6308,10 @@ document.addEventListener('click',async e=>{
   if(el=Q('[data-cal]')){const d=+el.dataset.cal;if(!d){calY=NOW.getFullYear();calM=NOW.getMonth()}else{calM+=d;if(calM<0){calM=11;calY--}if(calM>11){calM=0;calY++}}renderCal();return}
   // --- nastavení ---
   if(el=Q('[data-accent]')){IS.settings.accent=el.dataset.accent;persist();$$('.swatch').forEach(b=>b.classList.toggle('on',b===el));const c=$('#invSet input[type=color]');if(c)c.value=el.dataset.accent.toLowerCase();toast('Barva faktury změněna','Uvidíš ji v náhledu a PDF','check','#22d3ee');return}
+  if(Q('[data-push]')){const a=Q('[data-push]').dataset.push;
+    if(a==='on')pushOn();else if(a==='off')pushOff();else if(a==='test')pushTest();
+    else if(a==='hide'){try{localStorage.setItem('as-push-hide','1')}catch(_){}renderPush();toast('Skryto','Upozornění můžeš kdykoliv zapnout v Nastavení.','bell','#a1a1aa');}
+    return}
   if(Q('[data-backup]')){exportBackup();return}
   if(Q('[data-cleardemo]')){clearDemo();return}
   if(Q('[data-resetdash]')){if(await ask('Vymazat projekty, poptávky a kalendář?','Smaže se všechno z těchto tří sekcí pro celý tým. Faktury, klienti a poznámky zůstanou. Nejdřív si stáhni zálohu.','Vymazat',true)){try{localStorage.removeItem(DKEY)}catch(_){}P=[];LEADS=[];EV=[];saveDash();buildNav();route();}return}
@@ -5965,6 +6331,7 @@ document.addEventListener('click',async e=>{
   if(el=Q('[data-seg="xcat"] button')){xCat=el.dataset.v;$$('[data-seg="xcat"] button').forEach(b=>b.classList.toggle('on',b===el));renderExpList();return}
   if(el=Q('[data-tx]')){if(SYNC.ro)return;const [k,v]=el.dataset.tx.split(':');IS.settings[k]=v;persist();refreshView();return}
   if(Q('[data-lsave]')){saveLead();return}
+  if(Q('[data-lquote]')){const id=leadEdit?.id;if(id!=null){saveLead(true);const l=LEADS.find(x=>x.id==id);if(l)quoteFromLead(l)}return}
   if(Q('[data-ldel]')){const l=LEADS.find(x=>x.id===leadEdit?.id);if(l&&await ask('Smazat poptávku?',`„${l.n||l.email}“ zmizí z dashboardu pro celý tým.`,'Smazat',true)){LEADS=LEADS.filter(x=>x.id!==l.id);saveDash();buildNav();closeAll();refreshView();toast('Poptávka smazána',l.n||l.email||'','trash','#f87171')}return}
   if(el=Q('[data-lsvc]')){el.classList.toggle('on');const k=el.dataset.lsvc;leadEdit.svc=el.classList.contains('on')?[...new Set([...(leadEdit.svc||[]),k])]:(leadEdit.svc||[]).filter(x=>x!==k);return}
   if(el=Q('[data-lst]')){leadEdit.st=el.dataset.lst;$$('[data-lst]').forEach(b=>b.classList.toggle('on',b===el));return}
@@ -6010,7 +6377,7 @@ addEventListener('hashchange',route);
 function exportBackup(){
   IS.settings.lastBackup=new Date().toISOString();persist(true);
   const {draft,...rest}=IS;
-  download(new Blob([JSON.stringify({app:'asperro-fakturace',version:2,exportedAt:IS.settings.lastBackup,...rest,dashboard:{P,LEADS,EV,NOTES,EXP}},null,1)],{type:'application/json'}),`asperrostudio-zaloha-${todayISO()}.json`);
+  download(new Blob([JSON.stringify({app:'asperro-fakturace',version:2,exportedAt:IS.settings.lastBackup,...rest,dashboard:{P,LEADS,EV,NOTES,EXP,Q:NAB}},null,1)],{type:'application/json'}),`asperrostudio-zaloha-${todayISO()}.json`);
   toast('Záloha stažena',`asperrostudio-zaloha-${todayISO()}.json`,'dl','#22d3ee');
 }
 function importBackup(file){
@@ -6020,7 +6387,7 @@ function importBackup(file){
       IS={settings:{...DEFAULT_SETTINGS,...d.settings,demo:false},clients:(d.clients||[]).map(migrateClient),services:d.services||[],invoices:d.invoices.map(migrateInv),draft:null};
       if(!IS.settings.brand)IS.settings.brand='AsperroStudio';
       IS.draft=newDraft();persist(true);
-      if(d.dashboard){P=d.dashboard.P||P;LEADS=d.dashboard.LEADS||LEADS;EV=d.dashboard.EV||EV;NOTES=d.dashboard.NOTES||NOTES;EXP=d.dashboard.EXP||EXP;refreshDash();saveDash();}
+      if(d.dashboard){P=d.dashboard.P||P;LEADS=d.dashboard.LEADS||LEADS;EV=d.dashboard.EV||EV;NOTES=d.dashboard.NOTES||NOTES;EXP=d.dashboard.EXP||EXP;NAB=d.dashboard.Q||NAB;refreshDash();saveDash();}
       buildNav();route();toast('Záloha nahrána',`${d.invoices.length} faktur načteno`,'check','#34d399');
     }catch(e){toast('Import selhal',e.message,'alert','#f87171');}
   };fr.readAsText(file);

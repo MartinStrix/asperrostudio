@@ -1,4 +1,4 @@
-/* AsperroStudio – obal mobilní aplikace dashboardu (Android). Verze 2 (nové logo).
+/* AsperroStudio – obal mobilní aplikace dashboardu (Android). Verze 3 (upozornění na nové poptávky).
    Nic neukládá do mezipaměti: data i stránky jdou vždy čerstvě ze serveru.
    Jen když není signál, ukáže místo chyby offline obrazovku. */
 const OFFLINE = `<!DOCTYPE html><html lang="cs"><head><meta charset="utf-8">
@@ -25,5 +25,36 @@ self.addEventListener('fetch', (e) => {
     fetch(e.request).catch(
       () => new Response(OFFLINE, { headers: { 'Content-Type': 'text/html; charset=utf-8' } }),
     ),
+  );
+});
+
+// ---------- upozornění na telefon (nová poptávka z webu) ----------
+self.addEventListener('push', (e) => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (_) { d = { body: e.data ? e.data.text() : '' }; }
+  e.waitUntil(
+    self.registration.showNotification(d.title || 'Nová poptávka', {
+      body: d.body || 'Otevři dashboard',
+      icon: '/admin-app/logo2-192.png',
+      badge: '/admin-app/badge-96.png',
+      tag: d.tag || 'lead',
+      renotify: true,
+      vibrate: [180, 80, 180],
+      data: { url: d.url || '/admin#poptavky' },
+    }),
+  );
+});
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || '/admin#poptavky', self.location.origin).href;
+  e.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+      for (const c of list) {
+        if (c.url.startsWith(self.location.origin + '/admin') && 'focus' in c) {
+          return c.focus().then((w) => (w && 'navigate' in w ? w.navigate(url) : w));
+        }
+      }
+      return self.clients.openWindow(url);
+    }),
   );
 });

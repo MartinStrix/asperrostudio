@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { EnvelopeIcon, PhoneIcon, CheckCircleIcon, ExclamationCircleIcon } from '@heroicons/react/24/outline';
 import { Container } from '../components/common/Container';
@@ -278,6 +278,12 @@ export const KontaktPage = () => {
                 >
                   Odeslat zprávu
                 </Button>
+                <p className="text-xs text-gray-500 leading-relaxed text-center">
+                  Údaje z formuláře použijeme jen k vyřízení vaší poptávky.{' '}
+                  <Link to="/ochrana-osobnich-udaju" className="text-gray-400 underline hover:text-white transition-colors">
+                    Jak s nimi zacházíme
+                  </Link>
+                </p>
               </form>
             </div>
 
