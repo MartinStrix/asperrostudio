@@ -50,19 +50,25 @@ const pageVariants = prefersReducedMotion
       exit: { opacity: 0, transition: { duration: 0.15, ease: 'easeIn' } },
     };
 
-const PageWrapper = ({ children }: { children: React.ReactNode }) => (
-  <motion.div
-    variants={pageVariants}
-    initial="initial"
-    animate="animate"
-    exit="exit"
-  >
-    {children}
-  </motion.div>
-);
+const PageWrapper = ({ children }: { children: React.ReactNode }) => {
+  const lowPerf = useLowPerf();
+  // bez animací (mobil, tablet, úsporný režim): stránka se ukáže hned, bez prolínání
+  if (lowPerf) return <>{children}</>;
+  return (
+    <motion.div
+      variants={pageVariants}
+      initial="initial"
+      animate="animate"
+      exit="exit"
+    >
+      {children}
+    </motion.div>
+  );
+};
 
 const AnimatedRoutes = () => {
   const location = useLocation();
+  const lowPerf = useLowPerf();
   const mainRef = useRef<HTMLElement>(null);
   const previousPath = useRef(location.pathname);
 
@@ -71,7 +77,7 @@ const AnimatedRoutes = () => {
     if (previousPath.current !== location.pathname) {
       // Focus main content after route transition
       const timer = setTimeout(() => {
-        mainRef.current?.focus();
+        mainRef.current?.focus({ preventScroll: true });
       }, 100);
 
       previousPath.current = location.pathname;
@@ -90,7 +96,7 @@ const AnimatedRoutes = () => {
         className="outline-none"
       >
         <Suspense fallback={<PageLoader />}>
-          <AnimatePresence mode="wait">
+          <AnimatePresence mode={lowPerf ? 'sync' : 'wait'} initial={!lowPerf}>
             <Routes location={location} key={location.pathname}>
               <Route path="/" element={<PageWrapper><Home /></PageWrapper>} />
               <Route path="/video" element={<Navigate to="/portfolio" replace />} />

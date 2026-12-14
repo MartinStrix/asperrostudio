@@ -1,5 +1,5 @@
 import { BoltIcon, BoltSlashIcon } from '@heroicons/react/24/outline';
-import { useLowPerf, setLowPerf } from '../../utils/performanceMode';
+import { useLowPerf, setLowPerf, useIsMobileDevice } from '../../utils/performanceMode';
 
 // ============================================================
 //  PŘEPÍNAČ ÚSPORNÉHO REŽIMU
@@ -9,6 +9,9 @@ import { useLowPerf, setLowPerf } from '../../utils/performanceMode';
 
 export const PerformanceToggle = () => {
   const lowPerf = useLowPerf();
+  const isMobile = useIsMobileDevice();
+  // mobil a tablet jsou vždy bez animací – přepínač tam nemá smysl
+  if (isMobile) return null;
 
   return (
     <button

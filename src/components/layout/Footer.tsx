@@ -1,12 +1,13 @@
 import { Link } from 'react-router-dom';
 import { Container } from '../common/Container';
 import { openCookieSettings } from '../../utils/cookieConsent';
-import { useLowPerf, setLowPerf } from '../../utils/performanceMode';
+import { useLowPerf, setLowPerf, useIsMobileDevice } from '../../utils/performanceMode';
 import { NAV_LINKS, SOCIAL_LINKS, CONTACT_INFO, COMPANY_INFO, telHref } from '../../utils/constants';
 
 export const Footer = () => {
   const currentYear = new Date().getFullYear();
   const lowPerf = useLowPerf();
+  const isMobile = useIsMobileDevice();
 
   return (
     <footer className="relative z-10 bg-dark-50 border-t border-white/10">
@@ -50,7 +51,7 @@ export const Footer = () => {
               <h4 className="font-semibold text-white mb-2 text-sm">Kontakt</h4>
               <ul className="space-y-2 text-sm text-gray-400 mb-6">
                 <li>
-                  <a href={`mailto:${CONTACT_INFO.email}`} className="hover:text-cyan-400 transition-colors">
+                  <a href={`mailto:${CONTACT_INFO.email}`} className="hover:text-cyan-400 transition-colors break-all">
                     {CONTACT_INFO.email}
                   </a>
                 </li>
@@ -126,6 +127,7 @@ export const Footer = () => {
             >
               Nastavení cookies
             </button>
+            {!isMobile && (<>
             <span className="hidden sm:inline text-gray-700">•</span>
             <button
               type="button"
@@ -134,6 +136,7 @@ export const Footer = () => {
             >
               {lowPerf ? 'Zapnout animace' : 'Verze bez animací'}
             </button>
+            </>)}
           </div>
         </div>
       </Container>

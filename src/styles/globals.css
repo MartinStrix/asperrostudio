@@ -158,11 +158,18 @@ html {
   .aurora-1, .aurora-2, .aurora-3, .aurora-hue { animation: none; }
 }
 
+/* Dekorace (okénka, záře) nesmí roztáhnout stránku do strany –
+   jinak jde na mobilu web „posouvat“ vodorovně */
+html, body { overflow-x: hidden; }
+@supports (overflow: clip) { html, body { overflow-x: clip; } }
+
 /* ============================================================
    ÚSPORNÝ REŽIM (html.low-perf) – web bez animací
    Pro slabší počítače: vypne všechny animace, přechody
    a nákladné efekty (rozmazání, aurora).
    ============================================================ */
+html.low-perf { scroll-behavior: auto; }
+
 html.low-perf *,
 html.low-perf *::before,
 html.low-perf *::after {

@@ -9,6 +9,17 @@
         window.location.replace('https://www.asperrostudio.cz' + window.location.pathname + window.location.search + window.location.hash);
       }
     </script>
+    <!-- Mobil a tablet: web bez animací (třída low-perf hned od začátku, bez probliknutí 3D úvodu) -->
+    <script>
+      (function () {
+        try {
+          var m = window.matchMedia('(max-width: 1023px), (hover: none) and (pointer: coarse)').matches;
+          var s = localStorage.getItem('asperro-usporny-rezim') === '1';
+          if (m || s) document.documentElement.classList.add('low-perf');
+          if (m) document.documentElement.classList.add('is-mobile');
+        } catch (e) {}
+      })();
+    </script>
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/logo.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />

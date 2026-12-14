@@ -1,4 +1,5 @@
 import { useInView } from 'react-intersection-observer';
+import { isLowPerf } from '../utils/performanceMode';
 
 // Check for reduced motion preference
 const prefersReducedMotion =
@@ -13,7 +14,7 @@ export const useScrollAnimation = (threshold = 0.2) => {
 
   // Return animation state directly - no need for deprecated useAnimation hook
   // If user prefers reduced motion, always show content immediately
-  const shouldAnimate = prefersReducedMotion ? true : inView;
+  const shouldAnimate = prefersReducedMotion || isLowPerf() ? true : inView;
 
   return {
     ref,
