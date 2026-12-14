@@ -629,6 +629,25 @@ body.ro #content .btn-primary,body.ro .btn-new,body.ro [data-act="new"]{display:
   .xtbl .c-pj:has(> .mute:only-child){display:none}
 }
 
+/* vysvětlivky */
+.hp{display:flex;flex-direction:column;gap:18px}
+.hp-sec h4{display:flex;align-items:center;gap:8px;font:600 15px var(--display);margin:0 0 8px}
+.hp-sec h4 svg{color:#5b95fe}
+.hp-sec p{font-size:13.5px;line-height:1.6;color:var(--fg-dim);margin:0}
+.hp-dl{margin:0;display:grid;gap:8px}
+.hp-dl>div{display:grid;grid-template-columns:170px minmax(0,1fr);gap:12px;padding:10px 12px;border:1px solid var(--line-soft);border-radius:12px;background:rgba(255,255,255,.02)}
+.hp-dl dt{font-weight:600;font-size:13px}
+.hp-dl dd{margin:0;font-size:13px;line-height:1.55;color:var(--fg-dim)}
+.hp-dl b,.hp p b,.hp-ol b{color:var(--fg)}
+.hp-ex{border:1px solid var(--line-soft);border-radius:12px;overflow:hidden}
+.hp-ex>div{display:flex;justify-content:space-between;gap:12px;padding:8px 12px;font-size:13px;border-bottom:1px solid var(--line-soft)}
+.hp-ex>div:last-child{border-bottom:0}.hp-ex span{color:var(--fg-dim)}
+.hp-ex .s{background:rgba(255,255,255,.02)}.hp-ex .t{background:rgba(251,191,36,.07)}.hp-ex .t b{color:#fbbf24}
+.hp-ol{margin:0;padding-left:20px;font-size:13.5px;line-height:1.7;color:var(--fg-dim)}
+.hp-tip{display:flex;gap:8px;align-items:flex-start;margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(251,191,36,.07);border:1px solid rgba(251,191,36,.25);font-size:13px;color:var(--fg-dim)}
+.hp-tip svg{color:#fbbf24;flex:none;margin-top:2px}
+@media (max-width:760px){.hp-dl>div{grid-template-columns:minmax(0,1fr);gap:4px}}
+
 /* poptávka – detail */
 .lead-acts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
 .lead-msg{white-space:pre-wrap;font-size:13.5px;line-height:1.55;color:var(--fg-dim);background:rgba(255,255,255,.03);border:1px solid var(--line-soft);border-radius:12px;padding:12px 14px;max-height:260px;overflow:auto}
@@ -1134,6 +1153,7 @@ if('serviceWorker' in navigator){addEventListener('load',function(){navigator.se
 
 <div class="overlay" id="projDlg" data-close><div class="dialog lg" role="dialog" aria-label="Projekt"></div></div>
 <div class="overlay" id="clientDlg" data-close><div class="dialog lg" role="dialog" aria-label="Klient"></div></div>
+<div class="overlay" id="helpDlg" data-close><div class="dialog lg" role="dialog" aria-label="Vysvětlivky"></div></div>
 <div class="overlay" id="expDlg" data-close><div class="dialog lg" role="dialog" aria-label="Výdaj"></div></div>
 <div class="overlay" id="leadDlg" data-close><div class="dialog lg" role="dialog" aria-label="Poptávka"></div></div>
 <div class="overlay" id="dayDlg" data-close><div class="dialog lg" role="dialog" aria-label="Den v kalendáři"></div></div>
@@ -4699,12 +4719,12 @@ function vExp(){
   const ms=monthSums(Y), me=expMonths(Y), cm=Y===NOW.getFullYear()?NOW.getMonth():11;
   const row=(l,v,cls='')=>`<div class="tx-row ${cls}"><span>${l}</span><b>${v}</b></div>`;
   const bar=(lab,val,lim,warn,note)=>{const pc=Math.min(100,Math.round(val/lim*100));return`<div class="tx-lim"><div class="r"><span>${lab}</span><b>${kc(val)} / ${kc(lim)}</b></div><div class="cap-bar ${pc>=100?'full':pc>=warn?'mid':''}"><i style="width:${Math.max(2,pc)}%"></i></div><small>${note}</small></div>`};
-  return`${phd('08 / Finance','Výdaje a zisk','Náklady studia, čistý zisk a orientační rezerva na daně a odvody. Výdaje se ukládají pro celý tým.',ro?'':`<button class="btn btn-ghost" data-xcsv>${ic('dl',16)}Export CSV</button><button class="btn btn-primary" data-xnew>${ic('plus',16)}Nový výdaj</button>`)}
+  return`${phd('08 / Finance','Výdaje a zisk','Náklady studia, čistý zisk a orientační rezerva na daně a odvody. Výdaje se ukládají pro celý tým.',`<button class="btn btn-ghost" data-xhelp>${ic('file',16)}Vysvětlivky</button>${ro?'':`<button class="btn btn-ghost" data-xcsv>${ic('dl',16)}Export CSV</button><button class="btn btn-primary" data-xnew>${ic('plus',16)}Nový výdaj</button>`}`)}
   <div class="toolbar rv" style="--i:1"><div class="seg">${years.map(y=>`<button class="${y===Y?'on':''}" data-xy="${y}">${y}</button>`).join('')}</div></div>
   <section class="grid">
   ${tiles.map((k,i)=>`<div class="card tile s3 rv" style="--i:${i+1};--k:${k[3]}"><div class="tl">${ic(k[2],16)}${k[0]}</div><div class="tv"><span data-count="${Math.round(k[1])}">0</span><small>Kč</small></div><div class="ts">${k[4]}</div></div>`).join('')}
   <div class="card s7 rv tx-card" style="--i:5">
-    <div class="ch"><div><h3>${ic('shield',17)}Daně a odvody ${Y} · odhad</h3><div class="sub">OSVČ · počítá se ze zaplacených faktur</div></div></div>
+    <div class="ch"><div><h3>${ic('shield',17)}Daně a odvody ${Y} · odhad</h3><div class="sub">OSVČ · počítá se ze zaplacených faktur</div></div><button type="button" class="link" data-xhelp>Jak to číst? ${ic('arrow',14)}</button></div>
     <div class="tx-opts">
       <div><label>Podnikání</label>${seg('taxMain',[['vedlejsi','Vedlejší činnost'],['hlavni','Hlavní činnost']])}</div>
       <div><label>Výdaje</label>${seg('taxExp',[['pausal','Paušál 60 %'],['real','Skutečné výdaje']])}</div>
@@ -4749,6 +4769,56 @@ function renderExpList(){
     return`<tr class="click" data-xopen="${e.id}"><td class="c-dt dim">${fmtDate(e.date)}</td><td class="c-nm"><b>${esc(e.note||c[0])}</b>${e.rec?`<span class="chip info" style="margin-left:6px">${ic('repeat',11)}měsíčně${e.until?' do '+fmtDate(e.until):''}</span>`:''}</td><td class="c-ct"><span class="svc" style="--c:${c[1]}"><i></i>${c[0]}</span></td><td class="c-pj dim">${[pr?esc(pr.n):'',who?who.s:''].filter(Boolean).join(' · ')||'<span class="mute">—</span>'}</td><td class="r c-am"><b class="num-t">${kc(num(e.amt))}</b></td></tr>`}).join('')}</tbody></table></div>`;
 }
 function mExp(){renderExpList()}
+
+/* --- vysvětlivky k Výdajům a zisku --- */
+function openFinHelp(){
+  const R=taxRules(xY), t=taxEstimate(xY), S=IS.settings;
+  const ex=200000, exB=ex*(1-R.paus), exT=Math.round(exB*.15), exZ=Math.round(exB*.5*.135), exSum=exT+exZ;
+  const sec=(icn,title,body)=>`<section class="hp-sec"><h4>${ic(icn,16)}${title}</h4>${body}</section>`;
+  const dl=items=>`<dl class="hp-dl">${items.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
+  dlg('helpDlg',`${dlgHead('Vysvětlivky · Výdaje a zisk','Co jednotlivá čísla znamenají a jak s nimi pracovat')}
+  <div class="dlg-b scroll hp">
+    ${sec('spark','K čemu to je',`<p>Sekce ukazuje, kolik studio opravdu vydělává po odečtení nákladů, a odhaduje, kolik si máš odkládat na <b>daň a pojištění</b>, abys při daňovém přiznání nebyl překvapený. Všechno se počítá samo z faktur a z výdajů, které sem zadáš.</p>
+      ${t.income?'':`<div class="hp-tip">${ic('alert',14)}<span>Teď vidíš nuly, protože žádná faktura v roce ${xY} není označená jako <b>Zaplaceno</b>. Jakmile u faktury ve Fakturaci klikneš na „Zaplaceno“, čísla se začnou plnit.</span></div>`}`)}
+    ${sec('wallet','Dlaždice nahoře',dl([
+      ['Tržby','Součet všech vystavených faktur v daném roce (i těch, které ještě nejsou zaplacené).'],
+      ['Náklady','Součet výdajů, které zadáš tlačítkem <b>Nový výdaj</b> – výplaty týmu, software, hudba, technika, cestovné… Opakované výdaje (předplatné) se započítají každý měsíc samy.'],
+      ['Čistý zisk','Tržby minus náklady. To, co studiu opravdu zůstane – ještě před daněmi.'],
+      ['Rezerva na daně','Odhad, kolik zaplatíš na dani a pojištění za celý rok. Pod číslem vidíš, kolik si odkládat měsíčně.']]))}
+    ${sec('sliders','Tři přepínače',dl([
+      ['Podnikání','<b>Vedlejší činnost</b> = vedle podnikání máš zaměstnání, studuješ, jsi na rodičovské apod. Je výhodnější – sociální pojištění platíš až od určitého zisku. <b>Hlavní činnost</b> = živíš se jen podnikáním; platí se povinná minima.'],
+      ['Výdaje',`<b>Paušál ${Math.round(R.paus*100)} %</b> = stát ti automaticky uzná ${Math.round(R.paus*100)} % příjmů jako výdaje, i když jsi tolik neutratil (nemusíš nic dokládat). <b>Skutečné výdaje</b> = počítá se s tím, co reálně zadáš v sekci (a musíš to umět doložit účtenkami). Pod tabulkou ti dashboard napíše, co je teď výhodnější.`],
+      ['Sleva na poplatníka',`Sleva ${kc(R.sleva)} ročně, která snižuje daň. Uplatnit jde <b>jen jednou</b>. Když jsi v práci podepsal „prohlášení poplatníka“, čerpáš ji tam – nech „Čerpám v zaměstnání“.`]]))}
+    ${sec('receipt','Řádky tabulky',dl([
+      ['Příjmy','Jen <b>zaplacené</b> faktury v daném roce – daň se platí z peněz, které opravdu přišly.'],
+      ['Výdaje','Paušál nebo skutečné výdaje (podle přepínače).'],
+      ['Základ daně (zisk)','Příjmy minus výdaje. Z tohoto čísla se počítá všechno ostatní.'],
+      ['Daň z příjmů 15 %','15 % ze základu daně (případně snížená o slevu na poplatníka).'],
+      ['Sociální pojištění',`29,2 % z 55 % zisku. U vedlejší činnosti se platí až tehdy, když zisk za rok dosáhne rozhodné částky ${kc(R.rozh)}.`],
+      ['Zdravotní pojištění','13,5 % z poloviny zisku. U hlavní činnosti se platí aspoň zákonné minimum.'],
+      ['Rezerva celkem','Daň + sociální + zdravotní. Tolik si během roku odlož stranou.']]))}
+    ${sec('chart','Příklad (vedlejší činnost, paušál, sleva v zaměstnání)',`<div class="hp-ex">
+      <div><span>Za rok ti přijde za faktury</span><b>${kc(ex)}</b></div>
+      <div><span>Paušál ${Math.round(R.paus*100)} % (výdaje)</span><b>− ${kc(ex*R.paus)}</b></div>
+      <div class="s"><span>Základ daně (zisk)</span><b>${kc(exB)}</b></div>
+      <div><span>Daň 15 %</span><b>${kc(exT)}</b></div>
+      <div><span>Sociální pojištění (zisk pod ${kc(R.rozh)})</span><b>0 Kč</b></div>
+      <div><span>Zdravotní pojištění</span><b>${kc(exZ)}</b></div>
+      <div class="t"><span>Rezerva celkem</span><b>${kc(exSum)} · cca ${kc(Math.ceil(exSum/12/10)*10)} měsíčně</b></div></div>`)}
+    ${sec('target','Dva pruhy dole',dl([
+      ['Rozhodná částka',`Jak daleko jsi od hranice ${kc(R.rozh)} zisku za rok. Když ji u vedlejší činnosti překročíš, platíš sociální pojištění z celého zisku. (Za kratší podnikání během roku se hranice poměrně snižuje.)`],
+      ['Limit pro DPH',`Když za kalendářní rok vyfakturuješ víc než ${kc(R.dph)}, stáváš se od 1. ledna plátcem DPH (přihlášku je potřeba podat do 10 pracovních dnů). Nad ${kc(R.dph2)} už následující den. Pruh tě včas upozorní.`]]))}
+    ${sec('check','Jak s tím pracovat',`<ol class="hp-ol">
+      <li>Jednou si nastav tři přepínače podle sebe (aktuálně: ${S.taxMain==='hlavni'?'hlavní':'vedlejší'} činnost, ${S.taxExp==='real'?'skutečné výdaje':'paušál'}, sleva ${S.taxSleva==='zam'?'v zaměstnání':'v přiznání'}).</li>
+      <li>U zaplacených faktur klikej ve Fakturaci na <b>Zaplaceno</b>.</li>
+      <li>Průběžně zadávej výdaje – výplaty týmu, předplatné jako „opakovat každý měsíc“.</li>
+      <li>Každý měsíc si odlož částku z dlaždice <b>Rezerva na daně</b>.</li>
+      <li>Na konci roku pošli účetní <b>Export CSV</b> výdajů a export faktur.</li></ol>`)}
+    <p class="tx-note">Sazby a limity platí pro rok 2026 (ČSSZ, Finanční správa). Je to orientační odhad – nezahrnuje paušální daň, slevy na děti, nemocenské pojištění ani zálohy zaplacené během roku. Přesné částky do přiznání vždy ověř s účetní.</p>
+  </div>
+  <div class="dlg-f"><span style="flex:1"></span><button type="button" class="btn btn-primary" data-closebtn>Rozumím</button></div>`);
+}
+
 let expEdit=null;
 function openExpDlg(e){
   expEdit=e?clone(e):{id:null,date:todayISO(),amt:'',cat:'software',note:'',who:'',proj:'',rec:false,until:''};
@@ -5891,6 +5961,7 @@ document.addEventListener('click',async e=>{
   if(el=Q('[data-xrec]')){expEdit.rec=!expEdit.rec;el.classList.toggle('on',expEdit.rec);const u=$('#xUntil');if(u)u.style.display=expEdit.rec?'':'none';return}
   if(el=Q('[data-xy]')){xY=+el.dataset.xy;refreshView();return}
   if(Q('[data-xcsv]')){exportExpCSV();return}
+  if(Q('[data-xhelp]')){openFinHelp();return}
   if(el=Q('[data-seg="xcat"] button')){xCat=el.dataset.v;$$('[data-seg="xcat"] button').forEach(b=>b.classList.toggle('on',b===el));renderExpList();return}
   if(el=Q('[data-tx]')){if(SYNC.ro)return;const [k,v]=el.dataset.tx.split(':');IS.settings[k]=v;persist();refreshView();return}
   if(Q('[data-lsave]')){saveLead();return}
