@@ -16,15 +16,20 @@ const BRIEF_URL =
   'https://docs.google.com/forms/d/1AylluyBt8YmB8UlxnC2shfoI_b53uukYSyaKdaBNWnw/viewform';
 
 export const KontaktPage = () => {
-  const { formData, formState, handleChange, handleSubmit, setMessage } = useContactForm();
+  const { formData, formState, handleChange, handleSubmit, setMessage, prefillContact } = useContactForm();
 
   // Předvyplnění zprávy z cenové kalkulačky (/cenik)
   const location = useLocation();
   const [briefHidden, setBriefHidden] = useState(false);
   useEffect(() => {
-    const prefill = (location.state as { prefill?: string } | null)?.prefill;
+    const st = location.state as { prefill?: string; name?: string; email?: string; phone?: string } | null;
+    const prefill = st?.prefill;
     if (typeof prefill === 'string' && prefill.trim()) {
       setMessage(prefill);
+    }
+    // jméno, e-mail a telefon z ceníku – ať je návštěvník nemusí psát dvakrát
+    if (st && (st.name || st.email || st.phone)) {
+      prefillContact({ name: st.name, email: st.email, phone: st.phone });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -39,8 +44,8 @@ export const KontaktPage = () => {
   return (
     <>
       <SEO
-        title="Kontakt - Spojte se s nami"
-        description="Mate projekt na mysli? Kontaktujte AsperroStudio pro nezavaznou konzultaci. Odpovime co nejdrive."
+        title="Kontakt – Spojte se s námi"
+        description="Máte projekt na mysli? Kontaktujte AsperroStudio a domluvte si nezávaznou konzultaci zdarma. Odpovíme co nejdříve."
       />
       <div className="min-h-screen bg-dark text-white">
         <AnimatedBackground />
@@ -182,7 +187,7 @@ export const KontaktPage = () => {
 
                 <div>
                   <label htmlFor="email" className="block text-sm font-medium text-gray-300 mb-2">
-                    Email *
+                    E-mail *
                   </label>
                   <input
                     type="email"
@@ -227,7 +232,7 @@ export const KontaktPage = () => {
                     aria-invalid={formState.isError && !formData.message.trim()}
                     rows={5}
                     className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder-gray-500 focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-colors resize-none"
-                    placeholder="Popište svůj projekt..."
+                    placeholder="Popište svůj projekt…"
                   />
                 </div>
 
@@ -249,7 +254,7 @@ export const KontaktPage = () => {
                   <EnvelopeIcon className="w-6 h-6 text-white" aria-hidden="true" />
                 </div>
                 <div>
-                  <h4 className="font-semibold text-white mb-1">Email</h4>
+                  <h4 className="font-semibold text-white mb-1">E-mail</h4>
                   <a
                     href={`mailto:${CONTACT_INFO.email}`}
                     className="text-gray-400 hover:text-cyan-400 transition-colors"

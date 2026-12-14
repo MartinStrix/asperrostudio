@@ -50,6 +50,16 @@ export const useContactForm = () => {
     setFormData((prev) => ({ ...prev, message }));
   }, []);
 
+  /** Předvyplní kontaktní údaje (např. z ceníku), prázdná pole nechá být */
+  const prefillContact = useCallback((data: { name?: string; email?: string; phone?: string }) => {
+    setFormData((prev) => ({
+      ...prev,
+      name: prev.name || data.name || '',
+      email: prev.email || data.email || '',
+      phone: prev.phone || data.phone || '',
+    }));
+  }, []);
+
   const resetForm = useCallback(() => {
     setFormData(initialFormData);
     setFormState(initialFormState);
@@ -80,7 +90,7 @@ export const useContactForm = () => {
         isLoading: false,
         isSuccess: false,
         isError: true,
-        errorMessage: 'Zadejte prosím platnou emailovou adresu.',
+        errorMessage: 'Zadejte prosím platnou e-mailovou adresu.',
       });
       return;
     }
@@ -150,5 +160,6 @@ export const useContactForm = () => {
     handleSubmit,
     resetForm,
     setMessage,
+    prefillContact,
   };
 };

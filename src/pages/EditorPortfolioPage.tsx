@@ -68,7 +68,7 @@ export const EditorPortfolioPage = () => {
     <>
       <SEO
         title={`Portfolio – ${member.name}`}
-        description={`Videa editora ${member.name} z AsperroStudio – krátké formáty, dlouhé formáty a motion grafika.`}
+        description={`${member.name} (AsperroStudio) – ukázky práce: krátké formáty, dlouhé formáty a motion grafika.`}
       />
       <div className="min-h-screen bg-dark text-white pt-28 pb-20">
         <AnimatedBackground />
@@ -112,7 +112,7 @@ export const EditorPortfolioPage = () => {
             <p className="text-gray-400">
               Vyberte kategorii a prohlédněte si ukázky práce.{' '}
               <Link to={`/tym/${member.id}`} className="text-cyan-400 hover:text-cyan-300 underline transition-colors">
-                Profil editora
+                {member.role === 'Editorka' ? 'Profil editorky' : 'Profil editora'}
               </Link>
             </p>
           </motion.div>

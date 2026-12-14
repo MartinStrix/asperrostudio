@@ -102,7 +102,9 @@ export const CenikPage = () => {
   };
 
   const submit = () => {
-    navigate('/kontakt', { state: { prefill: buildPrefillMessage() } });
+    navigate('/kontakt', {
+      state: { prefill: buildPrefillMessage(), name: name.trim(), email: email.trim(), phone: phone.trim() },
+    });
   };
 
   return (
@@ -131,7 +133,7 @@ export const CenikPage = () => {
             </h1>
             <p className="text-gray-400 text-lg">
               Žádné složité kroky. Naklikejte, co hledáte, rovnou vidíte ceny
-              "od" — a my se vám ozveme s nabídkou na míru. Konzultace je
+              „od“ — a my se vám ozveme s nabídkou na míru. Konzultace je
               vždy zdarma.
             </p>
           </motion.div>
@@ -323,7 +325,7 @@ export const CenikPage = () => {
               </span>
             </div>
             <p className="text-gray-600 text-[11px] mt-2">
-              Ceny jsou orientační "od" — finální nabídka vzniká na
+              Ceny jsou orientační „od“ — finální nabídka vzniká na
               konzultaci zdarma.
             </p>
           </aside>
@@ -340,7 +342,7 @@ export const CenikPage = () => {
                   {budget ? ` · ${budget}` : ''}
                 </p>
                 <p className="text-sm font-semibold bg-gradient-to-r from-cyan-400 to-pink-500 bg-clip-text text-transparent">
-                  Konzultace zdarma · ceny "od"
+                  Konzultace zdarma · ceny „od“
                 </p>
               </div>
               <button

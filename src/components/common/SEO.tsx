@@ -8,7 +8,8 @@ interface SEOProps {
 
 export const SEO = ({ title, description }: SEOProps) => {
   const location = useLocation();
-  const fullTitle = `${title} | AsperroStudio`;
+  // „AsperroStudio“ nepřidáváme dvakrát (hlavní stránka ho má už v názvu)
+  const fullTitle = title.includes('AsperroStudio') ? title : `${title} | AsperroStudio`;
   const fullUrl = `https://www.asperrostudio.cz${location.pathname}`;
 
   useEffect(() => {
@@ -38,7 +39,7 @@ export const SEO = ({ title, description }: SEOProps) => {
     });
 
     return () => {
-      document.title = 'AsperroStudio | Profesionalni videotvorba';
+      document.title = 'AsperroStudio – videa, která prodávají';
     };
   }, [fullTitle, description, fullUrl]);
 

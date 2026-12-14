@@ -144,7 +144,8 @@ export const PageHeader = () => {
             <button
               className="md:hidden p-2 text-white hover:bg-white/10 rounded-lg transition-colors"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              aria-label="Toggle menu"
+              aria-label={isMobileMenuOpen ? 'Zavřít menu' : 'Otevřít menu'}
+              aria-expanded={isMobileMenuOpen}
             >
               {isMobileMenuOpen ? (
                 <XMarkIcon className="w-6 h-6" />

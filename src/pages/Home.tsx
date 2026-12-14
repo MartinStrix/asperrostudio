@@ -385,7 +385,7 @@ export const Home = () => {
       <div className="lq-list">
         <div className="lq-item" style={{ '--md': '-1.7s' } as React.CSSProperties}>
           <button className="lq-q" type="button" id="q1" aria-expanded="false" aria-controls="a1"><span>Kolik bude moje video stát?</span><i className="drop" aria-hidden="true"></i></button>
-          <div className="lq-a" id="a1" role="region" aria-labelledby="q1"><div><p>Záleží na délce natáčení a náročnosti postprodukce. Samotný střih reelu z vašeho materiálu začíná na 250 Kč, s naším natáčením počítáme podle rozsahu; u firemních videí cenu spočítáme podle rozsahu. Kalkulace je zdarma a nezávazná — dozvíte se konkrétní číslo, ne rozpětí.</p></div></div>
+          <div className="lq-a" id="a1" role="region" aria-labelledby="q1"><div><p>Záleží na délce natáčení a náročnosti postprodukce. Samotný střih reelu z vašeho materiálu začíná na 250 Kč; natáčení a firemní videa naceníme podle rozsahu. Kalkulace je zdarma a nezávazná — dozvíte se konkrétní číslo, ne rozpětí.</p></div></div>
         </div>
         <div className="lq-item" style={{ '--md': '-3.4s' } as React.CSSProperties}>
           <button className="lq-q" type="button" id="q2" aria-expanded="false" aria-controls="a2"><span>Jak dlouho to celé trvá?</span><i className="drop" aria-hidden="true"></i></button>

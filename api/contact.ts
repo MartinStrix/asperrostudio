@@ -22,6 +22,111 @@ const rateLimitMap = new Map<string, { count: number; resetTime: number }>();
 // CORS allowed origin
 const ALLOWED_ORIGIN = 'https://www.asperrostudio.cz';
 
+// ---------------------------------------------------------------------------
+// Poptávka z webu → rovnou do admin dashboardu (sekce Poptávky)
+// Zapisuje do stejné databáze (Upstash Redis) jako dashboard. Když databáze
+// není nastavená nebo neodpoví, e-mail odejde normálně a nic se nerozbije.
+// ---------------------------------------------------------------------------
+const DATA_KEY = 'adm:data';
+const DATA_VER = 'adm:data:v';
+const SNAP_TTL_S = 30 * 86400;
+const DATA_MAX_BYTES = 900_000;
+
+async function kvCmd(cmd: (string | number)[]): Promise<unknown> {
+  const url = (process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '').replace(/\/$/, '');
+  const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+  if (!url || !token) throw new Error('kv-missing');
+  const r = await fetch(url, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(cmd),
+  });
+  if (!r.ok) throw new Error(`kv-${r.status}`);
+  const data = (await r.json()) as { result?: unknown; error?: string };
+  if (data.error) throw new Error(`kv-${data.error}`);
+  return data.result;
+}
+
+// služby z formuláře „Poptávka bez bariér“ → kategorie v dashboardu
+const SVC_MAP: Record<string, string> = {
+  'Video edit / střih': 'reels',
+  'Reels & social videa': 'reels',
+  'Pravidelný obsah / správa': 'reels',
+  'Reklamní video': 'firemni',
+  'Firemní video': 'firemni',
+  'Natáčení (kamera + dron)': 'firemni',
+  'Svatební video': 'svatby',
+  'Web design': 'web',
+  'AI řešení & automatizace': 'web',
+};
+
+const lineVal = (msg: string, label: string) => {
+  const m = msg.match(new RegExp('^\\s*•\\s*' + label.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&') + ':\\s*(.+)$', 'mi'));
+  return m ? m[1].trim().slice(0, 200) : '';
+};
+
+/** „5 000 – 10 000 Kč“ → „5–10 tis.“ */
+function shortBudget(b: string) {
+  if (!b) return '';
+  if (/nevím/i.test(b)) return 'zatím neví';
+  const t = b.replace(/\s/g, '').replace(/Kč/i, '');
+  const m = t.match(/^(do)?(\d+)000(?:[–-](\d+)000)?(\+)?$/);
+  if (!m) return b;
+  if (m[1]) return `do ${m[2]} tis.`;
+  if (m[3]) return `${m[2]}–${m[3]} tis.`;
+  return `${m[2]}${m[4] ? '+' : ''} tis.`;
+}
+
+function pragueDate() {
+  return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Prague' }).format(new Date());
+}
+
+async function addLeadToDashboard(f: { name: string; email: string; phone?: string; message: string }) {
+  if (!(process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL)) return;
+  const msg = f.message.slice(0, 4000);
+  const fromCenik = /z vašeho ceníku/i.test(msg);
+  const picked = lineVal(msg, 'Hledám').split(',').map((x) => SVC_MAP[x.trim()]).filter(Boolean);
+  const lead = {
+    id: 'w' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    n: f.name.slice(0, 100),
+    f: lineVal(msg, 'Značka / firma'),
+    email: f.email.slice(0, 254),
+    phone: (f.phone || lineVal(msg, 'Telefon')).slice(0, 30),
+    ig: lineVal(msg, 'Instagram'),
+    svc: [...new Set(picked)],
+    b: shortBudget(lineVal(msg, 'Rozpočet zhruba')),
+    src: fromCenik ? 'Web · ceník' : 'Web',
+    at: pragueDate(),
+    st: 'new',
+    msg,
+    note: '',
+  };
+  const script =
+    "local cur = redis.call('GET', KEYS[2]) or '0' " +
+    "if cur ~= ARGV[1] then return {0, cur} end " +
+    "local n = tostring(tonumber(cur) + 1) " +
+    "redis.call('SET', KEYS[1], ARGV[2]) " +
+    "redis.call('SET', KEYS[2], n) " +
+    "redis.call('SET', KEYS[3], ARGV[2], 'EX', ARGV[3]) " +
+    'return {1, n}';
+  // když zrovna někdo v dashboardu ukládá, zkusíme to znovu (max 5×)
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const v = String((await kvCmd(['GET', DATA_VER])) ?? '0');
+    const raw = (await kvCmd(['GET', DATA_KEY])) as string | null;
+    const data = raw ? JSON.parse(raw) : { is: null, dash: {} };
+    data.dash = data.dash && typeof data.dash === 'object' ? data.dash : {};
+    for (const k of ['P', 'LEADS', 'EV', 'NOTES']) if (!Array.isArray(data.dash[k])) data.dash[k] = [];
+    data.dash.LEADS.unshift(lead);
+    const payload = JSON.stringify(data);
+    if (Buffer.byteLength(payload) > DATA_MAX_BYTES) { console.error('lead: data too large'); return; }
+    const day = new Date().toISOString().slice(0, 10);
+    const r = (await kvCmd(['EVAL', script, 3, DATA_KEY, DATA_VER, `adm:data:snap:${day}`, v, payload, SNAP_TTL_S])) as [number, string];
+    if (Number(r[0]) === 1) return;
+    await new Promise((ok) => setTimeout(ok, 150 + Math.random() * 250));
+  }
+  console.error('lead: could not save after retries');
+}
+
 /**
  * Sanitizes email address to prevent header injection
  * Removes CRLF characters that could be used for injection
@@ -131,7 +236,7 @@ export default async function handler(
   if (!checkRateLimit(clientIp)) {
     return res.status(429).json({
       success: false,
-      message: 'Prilis mnoho pozadavku. Zkuste to prosim pozdeji.',
+      message: 'Příliš mnoho požadavků. Zkuste to prosím později.',
     });
   }
 
@@ -139,7 +244,7 @@ export default async function handler(
   if (!apiKey) {
     return res.status(500).json({
       success: false,
-      message: 'Sluzba je docasne nedostupna.',
+      message: 'Služba je dočasně nedostupná.',
     });
   }
 
@@ -197,7 +302,7 @@ export default async function handler(
     if (email.length > MAX_EMAIL_LENGTH) {
       return res.status(400).json({
         success: false,
-        message: `Email je příliš dlouhý (maximum ${MAX_EMAIL_LENGTH} znaků).`,
+        message: `E-mail je příliš dlouhý (maximum ${MAX_EMAIL_LENGTH} znaků).`,
       });
     }
 
@@ -220,7 +325,7 @@ export default async function handler(
     if (!emailRegex.test(email)) {
       return res.status(400).json({
         success: false,
-        message: 'Zadejte prosím platnou emailovou adresu.',
+        message: 'Zadejte prosím platnou e-mailovou adresu.',
       });
     }
 
@@ -229,13 +334,13 @@ export default async function handler(
     if (localPart && localPart.length > 64) {
       return res.status(400).json({
         success: false,
-        message: 'Zadejte prosím platnou emailovou adresu.',
+        message: 'Zadejte prosím platnou e-mailovou adresu.',
       });
     }
     if (domain && domain.length > 253) {
       return res.status(400).json({
         success: false,
-        message: 'Zadejte prosím platnou emailovou adresu.',
+        message: 'Zadejte prosím platnou e-mailovou adresu.',
       });
     }
 
@@ -295,6 +400,13 @@ export default async function handler(
         success: false,
         message: 'Nepodařilo se odeslat zprávu. Zkuste to prosím znovu.',
       });
+    }
+
+    // poptávka se zapíše i do admin dashboardu (když to nevyjde, e-mail už stejně odešel)
+    try {
+      await addLeadToDashboard({ name, email, phone, message });
+    } catch (e) {
+      console.error('lead → dashboard:', e instanceof Error ? e.message : e);
     }
 
     return res.status(200).json({

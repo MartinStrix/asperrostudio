@@ -106,7 +106,7 @@ export const CookiesPage = () => {
             <Section title="Jak změnit své nastavení">
               <p>
                 Svou volbu můžete kdykoliv změnit kliknutím na tlačítko níže
-                nebo na odkaz „Nastavení cookies" v patičce webu. Cookies a
+                nebo na odkaz „Nastavení cookies“ v patičce webu. Cookies a
                 localStorage můžete také smazat přímo v nastavení svého
                 prohlížeče.
               </p>

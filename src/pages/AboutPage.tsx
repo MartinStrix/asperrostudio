@@ -69,7 +69,7 @@ const DAVINCI_PAGES = [
     icon: SwatchIcon,
     name: 'Color',
     subtitle: 'Filmový look a atmosféra, která prodává',
-    desc: 'Nejsilnější nástroj pro barvení na světě, který standardně využívají i hollywoodská studia. V Color page neděláme jen základní úpravu jasu a kontrastu; tvoříme vizuální identitu vašeho videa. Vytáhneme z každého pixelu maximum, sjednotíme tóny a dodáme záběrům hloubku a prémiový „look", díky kterému vaše značka okamžitě vynikne.',
+    desc: 'Nejsilnější nástroj pro barvení na světě, který standardně využívají i hollywoodská studia. V Color page neděláme jen základní úpravu jasu a kontrastu; tvoříme vizuální identitu vašeho videa. Vytáhneme z každého pixelu maximum, sjednotíme tóny a dodáme záběrům hloubku a prémiový „look“, díky kterému vaše značka okamžitě vynikne.',
     color: 'text-pink-400',
     dot: 'from-pink-400 to-pink-600 shadow-pink-500/40',
   },
@@ -217,7 +217,7 @@ export const AboutPage = () => {
             <p>
               Neschováváme se za korporátní fráze. Zakládáme si na moderním
               vizuálu, osobním přístupu, spolehlivosti a energii, kterou dáváme
-              do každého frameu.
+              do každého záběru.
             </p>
             <p className="font-semibold text-white">
               Jsme AsperroStudio. Tvoříme obsah, který má drive.

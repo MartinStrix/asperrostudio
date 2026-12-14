@@ -28,7 +28,7 @@ const PageLoader = () => (
   <div className="min-h-screen bg-dark flex items-center justify-center">
     <div className="text-center">
       <div className="w-16 h-16 rounded-full border-4 border-cyan-400/20 border-t-cyan-400 animate-spin mx-auto mb-4" />
-      <p className="text-gray-400">Nacitani...</p>
+      <p className="text-gray-400">Načítání…</p>
     </div>
   </div>
 );

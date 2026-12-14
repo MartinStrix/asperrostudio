@@ -7,8 +7,8 @@ export const NotFoundPage = () => {
   return (
     <>
       <SEO
-        title="Stranka nenalezena"
-        description="Omlouvame se, ale stranka kterou hledate neexistuje nebo byla presunuta."
+        title="Stránka nenalezena"
+        description="Omlouváme se, ale stránka, kterou hledáte, neexistuje nebo byla přesunuta."
       />
       <div className="min-h-screen bg-dark text-white flex items-center justify-center">
         <Container>
@@ -19,18 +19,18 @@ export const NotFoundPage = () => {
               </span>
             </div>
             <h1 className="text-3xl font-bold font-display mb-4">
-              Stranka nenalezena
+              Stránka nenalezena
             </h1>
             <p className="text-gray-400 mb-8">
-              Omlouvame se, ale stranka kterou hledate neexistuje nebo byla presunuta.
+              Omlouváme se, ale stránka, kterou hledáte, neexistuje nebo byla přesunuta.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button onClick={() => window.history.back()}>
-                Zpet
+                Zpět
               </Button>
               <Link to="/">
                 <Button variant="secondary">
-                  Domovska stranka
+                  Domovská stránka
                 </Button>
               </Link>
             </div>

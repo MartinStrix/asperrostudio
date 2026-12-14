@@ -72,7 +72,7 @@ export const teamMembers: TeamMember[] = [
     story: [
       {
         title: 'Edit a můj styl',
-        text: 'Vytvářím videa, která umí udržet diváky v napětí, jsou kreativní, zábavná a posunou váš obsah na vyšší úroveň. Vynikám v porozumění platformě YouTube, jejím algoritmům a nejnovějším trendům. Ráda ale vytvářím i jiné typy videí — shorty na TikTok a Instagram i long form videa a podcasty. Edituji v DaVinci Resolve už rok; vytvořím hrubý střih, ale také 3D objekty ve Fusionu. Stále se učím novým věcem, proto přijmu jakoukoliv kritiku a ráda se všem vyjdu vstříc k vaší úplné spokojenosti.',
+        text: 'Vytvářím videa, která umí udržet diváky v napětí, jsou kreativní, zábavná a posunou váš obsah na vyšší úroveň. Vynikám v porozumění platformě YouTube, jejím algoritmům a nejnovějším trendům. Ráda ale vytvářím i jiné typy videí — shorty na TikTok a Instagram i long form videa a podcasty. Edituji v DaVinci Resolve už rok; vytvořím hrubý střih, ale také 3D objekty ve Fusionu. Stále se učím novým věcem, proto přijmu jakoukoliv kritiku a ráda vám vyjdu vstříc k vaší úplné spokojenosti.',
       },
       {
         title: 'Osobní život',
