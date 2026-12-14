@@ -2,7 +2,8 @@ import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { SEO } from '../components/common/SEO';
 import { VideoEmbed } from '../components/common/VideoEmbed';
-import { CONTACT_INFO, COMPANY_INFO, telHref } from '../utils/constants';
+import { CONTACT_INFO, telHref } from '../utils/constants';
+import { SHOWREELS } from '../data/showreels';
 import { TESTIMONIALS } from '../data/testimonials';
 import { useLowPerf } from '../utils/performanceMode';
 import { initLanding, initLandingBasics } from '../lib/landingCore';
@@ -16,9 +17,7 @@ import '../styles/landing.css';
 //  staticky (řeší landing.css).
 // ============================================================
 
-// Odkaz na showreel (YouTube). Dokud je prázdný, zobrazuje se místo
-// „Showreel připravujeme" s proklikem do portfolia.
-const SHOWREEL_URL = '';
+// Showreely (odkazy na YouTube) doplníš v souboru src/data/showreels.ts
 
 export const Home = () => {
   const lowPerf = useLowPerf();
@@ -103,7 +102,7 @@ export const Home = () => {
           {CONTACT_INFO.phone && (
             <a className="btn btn-ghost" href={telHref(CONTACT_INFO.phone)}>Zavolat {CONTACT_INFO.phone}</a>
           )}
-          <a className="btn btn-ghost" href="#cenik">Prohlédnout ceník</a>
+          <Link className="btn btn-ghost" to="/portfolio">Podívat se na práci</Link>
         </div>
       </div>
     </div>
@@ -133,7 +132,7 @@ export const Home = () => {
 
 <section className="strip" aria-label="Klíčové informace">
   <div className="strip-in">
-    <div className="strip-item"><b>od 250 Kč</b><small>střih reelu z vašeho materiálu</small></div>
+    <div className="strip-item"><b>Na míru</b><small>každé video individuálně</small></div>
     <div className="strip-item"><b>Zdarma</b><small>nezávazná konzultace</small></div>
     <div className="strip-item"><b>Kamera + dron</b><small>vlastní technika</small></div>
     <div className="strip-item"><b>DaVinci Resolve</b><small>studio postprodukce</small></div>
@@ -226,28 +225,28 @@ export const Home = () => {
         <h3>Firemní &amp; reklamní video</h3>
         <p>Video na web, do kampaně nebo na veletrh. Postavené tak, aby vedlo k poptávce — ne jen k pochvale od kolegů.</p>
         <div className="tags"><span className="tag">scénář</span><span className="tag">režie</span><span className="tag">grading</span><span className="tag">hudba</span></div>
-        <div className="price"><b>Cena na míru</b> podle rozsahu</div>
+        <div className="price"><b>Na míru</b> podle zadání</div>
       </article>
       <article className="card">
         <div className="ico"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="3"/><path d="M10.2 8.6v6.8c0 .5.55.8.98.53l4.4-3.4a.62.62 0 0 0 0-1.06l-4.4-3.4a.62.62 0 0 0-.98.55z" fill="currentColor" stroke="none"/><path d="M10 21.5h4"/></svg></div>
         <h3>Reels &amp; social videa</h3>
         <p>Krátká vertikální videa v sérii. Titulky, rytmus, hook v prvních vteřinách. Ideální, když potřebujete obsah pravidelně.</p>
         <div className="tags"><span className="tag">9:16</span><span className="tag">titulky</span><span className="tag">série</span><span className="tag">hook</span></div>
-        <div className="price"><b>od 250 Kč</b> střih z vašeho materiálu · s natáčením na míru</div>
+        <div className="price"><b>Na míru</b> podle zadání</div>
       </article>
       <article className="card">
         <div className="ico"><svg viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="14" rx="2.5"/><path d="M2.5 8h19M8 21h8M12 18v3"/></svg></div>
         <h3>Web design &amp; AI řešení</h3>
         <p>Web, na který vaše video přivede zákazníky — a chytré automatizace, které vám ušetří rutinu. Navazuje na video, ne vedle něj.</p>
         <div className="tags"><span className="tag">weby</span><span className="tag">landing pages</span><span className="tag">AI automatizace</span></div>
-        <div className="price"><b>Cena na míru</b> podle rozsahu</div>
+        <div className="price"><b>Na míru</b> podle zadání</div>
       </article>
       <article className="card">
         <div className="ico"><svg viewBox="0 0 24 24"><path d="M12 9.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5z"/><path d="M9.8 9.8L5.5 5.5M14.2 9.8l4.3-4.3M9.8 14.2l-4.3 4.3M14.2 14.2l4.3 4.3"/></svg></div>
         <h3>Dron &amp; letecké záběry</h3>
         <p>Nemovitosti, areály, akce, krajina. Vyjedeme prakticky kamkoliv — samostatně i jako doplněk k pozemnímu natáčení.</p>
         <div className="tags"><span className="tag">4K</span><span className="tag">areály i akce</span><span className="tag">výjezd po ČR</span></div>
-        <div className="price"><b>Cena na míru</b> podle lokace</div>
+        <div className="price"><b>Na míru</b> podle lokace</div>
       </article>
     </div>
   </div>
@@ -274,27 +273,31 @@ export const Home = () => {
       <h2>Podívejte se, jak to vypadá.</h2>
       <p className="lede">Výběr z toho, co jsme natočili. Celé projekty i jednotlivá videa najdete v portfoliu.</p>
     </div>
-    {SHOWREEL_URL ? (
-      <div className="rv showreel">
-        <VideoEmbed url={SHOWREEL_URL} title="Showreel AsperroStudio" />
-        <div className="showreel-meta">
-          <div><h3>Showreel</h3><small>Výběr z naší práce</small></div>
-          <Link className="btn btn-ghost" to="/portfolio">Celé portfolio
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></Link>
+    <div className="reels rv">
+      {[SHOWREELS.main, ...SHOWREELS.more].map((r, i) => (
+        <div className={i === 0 ? 'reel-slot main' : 'reel-slot'} key={r.title}>
+          {r.url ? (
+            <div className="showreel">
+              <VideoEmbed url={r.url} title={`${r.title} – AsperroStudio`} />
+              <div className="showreel-meta"><div><h3>{r.title}</h3><small>{r.subtitle}</small></div></div>
+            </div>
+          ) : (
+            <Link className="reel" to="/portfolio" aria-label={`${r.title} – připravujeme, přejít do portfolia`}>
+              <i className="sheen"></i><i className="scan"></i>
+              <span className="slot">{r.title} · připravujeme</span>
+              <span className="reel-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>
+              <div className="reel-meta">
+                <div><h3>{r.title}</h3><small>{r.subtitle}</small></div>
+                {i === 0 && (
+                  <span className="btn btn-ghost">Celé portfolio
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+                )}
+              </div>
+            </Link>
+          )}
         </div>
-      </div>
-    ) : (
-      <Link className="reel rv" to="/portfolio" aria-label="Přejít do portfolia">
-        <i className="sheen"></i><i className="scan"></i>
-        <span className="slot">Showreel připravujeme</span>
-        <span className="reel-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>
-        <div className="reel-meta">
-          <div><h3>Showreel</h3><small>Výběr z naší práce</small></div>
-          <span className="btn btn-ghost">Celé portfolio
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-      </Link>
-    )}
+      ))}
+    </div>
   </div>
 </section>
 
@@ -317,58 +320,6 @@ export const Home = () => {
 </section>
 )}
 
-<section className="section" id="cenik">
-  <div className="wrap">
-    <div className="head rv">
-      <h2>Víte, do čeho jdete.</h2>
-      <p className="lede">Ceny jsou orientační a vždy „od“ — finální částku řekneme na konzultaci zdarma, když známe rozsah. Žádné skryté položky.</p>
-    </div>
-    <div className="plans rv">
-      <article className="plan">
-        <h3>Střih reelu</h3>
-        <div className="amt">250 Kč <em>/ video · od</em></div>
-        <ul>
-          <li><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg>Střih vašeho natočeného materiálu</li>
-          <li><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg>Jedno vertikální video 9:16</li>
-          <li><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg>Střih, titulky, hudba</li>
-          <li><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg>Barevné sladění</li>
-          <li><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg>Výhodnější při odběru série</li>
-        </ul>
-        <Link className="btn btn-ghost" to="/cenik">Mám zájem</Link>
-      </article>
-      <article className="plan hot">
-        <span className="badge">Nejčastější volba</span>
-        <h3>Firemní video</h3>
-        <div className="amt">Na míru <em>· dle rozsahu</em></div>
-        <ul>
-          <li><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg>Scénář a příprava natáčení</li>
-          <li><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg>Natáčecí den — kamera i dron</li>
-          <li><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg>Střih, grading a zvuk v Resolve</li>
-          <li><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg>Široká i vertikální verze</li>
-          <li><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg>Kolo úprav v ceně</li>
-        </ul>
-        <Link className="btn btn-primary" to="/kontakt">Chci kalkulaci</Link>
-      </article>
-      <article className="plan">
-        <h3>Balíček obsahu</h3>
-        <div className="amt">Měsíčně <em>· po dohodě</em></div>
-        <ul>
-          <li><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg>Pravidelné natáčení a dodávky</li>
-          <li><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg>Sada videí každý měsíc</li>
-          <li><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg>Přednostní termíny</li>
-          <li><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg>Nižší cena za kus</li>
-        </ul>
-        <Link className="btn btn-ghost" to="/cenik">Domluvit podmínky</Link>
-      </article>
-    </div>
-    {COMPANY_INFO.vatPayer !== null && (
-      <p className="note">
-        {COMPANY_INFO.vatPayer ? 'Ceny jsou uvedeny bez DPH' : 'Nejsme plátci DPH — uvedené ceny jsou konečné'}
-      </p>
-    )}
-  </div>
-</section>
-
 <section className="section" id="faq">
   <div className="wrap">
     <div className="head rv">
@@ -385,7 +336,7 @@ export const Home = () => {
       <div className="lq-list">
         <div className="lq-item" style={{ '--md': '-1.7s' } as React.CSSProperties}>
           <button className="lq-q" type="button" id="q1" aria-expanded="false" aria-controls="a1"><span>Kolik bude moje video stát?</span><i className="drop" aria-hidden="true"></i></button>
-          <div className="lq-a" id="a1" role="region" aria-labelledby="q1"><div><p>Záleží na délce natáčení a náročnosti postprodukce. Samotný střih reelu z vašeho materiálu začíná na 250 Kč; natáčení a firemní videa naceníme podle rozsahu. Kalkulace je zdarma a nezávazná — dozvíte se konkrétní číslo, ne rozpětí.</p></div></div>
+          <div className="lq-a" id="a1" role="region" aria-labelledby="q1"><div><p>Každé video je jiné, proto nemáme univerzální ceník. Cena záleží na délce natáčení, počtu lokací a náročnosti postprodukce. Napište nám, co potřebujete a jaký máte rozpočet — zdarma a nezávazně navrhneme řešení na míru a řekneme konkrétní číslo, ne rozpětí.</p></div></div>
         </div>
         <div className="lq-item" style={{ '--md': '-3.4s' } as React.CSSProperties}>
           <button className="lq-q" type="button" id="q2" aria-expanded="false" aria-controls="a2"><span>Jak dlouho to celé trvá?</span><i className="drop" aria-hidden="true"></i></button>
@@ -419,7 +370,7 @@ export const Home = () => {
     <div className="cta-row">
       <Link className="btn btn-primary" to="/kontakt">Nezávazná poptávka
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></Link>
-      <Link className="btn btn-ghost" to="/cenik">Prohlédnout ceník</Link>
+      <Link className="btn btn-ghost" to="/portfolio">Prohlédnout portfolio</Link>
     </div>
   </div>
 </section>
@@ -427,7 +378,7 @@ export const Home = () => {
 
 
 <div className="mcta" id="mcta">
-  <Link className="btn btn-ghost" to="/cenik">Ceník</Link>
+  <Link className="btn btn-ghost" to="/portfolio">Portfolio</Link>
   <Link className="btn btn-primary" to="/kontakt">Konzultace zdarma</Link>
 </div>
 

@@ -5,6 +5,7 @@ const initialFormData: ContactFormData = {
   name: '',
   email: '',
   phone: '',
+  budget: '',
   message: '',
   _honeypot: '',
 };
@@ -46,6 +47,12 @@ export const useContactForm = () => {
     []
   );
 
+  /** Výběr rozpočtu (dlaždice v kontaktním formuláři) */
+  const setBudget = useCallback((budget: string) => {
+    setFormData((prev) => ({ ...prev, budget }));
+    setFormState((prev) => (prev.isError ? { ...prev, isError: false, errorMessage: null } : prev));
+  }, []);
+
   const setMessage = useCallback((message: string) => {
     setFormData((prev) => ({ ...prev, message }));
   }, []);
@@ -79,6 +86,16 @@ export const useContactForm = () => {
         isSuccess: false,
         isError: true,
         errorMessage: 'Vyplňte prosím všechna povinná pole.',
+      });
+      return;
+    }
+
+    if (!formData.budget) {
+      setFormState({
+        isLoading: false,
+        isSuccess: false,
+        isError: true,
+        errorMessage: 'Vyberte prosím rozpočet (stačí i „Zatím nevím“).',
       });
       return;
     }
@@ -160,6 +177,7 @@ export const useContactForm = () => {
     handleSubmit,
     resetForm,
     setMessage,
+    setBudget,
     prefillContact,
   };
 };

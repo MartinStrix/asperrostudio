@@ -158,6 +158,28 @@ html {
   .aurora-1, .aurora-2, .aurora-3, .aurora-hue { animation: none; }
 }
 
+/* ============================================================
+   Karty a formuláře nad dekorativním pozadím – plnější podklad
+   a výraznější okraj, aby nesplývaly s okénky v pozadí
+   ============================================================ */
+.rounded-2xl.bg-white\/5,
+.rounded-3xl.bg-white\/5,
+.rounded-xl.bg-white\/5 {
+  background-color: rgba(19, 19, 24, 0.94);
+  border-color: rgba(255, 255, 255, 0.13);
+  box-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.9);
+}
+.rounded-2xl.bg-white\/5:hover { border-color: rgba(255, 255, 255, 0.18); }
+.bg-dark-100\/80, .bg-dark-50\/80 { background-color: rgba(18, 18, 22, 0.94) !important; }
+.contact-input {
+  background-color: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+.contact-input:focus { border-color: #22d3ee; outline: none; box-shadow: 0 0 0 1px #22d3ee; }
+/* okénka v pozadí: na počítači o něco jemnější, na mobilu výrazně */
+.backdrop-frame { filter: opacity(0.75); }
+@media (max-width: 1023px) { .backdrop-frame { filter: opacity(0.35); } }
+
 /* Dekorace (okénka, záře) nesmí roztáhnout stránku do strany –
    jinak jde na mobilu web „posouvat“ vodorovně */
 html, body { overflow-x: hidden; }

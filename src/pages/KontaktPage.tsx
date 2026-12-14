@@ -15,8 +15,18 @@ import { SEO } from '../components/common/SEO';
 const BRIEF_URL =
   'https://docs.google.com/forms/d/1AylluyBt8YmB8UlxnC2shfoI_b53uukYSyaKdaBNWnw/viewform';
 
+// Rozpočet v kontaktním formuláři (zobrazí se jako dlaždice)
+const BUDGETS = [
+  'do 10 000 Kč',
+  '10–30 tis. Kč',
+  '30–60 tis. Kč',
+  '60–100 tis. Kč',
+  '100 tis. Kč a více',
+  'Zatím nevím',
+];
+
 export const KontaktPage = () => {
-  const { formData, formState, handleChange, handleSubmit, setMessage, prefillContact } = useContactForm();
+  const { formData, formState, handleChange, handleSubmit, setMessage, setBudget, prefillContact } = useContactForm();
 
   // Předvyplnění zprávy z cenové kalkulačky (/cenik)
   const location = useLocation();
@@ -180,7 +190,7 @@ export const KontaktPage = () => {
                     required
                     aria-required="true"
                     aria-invalid={formState.isError && !formData.name.trim()}
-                    className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder-gray-500 focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-colors"
+                    className="contact-input w-full px-4 py-3 rounded-xl border text-white placeholder-gray-500 focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-colors"
                     placeholder="Vaše jméno"
                   />
                 </div>
@@ -198,7 +208,7 @@ export const KontaktPage = () => {
                     required
                     aria-required="true"
                     aria-invalid={formState.isError && !formData.email.trim()}
-                    className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder-gray-500 focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-colors"
+                    className="contact-input w-full px-4 py-3 rounded-xl border text-white placeholder-gray-500 focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-colors"
                     placeholder="vas@email.cz"
                   />
                 </div>
@@ -213,10 +223,35 @@ export const KontaktPage = () => {
                     name="phone"
                     value={formData.phone}
                     onChange={handleChange}
-                    className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder-gray-500 focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-colors"
+                    className="contact-input w-full px-4 py-3 rounded-xl border text-white placeholder-gray-500 focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-colors"
                     placeholder="+420 XXX XXX XXX"
                   />
                 </div>
+
+                <fieldset>
+                  <legend className="block text-sm font-medium text-gray-300 mb-2">
+                    Váš rozpočet *
+                  </legend>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2" role="radiogroup" aria-label="Váš rozpočet">
+                    {BUDGETS.map((b) => (
+                      <button
+                        key={b}
+                        type="button"
+                        role="radio"
+                        aria-checked={formData.budget === b}
+                        onClick={() => setBudget(b)}
+                        className={`px-3 py-2.5 rounded-xl text-sm font-medium border transition-colors ${
+                          formData.budget === b
+                            ? 'bg-brand text-white border-transparent shadow-lg shadow-pink-500/20'
+                            : 'contact-input text-gray-300 hover:text-white hover:border-cyan-400/60'
+                        }`}
+                      >
+                        {b}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="mt-2 text-xs text-gray-500">Pomůže nám navrhnout řešení, které dává smysl. Nic se tím nezavazujete.</p>
+                </fieldset>
 
                 <div>
                   <label htmlFor="message" className="block text-sm font-medium text-gray-300 mb-2">
@@ -231,7 +266,7 @@ export const KontaktPage = () => {
                     aria-required="true"
                     aria-invalid={formState.isError && !formData.message.trim()}
                     rows={5}
-                    className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white placeholder-gray-500 focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-colors resize-none"
+                    className="contact-input w-full px-4 py-3 rounded-xl border text-white placeholder-gray-500 focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-colors resize-none"
                     placeholder="Popište svůj projekt…"
                   />
                 </div>

@@ -19,7 +19,6 @@ const EditorPortfolioPage = lazy(() => import('./pages/EditorPortfolioPage').the
 const PortfolioPage = lazy(() => import('./pages/PortfolioPage').then(m => ({ default: m.PortfolioPage })));
 const AboutPage = lazy(() => import('./pages/AboutPage').then(m => ({ default: m.AboutPage })));
 const TeamMemberPage = lazy(() => import('./pages/TeamMemberPage').then(m => ({ default: m.TeamMemberPage })));
-const CenikPage = lazy(() => import('./pages/CenikPage').then(m => ({ default: m.CenikPage })));
 const CookiesPage = lazy(() => import('./pages/CookiesPage').then(m => ({ default: m.CookiesPage })));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then(m => ({ default: m.NotFoundPage })));
 
@@ -106,7 +105,7 @@ const AnimatedRoutes = () => {
               <Route path="/o-nas" element={<PageWrapper><AboutPage /></PageWrapper>} />
               <Route path="/tym" element={<Navigate to="/o-nas" replace />} />
               <Route path="/tym/:memberId" element={<PageWrapper><TeamMemberPage /></PageWrapper>} />
-              <Route path="/cenik" element={<PageWrapper><CenikPage /></PageWrapper>} />
+              <Route path="/cenik" element={<Navigate to="/kontakt" replace />} />
               <Route path="/kontakt" element={<PageWrapper><KontaktPage /></PageWrapper>} />
               <Route path="/cookies" element={<PageWrapper><CookiesPage /></PageWrapper>} />
               <Route path="*" element={<PageWrapper><NotFoundPage /></PageWrapper>} />

@@ -81,7 +81,7 @@ function pragueDate() {
   return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Prague' }).format(new Date());
 }
 
-async function addLeadToDashboard(f: { name: string; email: string; phone?: string; message: string }) {
+async function addLeadToDashboard(f: { name: string; email: string; phone?: string; message: string; budget?: string }) {
   if (!(process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL)) return;
   const msg = f.message.slice(0, 4000);
   const fromCenik = /z vašeho ceníku/i.test(msg);
@@ -94,7 +94,7 @@ async function addLeadToDashboard(f: { name: string; email: string; phone?: stri
     phone: (f.phone || lineVal(msg, 'Telefon')).slice(0, 30),
     ig: lineVal(msg, 'Instagram'),
     svc: [...new Set(picked)],
-    b: shortBudget(lineVal(msg, 'Rozpočet zhruba')),
+    b: f.budget || shortBudget(lineVal(msg, 'Rozpočet zhruba')),
     src: fromCenik ? 'Web · ceník' : 'Web',
     at: pragueDate(),
     st: 'new',
@@ -173,6 +173,7 @@ interface ContactFormData {
   name: string;
   email: string;
   phone?: string;
+  budget?: string;
   message: string;
   _honeypot?: string; // Honeypot field for spam protection
 }
@@ -267,6 +268,7 @@ export default async function handler(
     }
 
     let { name, email, phone, message, _honeypot } = req.body;
+    const budget = typeof req.body.budget === 'string' ? req.body.budget.trim().slice(0, 60) : '';
 
     // Honeypot spam protection - silently succeed if filled
     if (_honeypot) {
@@ -377,6 +379,7 @@ export default async function handler(
             <p style="margin: 10px 0;"><strong>Jméno:</strong> ${safeName}</p>
             <p style="margin: 10px 0;"><strong>Email:</strong> <a href="mailto:${safeEmail}">${safeEmail}</a></p>
             <p style="margin: 10px 0;"><strong>Telefon:</strong> ${safePhone}</p>
+            <p style="margin: 10px 0;"><strong>Rozpočet:</strong> ${budget ? escapeHtml(budget) : 'Neuveden'}</p>
           </div>
 
           <div style="background: #f5f5f5; padding: 15px; border-radius: 8px; margin: 20px 0;">
@@ -404,7 +407,7 @@ export default async function handler(
 
     // poptávka se zapíše i do admin dashboardu (když to nevyjde, e-mail už stejně odešel)
     try {
-      await addLeadToDashboard({ name, email, phone, message });
+      await addLeadToDashboard({ name, email, phone, message, budget });
     } catch (e) {
       console.error('lead → dashboard:', e instanceof Error ? e.message : e);
     }

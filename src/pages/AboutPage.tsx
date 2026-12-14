@@ -402,10 +402,10 @@ export const AboutPage = () => {
                 <ArrowRightIcon className="w-5 h-5" />
               </Link>
               <Link
-                to="/cenik"
+                to={'/portfolio'}
                 className="w-full sm:w-72 inline-flex items-center justify-center gap-2 px-6 py-4 rounded-xl font-semibold text-lg border-2 border-white/20 text-white hover:border-cyan-400 hover:text-cyan-400 active:scale-[0.98] transition-all"
               >
-                Spočítat cenu videa
+                Prohlédnout portfolio
               </Link>
             </div>
           </motion.div>

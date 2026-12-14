@@ -274,6 +274,16 @@ html{scroll-behavior:smooth}
 .why-sep{height:1px;background:var(--line-soft)}
 @media(max-width:900px){.why{grid-template-columns:1fr}.why-viz{aspect-ratio:16/7}}
 
+/* ---------- showreely: hlavní + 3 menší ---------- */
+.reels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.reels .reel-slot.main{grid-column:1/-1}
+.reels .reel-slot:not(.main) .reel{border-radius:16px}
+.reels .reel-slot:not(.main) .reel-meta{padding:14px 16px}
+.reels .reel-slot:not(.main) .reel-meta h3{font-size:16px}
+.reels .reel-slot:not(.main) .reel-play{width:52px}
+.reels .reel-slot:not(.main) .slot{top:12px;left:14px}
+@media(max-width:860px){.reels{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.reels .reel-slot.main .reel-meta .btn{display:none}}
 /* ---------- showreel ---------- */
 .reel{position:relative;display:block;border:1px solid var(--line);border-radius:20px;overflow:hidden;aspect-ratio:16/9;
   background:linear-gradient(135deg,#15171c,#0b0c0f);transition:transform .5s cubic-bezier(.2,.8,.3,1),border-color .4s,box-shadow .5s}
