@@ -16,11 +16,16 @@ export const Footer = () => {
           <div className="grid grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-6 md:gap-8">
             {/* Brand */}
             <div className="col-span-2 md:col-span-1">
-              <Link to="/" className="flex items-center gap-2.5 mb-3">
-                <img src="/logo.png" alt="AsperroStudio" className="w-10 h-10" />
-                <span className="text-xl font-bold font-display">
-                  Asperro<span className="text-cyan-400">Studio</span>
-                </span>
+              <Link to="/" className="inline-flex items-center mb-3" aria-label="AsperroStudio – domů">
+                <img
+                  src="/brand/asperro-lockup.png"
+                  alt="AsperroStudio"
+                  width={706}
+                  height={120}
+                  loading="lazy"
+                  className="h-9 w-auto select-none"
+                  draggable={false}
+                />
               </Link>
               <p className="text-gray-400 text-sm">
                 Videoprodukce z Plzně pro firmy, podnikatele i ty, kdo

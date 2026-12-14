@@ -76,11 +76,15 @@ export const PageHeader = () => {
         <Container>
           <nav className="flex items-center justify-between h-16 md:h-20">
             {/* Logo */}
-            <Link to="/" className="flex items-center gap-2">
-              <img src="/logo.png" alt="AsperroStudio" className="w-10 h-10" />
-              <span className="text-lg font-bold font-display">
-                Asperro<span className="text-cyan-400">Studio</span>
-              </span>
+            <Link to="/" className="flex items-center shrink-0" aria-label="AsperroStudio – domů">
+              <img
+                src="/brand/asperro-lockup.png"
+                alt="AsperroStudio"
+                width={706}
+                height={120}
+                className="h-8 md:h-9 w-auto select-none"
+                draggable={false}
+              />
             </Link>
 
             {/* Desktop Navigation */}

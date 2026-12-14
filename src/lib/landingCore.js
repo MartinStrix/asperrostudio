@@ -61,25 +61,7 @@ var on = function(t, ev, fn, opt){
     [].slice.call(steps.children).forEach(function(s){ s.classList.add("lit"); });
   }
 
-  /* ---------- liquid FAQ ---------- */
-  var items = [].slice.call(document.querySelectorAll(".lq-item"));
-  items.forEach(function(item){
-    var q = item.querySelector(".lq-q");
-    if (!q) return;
-    q.addEventListener("click", function(){
-      var open = item.classList.contains("on");
-      items.forEach(function(o){
-        o.classList.remove("on");
-        var b = o.querySelector(".lq-q"); if (b) b.setAttribute("aria-expanded","false");
-      });
-      if (!open){ item.classList.add("on"); q.setAttribute("aria-expanded","true"); }
-    });
-    q.addEventListener("pointermove", function(e){
-      var r = q.getBoundingClientRect();
-      q.style.setProperty("--mx", ((e.clientX - r.left) / r.width * 100).toFixed(1) + "%");
-      q.style.setProperty("--my", ((e.clientY - r.top) / r.height * 100).toFixed(1) + "%");
-    });
-  });
+  /* FAQ a mobilní lišta s tlačítky: viz initLandingBasics (běží i bez animací) */
 
   /* ---------- 3D hero engine ---------- */
   var hero  = document.getElementById("hero");
@@ -184,4 +166,51 @@ return function(){
   observers.forEach(function(o){ try{ o.disconnect(); }catch(e){} });
   document.documentElement.classList.remove("js");
 };
+}
+
+// ============================================================
+//  ZÁKLAD HLAVNÍ STRÁNKY – běží VŽDY, i ve verzi bez animací
+//  (mobil, tablet, úsporný režim): rozklikávání otázek (FAQ)
+//  a spodní lišta s tlačítky na mobilu. Nic se tu neanimuje.
+// ============================================================
+export function initLandingBasics(){
+  var offs = [];
+  var on = function(t, ev, fn, opt){
+    t.addEventListener(ev, fn, opt);
+    offs.push(function(){ t.removeEventListener(ev, fn, opt); });
+  };
+
+  /* ---------- FAQ: otevře jednu otázku, ostatní zavře ---------- */
+  var items = [].slice.call(document.querySelectorAll(".lq-item"));
+  items.forEach(function(item){
+    var q = item.querySelector(".lq-q");
+    if (!q) return;
+    on(q, "click", function(){
+      var open = item.classList.contains("on");
+      items.forEach(function(o){
+        o.classList.remove("on");
+        var b = o.querySelector(".lq-q"); if (b) b.setAttribute("aria-expanded","false");
+      });
+      if (!open){ item.classList.add("on"); q.setAttribute("aria-expanded","true"); }
+    });
+    on(q, "pointermove", function(e){
+      var r = q.getBoundingClientRect();
+      q.style.setProperty("--mx", ((e.clientX - r.left) / r.width * 100).toFixed(1) + "%");
+      q.style.setProperty("--my", ((e.clientY - r.top) / r.height * 100).toFixed(1) + "%");
+    });
+  });
+
+  /* ---------- spodní lišta s tlačítky (mobil) ---------- */
+  var mcta = document.getElementById("mcta");
+  function bar(){
+    if (!mcta) return;
+    var y = window.pageYOffset || 0;
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    mcta.classList.toggle("show", y > window.innerHeight * 0.9 && y < max - 380);
+  }
+  bar();
+  on(window, "scroll", bar, { passive: true });
+  on(window, "resize", bar);
+
+  return function(){ offs.forEach(function(off){ off(); }); };
 }

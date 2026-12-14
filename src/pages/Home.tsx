@@ -5,7 +5,7 @@ import { VideoEmbed } from '../components/common/VideoEmbed';
 import { CONTACT_INFO, COMPANY_INFO, telHref } from '../utils/constants';
 import { TESTIMONIALS } from '../data/testimonials';
 import { useLowPerf } from '../utils/performanceMode';
-import { initLanding } from '../lib/landingCore';
+import { initLanding, initLandingBasics } from '../lib/landingCore';
 import '../styles/landing.css';
 
 // ============================================================
@@ -22,6 +22,9 @@ const SHOWREEL_URL = '';
 
 export const Home = () => {
   const lowPerf = useLowPerf();
+
+  // FAQ a mobilní lišta fungují vždy (i bez animací)
+  useEffect(() => initLandingBasics(), []);
 
   useEffect(() => {
     if (lowPerf) return;
