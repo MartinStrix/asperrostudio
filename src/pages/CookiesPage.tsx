@@ -113,7 +113,7 @@ export const CookiesPage = () => {
               <button
                 type="button"
                 onClick={openCookieSettings}
-                className="inline-flex items-center gap-2 mt-2 px-6 py-3 rounded-xl font-semibold text-white bg-gradient-to-r from-cyan-400 to-pink-500 hover:brightness-110 hover:shadow-lg hover:shadow-pink-500/25 active:scale-[0.98] transition-all"
+                className="inline-flex items-center gap-2 mt-2 px-6 py-3 rounded-xl font-semibold text-white bg-brand hover:brightness-110 hover:shadow-lg hover:shadow-pink-500/25 active:scale-[0.98] transition-all"
               >
                 Otevřít nastavení cookies
               </button>

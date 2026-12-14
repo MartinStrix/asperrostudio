@@ -14,7 +14,7 @@ export const NotFoundPage = () => {
         <Container>
           <div className="text-center max-w-md mx-auto">
             <div className="mb-8">
-              <span className="text-8xl font-bold font-display bg-gradient-to-r from-cyan-400 to-pink-500 bg-clip-text text-transparent">
+              <span className="text-8xl font-bold font-display bg-brand bg-clip-text text-transparent">
                 404
               </span>
             </div>

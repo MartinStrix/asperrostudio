@@ -48,7 +48,7 @@ const BUDGETS = [
 // Číslovaná hlavička sekce (moderní styl původní kalkulačky)
 const FieldLabel = ({ n, children }: { n: number; children: React.ReactNode }) => (
   <h2 className="flex items-center gap-3 text-base md:text-lg font-bold font-display mb-4">
-    <span className="w-7 h-7 shrink-0 rounded-full bg-gradient-to-br from-cyan-400 to-pink-500 text-white text-xs font-bold flex items-center justify-center shadow-lg shadow-pink-500/25">
+    <span className="w-7 h-7 shrink-0 rounded-full bg-brand-br text-white text-xs font-bold flex items-center justify-center shadow-lg shadow-pink-500/25">
       {n}
     </span>
     {children}
@@ -159,7 +159,7 @@ export const CenikPage = () => {
                       onClick={() => toggleService(s.id)}
                       className={`px-4 py-2 rounded-full text-sm font-medium transition-all active:scale-[0.97] ${
                         selected
-                          ? 'text-white bg-gradient-to-r from-cyan-400 via-purple-400 to-pink-500 shadow-lg shadow-purple-500/25'
+                          ? 'text-white bg-brand shadow-lg shadow-purple-500/25'
                           : 'text-gray-300 bg-white/5 border border-white/20 hover:border-white/45 hover:bg-white/10'
                       }`}
                     >
@@ -256,7 +256,7 @@ export const CenikPage = () => {
                       onClick={() => setBudget(selected ? '' : b)}
                       className={`px-4 py-2 rounded-full text-sm font-medium transition-all active:scale-[0.97] ${
                         selected
-                          ? 'text-white bg-gradient-to-r from-cyan-400 via-purple-400 to-pink-500 shadow-lg shadow-purple-500/25'
+                          ? 'text-white bg-brand shadow-lg shadow-purple-500/25'
                           : 'text-gray-300 bg-white/5 border border-white/20 hover:border-white/45 hover:bg-white/10'
                       }`}
                     >
@@ -285,7 +285,7 @@ export const CenikPage = () => {
               type="button"
               onClick={submit}
               disabled={services.length === 0}
-              className="w-full inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl font-semibold text-lg text-white bg-gradient-to-r from-cyan-400 to-pink-500 hover:shadow-xl hover:shadow-pink-500/30 hover:brightness-110 active:scale-[0.99] disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+              className="w-full inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl font-semibold text-lg text-white bg-brand hover:shadow-xl hover:shadow-pink-500/30 hover:brightness-110 active:scale-[0.99] disabled:opacity-40 disabled:cursor-not-allowed transition-all"
             >
               Odeslat poptávku
               <ArrowRightIcon className="w-5 h-5" />
@@ -341,14 +341,14 @@ export const CenikPage = () => {
                   {services.length}× služba
                   {budget ? ` · ${budget}` : ''}
                 </p>
-                <p className="text-sm font-semibold bg-gradient-to-r from-cyan-400 to-pink-500 bg-clip-text text-transparent">
+                <p className="text-sm font-semibold bg-brand bg-clip-text text-transparent">
                   Konzultace zdarma · ceny „od“
                 </p>
               </div>
               <button
                 type="button"
                 onClick={submit}
-                className="shrink-0 px-4 py-2 rounded-lg text-sm font-semibold text-white bg-gradient-to-r from-cyan-400 to-pink-500 hover:brightness-110 transition-all"
+                className="shrink-0 px-4 py-2 rounded-lg text-sm font-semibold text-white bg-brand hover:brightness-110 transition-all"
               >
                 Poptat
               </button>

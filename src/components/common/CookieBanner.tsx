@@ -73,7 +73,7 @@ export const CookieBanner = () => {
                 <button
                   type="button"
                   onClick={() => choose('all')}
-                  className="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-cyan-400 to-pink-500 hover:brightness-110 hover:shadow-lg hover:shadow-pink-500/25 active:scale-[0.98] transition-all"
+                  className="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-brand hover:brightness-110 hover:shadow-lg hover:shadow-pink-500/25 active:scale-[0.98] transition-all"
                 >
                   Přijmout vše
                 </button>

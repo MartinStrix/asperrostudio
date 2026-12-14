@@ -182,7 +182,7 @@ export const TeamMemberPage = () => {
             </p>
             <Link
               to="/kontakt"
-              className="inline-flex items-center gap-2 px-8 py-4 rounded-xl font-semibold text-white bg-gradient-to-r from-cyan-400 to-pink-500 hover:shadow-lg hover:shadow-pink-500/25 hover:brightness-110 active:scale-[0.98] transition-all"
+              className="inline-flex items-center gap-2 px-8 py-4 rounded-xl font-semibold text-white bg-brand hover:shadow-lg hover:shadow-pink-500/25 hover:brightness-110 active:scale-[0.98] transition-all"
             >
               Nezávazná poptávka
               <ArrowRightIcon className="w-5 h-5" />

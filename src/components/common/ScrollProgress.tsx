@@ -30,7 +30,7 @@ export const ScrollProgress = () => {
     <div
       ref={barRef}
       aria-hidden="true"
-      className="fixed top-0 left-0 right-0 h-[2px] z-[60] origin-left scale-x-0 bg-gradient-to-r from-cyan-400 via-purple-400 to-pink-500 pointer-events-none"
+      className="fixed top-0 left-0 right-0 h-[2px] z-[60] origin-left scale-x-0 bg-brand pointer-events-none"
     />
   );
 };

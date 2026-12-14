@@ -82,7 +82,7 @@ const nodeStyles = {
 const NodeWire = ({ vertical = false }: { vertical?: boolean }) => (
   <div aria-hidden="true" className="flex items-center justify-center shrink-0">
     <span
-      className={`rounded-full bg-gradient-to-r from-cyan-400 via-purple-500 to-pink-500 opacity-60 ${
+      className={`rounded-full bg-brand opacity-60 ${
         vertical ? 'w-0.5 h-7' : 'w-0.5 h-7 md:w-9 md:h-0.5'
       }`}
     />
@@ -216,7 +216,7 @@ export const PortfolioPage = () => {
                       </Link>
                       <Link
                         to={`/portfolio/${member.id}`}
-                        className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-cyan-400 to-pink-500 hover:brightness-110 hover:shadow-lg hover:shadow-pink-500/25 active:scale-[0.98] transition-all"
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-brand hover:brightness-110 hover:shadow-lg hover:shadow-pink-500/25 active:scale-[0.98] transition-all"
                       >
                         <FilmIcon className="w-4 h-4" />
                         Portfolio
@@ -338,7 +338,7 @@ export const PortfolioPage = () => {
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link
                 to="/kontakt"
-                className="w-full sm:w-72 inline-flex items-center justify-center gap-2 px-6 py-4 rounded-xl font-semibold text-lg text-white bg-gradient-to-r from-cyan-400 to-pink-500 hover:shadow-xl hover:shadow-pink-500/30 hover:brightness-110 active:scale-[0.98] transition-all"
+                className="w-full sm:w-72 inline-flex items-center justify-center gap-2 px-6 py-4 rounded-xl font-semibold text-lg text-white bg-brand hover:shadow-xl hover:shadow-pink-500/30 hover:brightness-110 active:scale-[0.98] transition-all"
               >
                 Chci konzultaci zdarma
                 <ArrowRightIcon className="w-5 h-5" />

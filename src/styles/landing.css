@@ -11,7 +11,7 @@
   --cyan:#22d3ee;
   --purple:#c084fc;
   --pink:#f472b6;
-  --grad:linear-gradient(100deg,var(--cyan),var(--purple) 52%,var(--pink));
+  --grad:linear-gradient(100deg,#0ce0ff,#5b95fe 38%,#b256f6 68%,#ef3ce8);
   --display:"Poppins",system-ui,-apple-system,sans-serif;
   --body:"Inter",system-ui,-apple-system,sans-serif;
   --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;

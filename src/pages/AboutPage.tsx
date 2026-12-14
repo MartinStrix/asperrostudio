@@ -334,7 +334,7 @@ export const AboutPage = () => {
             {/* Svislá čára pro mobil */}
             <div
               aria-hidden="true"
-              className="absolute left-6 top-0 bottom-0 w-px bg-gradient-to-b from-cyan-400 via-purple-500 to-pink-500 opacity-60 md:hidden"
+              className="absolute left-6 top-0 bottom-0 w-px bg-brand-b opacity-60 md:hidden"
             />
 
             <ol className="relative space-y-10 md:space-y-0">
@@ -396,7 +396,7 @@ export const AboutPage = () => {
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link
                 to="/kontakt"
-                className="w-full sm:w-72 inline-flex items-center justify-center gap-2 px-6 py-4 rounded-xl font-semibold text-lg text-white bg-gradient-to-r from-cyan-400 to-pink-500 hover:shadow-xl hover:shadow-pink-500/30 hover:brightness-110 active:scale-[0.98] transition-all"
+                className="w-full sm:w-72 inline-flex items-center justify-center gap-2 px-6 py-4 rounded-xl font-semibold text-lg text-white bg-brand hover:shadow-xl hover:shadow-pink-500/30 hover:brightness-110 active:scale-[0.98] transition-all"
               >
                 Chci konzultaci zdarma
                 <ArrowRightIcon className="w-5 h-5" />

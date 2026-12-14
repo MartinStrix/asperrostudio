@@ -24,7 +24,7 @@ export const Button = ({
   const baseStyles = 'inline-flex items-center justify-center px-6 py-3 font-semibold rounded-lg transition-all duration-200 ease-out';
 
   const variants = {
-    primary: 'bg-gradient-to-r from-cyan-400 to-pink-500 text-white hover:shadow-lg hover:shadow-pink-500/25 hover:brightness-110',
+    primary: 'bg-brand text-white hover:shadow-lg hover:shadow-pink-500/25 hover:brightness-110',
     secondary: 'border-2 border-white/20 text-white hover:border-cyan-400 hover:text-cyan-400',
   };
 

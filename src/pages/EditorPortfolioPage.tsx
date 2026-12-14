@@ -101,7 +101,7 @@ export const EditorPortfolioPage = () => {
                   className="w-16 h-16 rounded-full object-cover border-2 border-white/15"
                 />
               ) : (
-                <div className="w-16 h-16 rounded-full flex items-center justify-center text-xl font-bold font-display text-white bg-gradient-to-br from-cyan-400 to-pink-500 border-2 border-white/15">
+                <div className="w-16 h-16 rounded-full flex items-center justify-center text-xl font-bold font-display text-white bg-brand-br border-2 border-white/15">
                   {getInitials(member.name)}
                 </div>
               )}
@@ -140,7 +140,7 @@ export const EditorPortfolioPage = () => {
                   <div
                     className={`w-11 h-11 mx-auto mb-3 rounded-xl flex items-center justify-center transition-colors ${
                       isActive
-                        ? 'bg-gradient-to-br from-cyan-400 to-pink-500 text-white'
+                        ? 'bg-brand-br text-white'
                         : 'bg-white/10 text-gray-300'
                     }`}
                   >
@@ -195,7 +195,7 @@ export const EditorPortfolioPage = () => {
             </p>
             <Link
               to="/kontakt"
-              className="inline-flex items-center gap-2 px-8 py-4 rounded-xl font-semibold text-white bg-gradient-to-r from-cyan-400 to-pink-500 hover:shadow-lg hover:shadow-pink-500/25 hover:brightness-110 active:scale-[0.98] transition-all"
+              className="inline-flex items-center gap-2 px-8 py-4 rounded-xl font-semibold text-white bg-brand hover:shadow-lg hover:shadow-pink-500/25 hover:brightness-110 active:scale-[0.98] transition-all"
             >
               Chci konzultaci zdarma
               <ArrowRightIcon className="w-5 h-5" />

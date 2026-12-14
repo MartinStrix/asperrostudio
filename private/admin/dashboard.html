@@ -15,7 +15,7 @@
   --line:rgba(255,255,255,.10);--line-soft:rgba(255,255,255,.055);
   --fg:#e9ebf0;--fg-dim:#9aa2b1;--fg-mute:#6b7280;
   --cyan:#22d3ee;--purple:#c084fc;--pink:#f472b6;
-  --grad:linear-gradient(100deg,var(--cyan),var(--purple) 52%,var(--pink));
+  --grad:linear-gradient(100deg,#0ce0ff,#5b95fe 38%,#b256f6 68%,#ef3ce8);
   --good:#34d399;--warn:#fbbf24;--crit:#f87171;
   --display:"Poppins",system-ui,-apple-system,sans-serif;
   --body:"Inter",system-ui,-apple-system,sans-serif;
@@ -98,7 +98,7 @@ p{margin:0}
 .n-it-f{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--fg-dim);margin-top:2px}
 .n-av{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:700 8.5px var(--body);color:#0a0a0a;background:var(--ac);flex:none}
 .n-prog{height:4px;border-radius:4px;background:rgba(255,255,255,.07);overflow:hidden}
-.n-prog i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#22d3ee,#c084fc,#f472b6);transition:width .4s var(--ease)}
+.n-prog i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#0ce0ff,#5b95fe 38%,#b256f6 68%,#ef3ce8);transition:width .4s var(--ease)}
 .n-prog.big{height:6px;flex:1;max-width:260px}
 .n-ed{padding:22px 26px 20px;min-height:420px}
 .n-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
@@ -186,7 +186,7 @@ body.ro #content .btn-primary,body.ro .btn-new,body.ro [data-act="new"]{display:
 .menu-btn{display:none}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:12px;font-weight:600;font-size:13.5px;border:1px solid transparent;transition:transform .25s var(--ease),box-shadow .25s,background .25s,border-color .25s,color .25s;white-space:nowrap}
 .btn:active{transform:scale(.97)}
-.btn-primary{background:var(--grad);background-size:170% 100%;background-origin:border-box;background-repeat:no-repeat;border-color:transparent;color:#07070a;box-shadow:0 8px 30px -10px rgba(168,85,247,.55);animation:gradShift 6s ease-in-out infinite alternate}
+.btn-primary{background:var(--grad);background-size:100% 100%;background-origin:border-box;background-repeat:no-repeat;border-color:transparent;color:#07070a;box-shadow:0 8px 30px -10px rgba(168,85,247,.55);animation:gradShift 6s ease-in-out infinite alternate}
 .btn-primary:hover{box-shadow:0 12px 36px -8px rgba(168,85,247,.8);transform:translateY(-1px)}
 .btn-ghost{border-color:var(--line);background:rgba(255,255,255,.02);color:var(--fg)}
 .btn-ghost:hover{border-color:rgba(255,255,255,.22);background:rgba(255,255,255,.05)}
@@ -580,8 +580,54 @@ body.ro #content .btn-primary,body.ro .btn-new,body.ro [data-act="new"]{display:
 
 /* ikony v tlačítkách přesně na střed */
 .btn>svg,.btn>span>svg{display:block;flex:none}
-#plusIc{display:inline-flex;align-items:center;justify-content:center}
-.btn-new{gap:8px}
+#webIc{display:inline-flex;align-items:center;justify-content:center}
+.btn-web{gap:8px;white-space:nowrap}
+
+/* vytížení týmu */
+.cap-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.cap-it{display:flex;gap:12px;align-items:flex-start;padding:14px;border:1px solid var(--line-soft);border-radius:14px;background:rgba(255,255,255,.02);transition:border-color .2s,background .2s;min-width:0}
+.cap-it:hover{border-color:var(--line);background:rgba(255,255,255,.035)}
+.cap-it .av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:700 12px var(--body);color:#0a0a0a;background:var(--ac);flex:none}
+.cap-main{flex:1;min-width:0}
+.cap-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.cap-top b{font-size:14px}
+.cap-bar{height:6px;border-radius:6px;background:rgba(255,255,255,.07);overflow:hidden}
+.cap-bar i{display:block;height:100%;border-radius:inherit;background:var(--ac,var(--grad))}
+.tx-lim .cap-bar i{background:var(--grad)}
+.cap-bar.mid i{background:#fbbf24}.cap-bar.full i{background:#f87171}
+.cap-nums{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:12px;color:var(--fg-mute)}
+.cap-nums b{color:var(--fg);font-weight:600}
+.cap-msg{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:13px;color:var(--fg-dim)}
+.cap-msg.ok svg{color:#34d399}.cap-msg.mid svg{color:#fbbf24}.cap-msg.full svg{color:#f87171}
+@media (max-width:1020px){.cap-grid{grid-template-columns:minmax(0,1fr)}}
+/* finance */
+.fin-sum{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line-soft);font-size:12px;color:var(--fg-mute)}
+.fin-sum span{display:flex;flex-direction:column;gap:2px}.fin-sum b{font-size:14px;color:var(--fg);font-weight:600}
+.fin-sum .go{flex-direction:row;align-items:center;gap:6px;margin-left:auto;color:var(--fg-dim)}
+.fin-sum:hover .go{color:var(--fg)}
+.tx-opts{display:grid;gap:8px;margin-bottom:14px}
+.tx-opts>div{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.tx-opts label{flex:0 0 150px;font-size:12px;color:var(--fg-mute)}
+.tx-opts .seg{flex:1;min-width:0;display:flex}
+.tx-opts .seg button{flex:1;white-space:nowrap}
+.tx-rows{display:flex;flex-direction:column;border:1px solid var(--line-soft);border-radius:12px;overflow:hidden}
+.tx-row{display:flex;justify-content:space-between;gap:12px;padding:9px 14px;font-size:13.5px;border-bottom:1px solid var(--line-soft)}
+.tx-row:last-child{border-bottom:0}.tx-row span{color:var(--fg-dim)}
+.tx-row.sum{background:rgba(255,255,255,.02)}.tx-row.tot{background:rgba(251,191,36,.07)}.tx-row.tot b{color:#fbbf24;font-size:15px}
+.tx-tip{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;color:var(--fg-dim)}.tx-tip svg{color:#c084fc;flex:none}.tx-tip.ok svg{color:#34d399}
+.tx-lims{display:grid;gap:12px;margin-top:14px}
+.tx-lim .r{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;margin-bottom:6px}.tx-lim .r span{color:var(--fg-dim)}
+.tx-lim small{display:block;margin-top:5px;font-size:11.5px;color:var(--fg-mute)}
+.tx-note{margin-top:14px;font-size:11.5px;line-height:1.5;color:var(--fg-mute)}
+.xtbl tr.click{cursor:pointer}
+@media (max-width:760px){.mtbl th,.mtbl td{padding:9px 6px;font-size:12px;white-space:nowrap}.mtbl th:first-child,.mtbl td:first-child{padding-left:2px}.mtbl th:last-child,.mtbl td:last-child{padding-right:2px}.tx-opts label{flex-basis:100%}.tx-opts .seg button{white-space:normal}}
+@media (max-width:1020px){
+  .xtbl{display:block}.xtbl thead{display:none}.xtbl tbody{display:block}
+  .xtbl tr{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"nm am" "ct dt" "pj pj";gap:4px 10px;padding:12px 2px;border-bottom:1px solid var(--line-soft)}
+  .xtbl td{display:block;padding:0;border:0;min-width:0}
+  .xtbl .c-nm{grid-area:nm;min-width:0}.xtbl .c-am{grid-area:am;text-align:right}.xtbl .c-ct{grid-area:ct}.xtbl .c-dt{grid-area:dt;text-align:right;font-size:12px}.xtbl .c-pj{grid-area:pj;font-size:12px}
+  .xtbl .c-pj:has(> .mute:only-child){display:none}
+}
 
 /* poptávka – detail */
 .lead-acts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
@@ -615,7 +661,7 @@ body.eco-mode .bgfx .grain{display:none}
   .s3,.s4,.s6{grid-column:span 12}
   .search{width:40px;padding:0;justify-content:center;flex:none}.search span:not(#searchIc),.search kbd{display:none}
   .content{padding:18px 14px 90px}.top{padding:10px 14px;gap:8px}
-  .btn-new span:not(#plusIc){display:none}.btn-new{width:40px;padding:0}
+  .btn-web span:not(#webIc){display:none}.btn-web{width:40px;padding:0;justify-content:center}
   .crumb .hide-s{display:none}
   .nle-body{grid-template-columns:62px 1fr}.nle-labels>div span{display:none}
   .frow{grid-template-columns:1fr}
@@ -747,7 +793,7 @@ body.eco-mode .bgfx .grain{display:none}
 .pp *{box-sizing:border-box}
 .pp .lbl{font-size:6.6pt;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#71717a}
 .pp .ph{color:#a1a1aa;font-weight:400}
-.pp-grad{position:absolute;left:0;right:0;top:0;height:2.2mm;background:linear-gradient(90deg,#22d3ee,#c084fc 50%,#f472b6)}
+.pp-grad{position:absolute;left:0;right:0;top:0;height:2.2mm;background:linear-gradient(90deg,#0ce0ff,#5b95fe 38%,#b256f6 68%,#ef3ce8)}
 .pp-head{display:flex;justify-content:space-between;align-items:flex-start;height:28mm}
 .pp-brand{display:flex;gap:4mm;align-items:center}
 .pp-brand img{width:14mm;height:14mm;display:block}
@@ -796,12 +842,12 @@ body.eco-mode .bgfx .grain{display:none}
 .pp-total{background:#111318;border-radius:3mm;height:20mm;padding:4.4mm 5mm 0;position:relative;margin-top:1.5mm;color:#fff}
 .pp-total .lbl{color:#bec2cc}
 .pp-total .amt{text-align:right;font-weight:600;font-size:17pt;margin-top:.6mm;font-variant-numeric:tabular-nums}
-.pp-total i{position:absolute;left:3mm;right:3mm;bottom:.6mm;height:.8mm;background:linear-gradient(90deg,#22d3ee,#c084fc 50%,#f472b6)}
+.pp-total i{position:absolute;left:3mm;right:3mm;bottom:.6mm;height:.8mm;background:linear-gradient(90deg,#0ce0ff,#5b95fe 38%,#b256f6 68%,#ef3ce8)}
 .pp-sum .vat{text-align:right;font-size:7.6pt;color:#71717a;margin-top:2mm}
 .pp-note{margin-top:8mm;white-space:pre-wrap;color:#3f3f46}
 .pp-note .lbl{margin-bottom:1.4mm}
 .pp-foot{position:absolute;left:16mm;right:16mm;bottom:7mm;display:flex;justify-content:space-between;align-items:flex-end;font-size:7.2pt;color:#71717a;padding-top:3mm}
-.pp-foot i{position:absolute;left:0;right:0;top:0;height:.6mm;background:linear-gradient(90deg,#22d3ee,#c084fc 50%,#f472b6)}
+.pp-foot i{position:absolute;left:0;right:0;top:0;height:.6mm;background:linear-gradient(90deg,#0ce0ff,#5b95fe 38%,#b256f6 68%,#ef3ce8)}
 .pp-foot b{display:block;color:var(--pacc);font-size:8.4pt;font-weight:600;margin-bottom:1mm}
 @media (max-width:1320px){.inv-ed{grid-template-columns:minmax(0,1fr)}.inv-prev{position:static;max-width:720px}.sgrid{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:760px){
@@ -1017,10 +1063,10 @@ if('serviceWorker' in navigator){addEventListener('load',function(){navigator.se
 #boot .bi{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center}
 #boot img{width:92px;height:92px;object-fit:contain;filter:drop-shadow(0 10px 34px rgba(34,211,238,.35)) drop-shadow(0 8px 30px rgba(244,114,182,.25))}
 #boot .bn{margin-top:22px;font:700 25px/1.1 Poppins,"Segoe UI",system-ui,sans-serif;letter-spacing:-.02em;color:#f4f4f5}
-#boot .bn span{background:linear-gradient(90deg,#22d3ee,#c084fc 55%,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent}
+#boot .bn span{background:linear-gradient(90deg,#0ce0ff,#5b95fe 38%,#b256f6 68%,#ef3ce8);-webkit-background-clip:text;background-clip:text;color:transparent}
 #boot .bs{margin-top:6px;font:500 11px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.22em;text-transform:uppercase;color:#71717a}
 #boot .bb{width:150px;height:3px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:30px}
-#boot .bb i{display:block;height:100%;width:18%;border-radius:inherit;background:linear-gradient(90deg,#22d3ee,#c084fc,#f472b6);transition:width .35s ease}
+#boot .bb i{display:block;height:100%;width:18%;border-radius:inherit;background:linear-gradient(90deg,#0ce0ff,#5b95fe 38%,#b256f6 68%,#ef3ce8);transition:width .35s ease}
 #boot .bt{margin-top:12px;font:500 12.5px system-ui,sans-serif;color:#a1a1aa;min-height:1em}
 #boot.out{opacity:0;transition:opacity .28s ease}
 @media (max-width:1020px),(hover:none) and (pointer:coarse){#boot .bb i,#boot.out{transition:none}}
@@ -1064,7 +1110,7 @@ if('serviceWorker' in navigator){addEventListener('load',function(){navigator.se
     <button class="search" data-act="palette" aria-label="Hledat"><span id="searchIc"></span><span>Hledat projekty, klienty…</span><kbd>Ctrl K</kbd></button>
     
     <button class="ibtn" data-act="notif" id="bellBtn" aria-label="Notifikace"><span class="bdg" id="bellBdg"></span></button>
-    <button class="btn btn-primary btn-new" data-act="new"><span id="plusIc"></span><span>Nová zakázka</span></button>
+    <a class="btn btn-ghost btn-web" href="/" title="Otevřít veřejný web www.asperrostudio.cz" aria-label="Zpět na web"><span id="webIc"></span><span>Zpět na web</span></a>
   </header>
   <main class="content" id="content"></main>
 </div>
@@ -1088,6 +1134,7 @@ if('serviceWorker' in navigator){addEventListener('load',function(){navigator.se
 
 <div class="overlay" id="projDlg" data-close><div class="dialog lg" role="dialog" aria-label="Projekt"></div></div>
 <div class="overlay" id="clientDlg" data-close><div class="dialog lg" role="dialog" aria-label="Klient"></div></div>
+<div class="overlay" id="expDlg" data-close><div class="dialog lg" role="dialog" aria-label="Výdaj"></div></div>
 <div class="overlay" id="leadDlg" data-close><div class="dialog lg" role="dialog" aria-label="Poptávka"></div></div>
 <div class="overlay" id="dayDlg" data-close><div class="dialog lg" role="dialog" aria-label="Den v kalendáři"></div></div>
 <div class="overlay" id="askDlg" data-close>
@@ -3785,6 +3832,8 @@ const FONT_R="AAEAAAAOAIAAAwBgR0RFRgQ6BLQAAFw8AAAALkdQT1Oe3VDlAABcbAAASxRHU1VC/N
 "use strict";
 /* ================= ikony ================= */
 const IC={
+globe:"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3.6 9h16.8M3.6 15h16.8M12 3c2.4 2.5 3.6 5.5 3.6 9s-1.2 6.5-3.6 9c-2.4-2.5-3.6-5.5-3.6-9S9.6 5.5 12 3z",
+minus:"M5 12h14",
 phone:"M5 3h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 12l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2",
 note:"M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h5",
 home:"M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z",
@@ -3924,17 +3973,18 @@ let notifReadAll=false;
 
 /* ================= stav dashboardu (projekty, poptávky, události) ================= */
 const DKEY='asperro-dash-v4';
-let P=[], LEADS=[], EV=[], NOTES=[];
+let P=[], LEADS=[], EV=[], NOTES=[], EXP=[];
 function loadDash(){
   let d=null; try{d=JSON.parse(localStorage.getItem(DKEY)||'null')}catch(e){}
   P=(d&&Array.isArray(d.P))?d.P:P0.map(p=>({...p,due:isoOff(p.dl),link:''}));
   LEADS=(d&&Array.isArray(d.LEADS))?d.LEADS:LEADS0.map(l=>({...l,at:isoOff(l.d)}));
   NOTES=(d&&Array.isArray(d.NOTES))?d.NOTES:[];
+  EXP=(d&&Array.isArray(d.EXP))?d.EXP:[];
   EV=(d&&Array.isArray(d.EV))?d.EV:EV0.map(e=>({...e,id:uid(),date:isoOff(e.d),note:''}));
   refreshDash();
 }
 function refreshDash(){const t=todayISO();P.forEach(p=>{if(!p.due)p.due=t;p.dl=diffDays(t,p.due)});LEADS.forEach(l=>{if(!l.at)l.at=t;l.d=diffDays(t,l.at)});}
-function saveDash(){try{localStorage.setItem(DKEY,JSON.stringify({P,LEADS,EV,NOTES}))}catch(e){} syncSoon();}
+function saveDash(){try{localStorage.setItem(DKEY,JSON.stringify({P,LEADS,EV,NOTES,EXP}))}catch(e){} syncSoon();}
 
 /* ================= FAKTURACE: stav ================= */
 const KEY='asperro-fakturace-v1';
@@ -3945,6 +3995,7 @@ const DEFAULT_SETTINGS={
   account:'',iban:'',swift:'',logo:'',logoW:0,logoH:0,
   pattern:'RRRRNNN',startSeq:1,defaultDue:14,currency:'CZK',unit:'ks',accent:'#0891B2',
   vatNote:'Nejsem plátce DPH.',footer:'Děkuji za spolupráci.',
+  taxMain:'vedlejsi',taxExp:'pausal',taxSleva:'zam',capacity:4,
   emailSubject:'{typ} {cislo} – {dodavatel}',
   emailBody:'Dobrý den,\n\nv příloze posílám fakturu č. {cislo} na částku {castka} se splatností {splatnost}.\nPlatbu prosím pošlete na účet {ucet}, variabilní symbol {vs} (nebo naskenujte QR kód na faktuře).\n\nDěkuji a přeji hezký den\n{jmeno}\n{dodavatel}',
   emailBodyPaid:'Dobrý den,\n\nv příloze posílám doklad č. {cislo} k přijaté platbě {castka}. Děkuji!\n\n{jmeno}\n{dodavatel}',
@@ -3986,8 +4037,8 @@ function persist(now){
    načítají každých 15 s a při návratu do okna. */
 const SYNC={v:null,ready:false,dirty:false,t:null,pushing:false,last:null,
   ro:!!(window.ASPERRO_USER&&window.ASPERRO_USER.r==='view'),online:!!window.ASPERRO_USER};
-function snapshot(){const {draft,...rest}=IS;return{is:rest,dash:{P,LEADS,EV,NOTES}}}
-function hasContent(d){return !!d&&((d.is&&((d.is.clients||[]).length||(d.is.invoices||[]).length||(d.is.services||[]).length))||(d.dash&&((d.dash.P||[]).length||(d.dash.LEADS||[]).length||(d.dash.EV||[]).length||(d.dash.NOTES||[]).length)))}
+function snapshot(){const {draft,...rest}=IS;return{is:rest,dash:{P,LEADS,EV,NOTES,EXP}}}
+function hasContent(d){return !!d&&((d.is&&((d.is.clients||[]).length||(d.is.invoices||[]).length||(d.is.services||[]).length))||(d.dash&&((d.dash.P||[]).length||(d.dash.LEADS||[]).length||(d.dash.EV||[]).length||(d.dash.NOTES||[]).length||(d.dash.EXP||[]).length)))}
 function fixTagline(){if(IS&&IS.settings&&IS.settings.tagline==='Video produkce · Web · AI')IS.settings.tagline='Videoprodukce · Web · AI';}
 function applyRemote(d){
   if(!d)return;
@@ -3996,9 +4047,9 @@ function applyRemote(d){
   if(!IS.settings.brand)IS.settings.brand='AsperroStudio';
   fixTagline();
   if(!IS.draft)IS.draft=newDraft();
-  P=(d.dash&&d.dash.P)||[];LEADS=(d.dash&&d.dash.LEADS)||[];EV=(d.dash&&d.dash.EV)||[];NOTES=(d.dash&&d.dash.NOTES)||[];
+  P=(d.dash&&d.dash.P)||[];LEADS=(d.dash&&d.dash.LEADS)||[];EV=(d.dash&&d.dash.EV)||[];NOTES=(d.dash&&d.dash.NOTES)||[];EXP=(d.dash&&d.dash.EXP)||[];
   refreshDash();
-  try{const {draft:_,...rest}=IS;localStorage.setItem(KEY,JSON.stringify(rest));localStorage.setItem(DKEY,JSON.stringify({P,LEADS,EV,NOTES}))}catch(e){}
+  try{const {draft:_,...rest}=IS;localStorage.setItem(KEY,JSON.stringify(rest));localStorage.setItem(DKEY,JSON.stringify({P,LEADS,EV,NOTES,EXP}))}catch(e){}
 }
 /* nová verze dashboardu (po nahrání na GitHub a nasazení na Vercel) */
 const BUILD=window.ASPERRO_BUILD||'';
@@ -4574,6 +4625,172 @@ function countUps(){
 }
 
 
+
+/* ================= VÝDAJE, ČISTÝ ZISK, DANĚ (odhad) ================= */
+const EXC={team:['Tým – výplaty','#c084fc'],software:['Software & pluginy','#22d3ee'],music:['Hudba & licence','#f472b6'],gear:['Technika & pronájem','#fbbf24'],travel:['Cestovné','#34d399'],marketing:['Marketing & reklama','#fb923c'],office:['Provoz & služby','#94a3b8'],other:['Ostatní','#9aa2b1']};
+const isoD=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+/* výskyty výdaje v období (opakované = každý měsíc ve stejný den, jen do dneška) */
+function expOcc(e,from,to){
+  const lim=[to,todayISO(),e.until||'9999-12-31'].sort()[0], a=num(e.amt);
+  if(!e.date)return[];
+  if(!e.rec)return e.date>=from&&e.date<=lim?[[e.date,a]]:[];
+  const out=[],d0=new Date(e.date+'T12:00:00'),day=d0.getDate();
+  for(let k=0;k<600;k++){const d=new Date(d0.getFullYear(),d0.getMonth()+k,1,12);d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));const iso=isoD(d);if(iso>lim)break;if(iso>=from)out.push([iso,a]);}
+  return out;
+}
+const expSum=(from,to)=>EXP.reduce((s,e)=>s+expOcc(e,from,to).reduce((x,o)=>x+o[1],0),0);
+function expMonths(Y){const a=Array(12).fill(0);EXP.forEach(e=>expOcc(e,`${Y}-01-01`,`${Y}-12-31`).forEach(([d,v])=>a[+d.slice(5,7)-1]+=v));return a}
+function expByCat(Y){const m={};EXP.forEach(e=>{const v=expOcc(e,`${Y}-01-01`,`${Y}-12-31`).reduce((x,o)=>x+o[1],0);if(v)m[e.cat||'other']=(m[e.cat||'other']||0)+v});return Object.entries(m).sort((a,b)=>b[1]-a[1])}
+const revYear=Y=>IS.invoices.filter(i=>isCZK(i)&&yearOf(i)===Y).reduce((s,i)=>s+invTotal(i),0);
+const paidYear=Y=>IS.invoices.filter(i=>isCZK(i)&&statusOf(i).k==='paid'&&String(i.paidDate||i.issueDate||'').startsWith(String(Y))).reduce((s,i)=>s+invTotal(i),0);
+/* pravidla OSVČ – ověřeno pro rok 2026 (ČSSZ, Finanční správa); další roky přebírají poslední známé hodnoty */
+const TAXR={2026:{rozh:117521,socMinY:235044,zdrMinY:3306*12,sleva:30840,dph:2000000,dph2:2536500,paus:.6,pausMax:1200000},2027:{rozh:123991}};
+function taxRules(Y){const r={};Object.keys(TAXR).map(Number).sort((a,b)=>a-b).forEach(y=>{if(y<=Math.max(Y,2026))Object.assign(r,TAXR[y])});r.year=Y;return r}
+function taxEstimate(Y){
+  const S=IS.settings, R=taxRules(Y), main=S.taxMain==='hlavni';
+  const income=paidYear(Y), realExp=expSum(`${Y}-01-01`,`${Y}-12-31`), pausExp=Math.min(income*R.paus,R.pausMax);
+  const calc=ex=>{
+    const base=Math.max(0,Math.round(income-ex)), tb=Math.floor(base/100)*100;
+    const tax=Math.max(0,Math.round(tb*.15-(S.taxSleva==='zam'?0:R.sleva)));
+    let soc=0; if(main)soc=Math.max(base*.55,R.socMinY)*.292; else if(base>=R.rozh)soc=base*.55*.292;
+    let zdr=base*.5*.135; if(main)zdr=Math.max(zdr,R.zdrMinY);
+    return{ex:Math.round(ex),base,tax,soc:Math.round(soc),zdr:Math.round(zdr),total:Math.round(tax+soc+zdr)};
+  };
+  const p=calc(pausExp), r=calc(realExp), use=S.taxExp==='real'?r:p;
+  return{R,main,income,realExp,pausExp,p,r,use,better:p.total<=r.total?'pausal':'real',turnover:revYear(Y)};
+}
+/* kapacita týmu – tento týden (po–ne) */
+function weekRange(){const d=new Date(),dow=(d.getDay()+6)%7;return[isoOff(-dow),isoOff(6-dow)]}
+function teamLoad(id){
+  const [a,b]=weekRange(), cap=Math.max(1,num(IS.settings.capacity)||4);
+  const act=P.filter(p=>p.ph<5&&(p.team||[]).includes(id));
+  const edit=act.filter(p=>p.ph===2||p.ph===3).length, prep=act.filter(p=>p.ph===0||p.ph===1).length, wait=act.filter(p=>p.ph===4).length;
+  const shoot=EV.filter(e=>e.type==='shoot'&&(e.team||[]).includes(id)&&e.date>=a&&e.date<=b).length;
+  const load=edit+shoot+prep*.5+wait*.25, pct=Math.min(1.25,load/cap);
+  return{edit,prep,wait,shoot,load,cap,pct,st:pct>=.9?['Plno','crit']:pct>=.5?['Akorát','warn']:['Má volno','good']};
+}
+function capacityCard(){
+  const L=Object.entries(TEAM).map(([id,m])=>({id,m,...teamLoad(id)}));
+  const free=L.reduce((s,x)=>s+Math.max(0,x.cap-x.load),0), [a,b]=weekRange();
+  const best=L.filter(x=>x.pct<.9).sort((x,y)=>x.pct-y.pct)[0];
+  const msg=free>=1.5?`Volná kapacita zhruba na ${Math.floor(free)} ${pl(Math.floor(free),'další práci','další práce','dalších prací')}${best?` — nejvíc místa má ${best.m.s}`:''}.`:free>=.5?'Kapacita je skoro vyčerpaná — novou zakázku raději domluv s delším termínem.':'Tým je tento týden plný — novou zakázku raději posuň.';
+  return`<div class="card s12 rv cap-card" style="--i:5">
+    <div class="ch"><div><h3>${ic('team',17)}Vytížení týmu · tento týden</h3><div class="sub">${dd(dOf(a))} – ${dd(dOf(b))} · střihy, natáčení a příprava</div></div><a class="link" href="#tym">Tým ${ic('arrow',14)}</a></div>
+    <div class="cap-grid">${L.map(x=>`<a class="cap-it" href="#tym" style="--ac:${x.m.c}">
+      <span class="av" style="--ac:${x.m.c}">${x.id}</span>
+      <div class="cap-main"><div class="cap-top"><b>${esc(x.m.s)}</b><span class="chip ${x.st[1]}">${x.st[0]}</span></div>
+        <div class="cap-bar"><i style="width:${Math.max(3,Math.round(Math.min(1,x.pct)*100))}%"></i></div>
+        <div class="cap-nums"><span><b>${x.edit}</b> ${pl(x.edit,'střih','střihy','střihů')}</span><span><b>${x.shoot}</b> natáčení</span><span><b>${x.prep}</b> v přípravě</span>${x.wait?`<span><b>${x.wait}</b> u klienta</span>`:''}</div></div></a>`).join('')}</div>
+    <div class="cap-msg ${free>=1.5?'ok':free>=.5?'mid':'full'}">${ic(free>=1.5?'check':'alert',14)}${msg}</div>
+  </div>`;
+}
+
+let xY=NOW.getFullYear(), xCat='all';
+function vExp(){
+  const Y=xY, t=taxEstimate(Y), rev=revYear(Y), exp=expSum(`${Y}-01-01`,`${Y}-12-31`), prof=rev-exp, ro=SYNC.ro;
+  const after=prof-t.use.total, pctT=t.use.base?Math.round(t.use.total/Math.max(1,prof)*100):0;
+  const S=IS.settings, seg=(k,opts)=>`<div class="seg">${opts.map(([v,n])=>`<button class="${S[k]===v?'on':''}" ${ro?'disabled':`data-tx="${k}:${v}"`}>${n}</button>`).join('')}</div>`;
+  const years=[NOW.getFullYear(),NOW.getFullYear()-1];
+  const tiles=[['Tržby '+Y,rev,'receipt','#22d3ee',`<span>vyfakturováno</span>`],
+    ['Náklady '+Y,exp,'wallet','#f472b6',`<span>${EXP.length?`${EXP.length} ${pl(EXP.length,'položka','položky','položek')}`:'zatím nic zadaného'}</span>`],
+    ['Čistý zisk '+Y,prof,'chart','#34d399',`<span>tržby − náklady${rev?` · marže ${Math.round(prof/rev*100)} %`:''}</span>`],
+    ['Rezerva na daně',t.use.total,'shield','#fbbf24',`<span>${t.use.total?`odkládej ~${kc(Math.ceil(t.use.total/12/100)*100)} měsíčně`:'zatím nic k odvodu'}</span>`]];
+  const cats=expByCat(Y), cmax=Math.max(1,...cats.map(c=>c[1]));
+  const ms=monthSums(Y), me=expMonths(Y), cm=Y===NOW.getFullYear()?NOW.getMonth():11;
+  const row=(l,v,cls='')=>`<div class="tx-row ${cls}"><span>${l}</span><b>${v}</b></div>`;
+  const bar=(lab,val,lim,warn,note)=>{const pc=Math.min(100,Math.round(val/lim*100));return`<div class="tx-lim"><div class="r"><span>${lab}</span><b>${kc(val)} / ${kc(lim)}</b></div><div class="cap-bar ${pc>=100?'full':pc>=warn?'mid':''}"><i style="width:${Math.max(2,pc)}%"></i></div><small>${note}</small></div>`};
+  return`${phd('08 / Finance','Výdaje a zisk','Náklady studia, čistý zisk a orientační rezerva na daně a odvody. Výdaje se ukládají pro celý tým.',ro?'':`<button class="btn btn-ghost" data-xcsv>${ic('dl',16)}Export CSV</button><button class="btn btn-primary" data-xnew>${ic('plus',16)}Nový výdaj</button>`)}
+  <div class="toolbar rv" style="--i:1"><div class="seg">${years.map(y=>`<button class="${y===Y?'on':''}" data-xy="${y}">${y}</button>`).join('')}</div></div>
+  <section class="grid">
+  ${tiles.map((k,i)=>`<div class="card tile s3 rv" style="--i:${i+1};--k:${k[3]}"><div class="tl">${ic(k[2],16)}${k[0]}</div><div class="tv"><span data-count="${Math.round(k[1])}">0</span><small>Kč</small></div><div class="ts">${k[4]}</div></div>`).join('')}
+  <div class="card s7 rv tx-card" style="--i:5">
+    <div class="ch"><div><h3>${ic('shield',17)}Daně a odvody ${Y} · odhad</h3><div class="sub">OSVČ · počítá se ze zaplacených faktur</div></div></div>
+    <div class="tx-opts">
+      <div><label>Podnikání</label>${seg('taxMain',[['vedlejsi','Vedlejší činnost'],['hlavni','Hlavní činnost']])}</div>
+      <div><label>Výdaje</label>${seg('taxExp',[['pausal','Paušál 60 %'],['real','Skutečné výdaje']])}</div>
+      <div><label>Sleva na poplatníka</label>${seg('taxSleva',[['zam','Čerpám v zaměstnání'],['osvc','Uplatním v přiznání']])}</div>
+    </div>
+    <div class="tx-rows">
+      ${row('Příjmy (zaplacené faktury)',kc(t.income))}
+      ${row(S.taxExp==='real'?'Výdaje (skutečné)':'Výdaje (paušál 60 %)','− '+kc(t.use.ex))}
+      ${row('Základ daně (zisk)',kc(t.use.base),'sum')}
+      ${row('Daň z příjmů 15 %'+(S.taxSleva==='zam'?'':' (po slevě)'),kc(t.use.tax))}
+      ${row('Sociální pojištění'+(!t.main&&t.use.base<t.R.rozh?' · pod rozhodnou částkou':''),kc(t.use.soc))}
+      ${row('Zdravotní pojištění',kc(t.use.zdr))}
+      ${row('Rezerva celkem',kc(t.use.total),'tot')}
+    </div>
+    ${t.income?`<div class="tx-tip ${t.better===S.taxExp?'ok':''}">${ic(t.better===S.taxExp?'check':'spark',14)}${t.better===S.taxExp?`Zvolený způsob výdajů je teď výhodnější (${t.better==='pausal'?'paušál':'skutečné výdaje'}).`:`Výhodnější by teď byly ${t.better==='pausal'?'paušální výdaje 60 %':'skutečné výdaje'} — ušetřil bys zhruba ${kc(Math.abs(t.p.total-t.r.total))}.`}</div>`:''}
+    <div class="tx-lims">
+      ${t.main?'':bar('Rozhodná částka (vedlejší činnost)',t.use.base,t.R.rozh,80,t.use.base>=t.R.rozh?`Překročeno — ze zisku nad ${kc(t.R.rozh)} se platí sociální pojištění (z celého zisku, ne jen z rozdílu).`:`Do ${kc(t.R.rozh)} zisku se z vedlejší činnosti neplatí sociální pojištění. Zbývá ${kc(t.R.rozh-t.use.base)}.`)}
+      ${bar('Limit pro DPH',t.turnover,t.R.dph,75,`Obrat nad ${kc(t.R.dph)} za rok = plátce DPH od 1. ledna; nad ${kc(t.R.dph2)} hned následující den.`)}
+    </div>
+    <p class="tx-note">Orientační odhad podle pravidel pro rok ${Math.min(Y,2027)>2026?Y:2026} (sazby 15 %, 29,2 % z 55 % zisku, 13,5 % z 50 % zisku). ${t.main?'U hlavní činnosti se počítá s ročním minimem odvodů (začínající OSVČ mají minimum nižší). ':''}Nezahrnuje paušální daň ani další slevy — přesné částky ověř s účetní.</p>
+  </div>
+  <div class="card s5 rv" style="--i:6">
+    <div class="ch"><div><h3>${ic('target',17)}Kam jdou peníze</h3><div class="sub">Náklady ${Y} podle kategorie</div></div></div>
+    ${cats.length?`<div class="kv">${cats.map(([k,v],i)=>`<div><div class="r"><span><i class="sw8" style="--c:${(EXC[k]||EXC.other)[1]};border-radius:50%"></i> ${(EXC[k]||EXC.other)[0]}</span><b>${kc(v)}</b></div><div class="bar"><i style="--w:${Math.max(3,v/cmax*100)}%;--bc:${(EXC[k]||EXC.other)[1]};--i:${i}"></i></div></div>`).join('')}</div>`:`<div class="empty sm">${ic('wallet',22)}<b>Zatím žádné výdaje</b><span>Přidej výplaty týmu, software, licence hudby nebo pronájem techniky.</span></div>`}
+  </div>
+  <div class="card s12 rv" style="--i:7">
+    <div class="ch"><div><h3>${ic('chart',17)}Po měsících</h3><div class="sub">Tržby, náklady a čistý zisk ${Y}</div></div></div>
+    <div class="tbl-wrap"><table class="tbl mtbl"><thead><tr><th>Měsíc</th><th class="r">Tržby</th><th class="r">Náklady</th><th class="r">Čistý zisk</th></tr></thead><tbody>${MON.map((m,i)=>i>cm?'':`<tr><td style="text-transform:capitalize">${m}</td><td class="r num-t">${kc(ms[i])}</td><td class="r num-t dim">${me[i]?'−\u00a0'+kc(me[i]):'—'}</td><td class="r num-t" style="font-weight:600;color:${ms[i]-me[i]<0?'var(--crit)':'inherit'}">${kc(ms[i]-me[i])}</td></tr>`).join('')}</tbody></table></div>
+  </div>
+  <div class="card s12 rv" style="--i:8">
+    <div class="ch"><div><h3>${ic('wallet',17)}Seznam výdajů</h3><div class="sub">Klikni na řádek pro úpravu · opakované se počítají každý měsíc</div></div>
+      <div class="seg" data-seg="xcat"><button data-v="all" class="${xCat==='all'?'on':''}">Vše</button>${Object.entries(EXC).filter(([k])=>EXP.some(e=>(e.cat||'other')===k)).map(([k,v])=>`<button data-v="${k}" class="${xCat===k?'on':''}">${v[0]}</button>`).join('')}</div></div>
+    <div id="xList"></div>
+  </div>
+  </section>`;
+}
+function renderExpList(){
+  const el=$('#xList');if(!el)return;
+  const list=EXP.filter(e=>xCat==='all'||(e.cat||'other')===xCat).slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  if(!list.length){el.innerHTML=`<div class="empty sm">${ic('wallet',20)}<b>Žádné výdaje</b><span>${SYNC.ro?'Zatím nic.':'Přidej první tlačítkem Nový výdaj.'}</span></div>`;return}
+  el.innerHTML=`<div class="tbl-wrap"><table class="tbl xtbl"><thead><tr><th>Datum</th><th>Položka</th><th>Kategorie</th><th>Projekt / člen</th><th class="r">Částka</th></tr></thead><tbody>${list.map(e=>{const c=EXC[e.cat]||EXC.other,pr=e.proj&&P.find(p=>p.id==e.proj),who=e.who&&TEAM[e.who];
+    return`<tr class="click" data-xopen="${e.id}"><td class="c-dt dim">${fmtDate(e.date)}</td><td class="c-nm"><b>${esc(e.note||c[0])}</b>${e.rec?`<span class="chip info" style="margin-left:6px">${ic('repeat',11)}měsíčně${e.until?' do '+fmtDate(e.until):''}</span>`:''}</td><td class="c-ct"><span class="svc" style="--c:${c[1]}"><i></i>${c[0]}</span></td><td class="c-pj dim">${[pr?esc(pr.n):'',who?who.s:''].filter(Boolean).join(' · ')||'<span class="mute">—</span>'}</td><td class="r c-am"><b class="num-t">${kc(num(e.amt))}</b></td></tr>`}).join('')}</tbody></table></div>`;
+}
+function mExp(){renderExpList()}
+let expEdit=null;
+function openExpDlg(e){
+  expEdit=e?clone(e):{id:null,date:todayISO(),amt:'',cat:'software',note:'',who:'',proj:'',rec:false,until:''};
+  const x=expEdit, ro=SYNC.ro;
+  dlg('expDlg',`${dlgHead(e?'Výdaj':'Nový výdaj',e?esc(x.note||''):'Výplata, software, licence, pronájem…')}
+  <div class="dlg-b scroll form" id="expForm">
+    <div class="fgrid g2">
+      <div class="field span2"><label>Za co</label><input data-x="note" value="${esc(x.note||'')}" placeholder="např. Adobe Creative Cloud, výplata Eva – listopad" ${ro?'readonly':''}></div>
+      <div class="field"><label>Částka (Kč)</label><input data-x="amt" inputmode="decimal" value="${esc(x.amt)}" placeholder="0" ${ro?'readonly':''}></div>
+      <div class="field"><label>Datum</label><input type="date" data-x="date" value="${esc(x.date)}" ${ro?'readonly':''}></div>
+    </div>
+    <div class="field"><label>Kategorie</label><div class="chips-row">${Object.entries(EXC).map(([k,v])=>`<button type="button" class="pill ${x.cat===k?'on':''}" ${ro?'disabled':`data-xcat="${k}"`}><i class="sw8" style="--c:${v[1]};border-radius:50%"></i>${v[0]}</button>`).join('')}</div></div>
+    <div class="fgrid g2">
+      <div class="field"><label>Člen týmu (nepovinné)</label><select data-x="who" ${ro?'disabled':''}><option value="">—</option>${Object.entries(TEAM).map(([k,t])=>`<option value="${k}" ${x.who===k?'selected':''}>${esc(t.n)}</option>`).join('')}</select></div>
+      <div class="field"><label>Projekt (nepovinné)</label><select data-x="proj" ${ro?'disabled':''}><option value="">—</option>${P.map(p=>`<option value="${p.id}" ${String(x.proj)===String(p.id)?'selected':''}>${esc(p.n)}</option>`).join('')}</select></div>
+    </div>
+    <div class="tg"><div><b>Opakovat každý měsíc</b><span>Předplatné (software, pluginy, úložiště…) se započítá každý měsíc ve stejný den</span></div><button type="button" class="sw ${x.rec?'on':''}" ${ro?'disabled':'data-xrec'} aria-label="Opakovat každý měsíc"></button></div>
+    <div class="field" id="xUntil" style="${x.rec?'':'display:none'}"><label>Opakovat do (nepovinné)</label><input type="date" data-x="until" value="${esc(x.until||'')}" ${ro?'readonly':''}></div>
+  </div>
+  <div class="dlg-f">${e&&!ro?`<button type="button" class="btn btn-ghost danger" data-xdel>${ic('trash',14)}Smazat</button><span style="flex:1"></span>`:''}<button type="button" class="btn btn-ghost" data-closebtn>${ro?'Zavřít':'Zrušit'}</button>${ro?'':`<button type="button" class="btn btn-primary" data-xsave>${e?'Uložit':'Přidat výdaj'}</button>`}</div>`);
+  const f=$('#expForm');
+  const on=ev=>{const k=ev.target.dataset.x;if(k)expEdit[k]=ev.target.value};
+  f.addEventListener('input',on);f.addEventListener('change',on);
+  if(!e)setTimeout(()=>{const i=f.querySelector('[data-x="note"]');i&&i.focus()},60);
+}
+function saveExp(){
+  if(SYNC.ro||!expEdit)return;
+  const x=expEdit;x.note=String(x.note||'').trim();x.amt=num(x.amt);
+  if(!x.amt||x.amt<=0){toast('Chybí částka','Zadej, kolik výdaj stál.','alert','#fbbf24');return}
+  if(!x.date){toast('Chybí datum','Vyber datum výdaje.','alert','#fbbf24');return}
+  if(!x.rec)x.until='';
+  const isNew=!x.id;
+  if(isNew){x.id=uid();EXP.unshift(x)}else{const i=EXP.findIndex(e=>e.id===x.id);if(i>-1)EXP[i]=x}
+  saveDash();closeAll();refreshView();toast(isNew?'Výdaj přidán':'Výdaj uložen',`${x.note||EXC[x.cat][0]} · ${kc(x.amt)}`,'check','#34d399');
+}
+function exportExpCSV(){
+  const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;
+  const rows=[['Datum','Položka','Kategorie','Částka (Kč)','Opakování','Člen týmu','Projekt']].concat(EXP.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')).map(e=>[e.date,e.note,(EXC[e.cat]||EXC.other)[0],String(num(e.amt)).replace('.',','),e.rec?('měsíčně'+(e.until?' do '+e.until:'')):'',e.who&&TEAM[e.who]?TEAM[e.who].n:'',(P.find(p=>p.id==e.proj)||{}).n||'']));
+  download(new Blob(['﻿'+rows.map(r=>r.map(q).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),`asperrostudio-vydaje-${todayISO()}.csv`);
+  toast('Export hotový','Soubor otevřeš v Excelu i Google Tabulkách','dl','#22d3ee');
+}
+
 /* ================= pohled: PŘEHLED ================= */
 function attentionItems(){
   const out=[], t=todayISO();
@@ -4605,8 +4822,9 @@ function vOverview(){
   const att=attentionItems(), wk=EV.filter(e=>{const n=diffDays(t,e.date);return e.type==='shoot'&&n>=0&&n<7}).length;
   const ms=monthSums(Y), msP=monthSums(Y-1), tot=ms.reduce((a,b)=>a+b,0), totP=msP.slice(0,cm+1).reduce((a,b)=>a+b,0), dTot=pctDelta(tot,totP);
   const zalOpen=zalToIssue();
+  const e30=expSum(isoOff(-29),t), n30=r30-e30, expY=expSum(`${Y}-01-01`,`${Y}-12-31`), txY=taxEstimate(Y);
   const kpis=[
-    ['Tržby · 30 dní',Math.round(r30),'Kč','wallet','#22d3ee',dR!=null?`${deltaH((dR>0?'+':'')+nf(1).format(dR)+' %',dR>=0?'up':'down',dR>=0)}<span>vs. předchozích 30 dní</span>`:'<span>z vystavených faktur</span>','#faktury'],
+    ['Čistý zisk · 30 dní',Math.round(n30),'Kč','wallet',n30<0?'#f87171':'#34d399',`<span>tržby ${kc(r30)} − náklady ${kc(e30)}</span>`,'#vydaje'],
     ['K úhradě',Math.round(openSum),'Kč','clock','#fbbf24',over.length?`<span class="chip crit">${ic('alert',12)}${kc(overSum)} po splatnosti</span>`:`<span>${open.length} ${pl(open.length,'faktura','faktury','faktur')} · nic po splatnosti</span>`,'#faktury'],
     ['Rozpracované zakázky',active.length,'','film','#c084fc',`<span>${kc(active.reduce((s,p)=>s+(p.price||0),0))}${zalOpen.length?` · ${zalOpen.length} ${pl(zalOpen.length,'záloha','zálohy','záloh')} k vystavení`:''}</span>`,'#projekty'],
     ['Nové poptávky',newL,'','inbox','#f472b6',`<span>${won+lost?`úspěšnost ${Math.round(won/(won+lost)*100)} %`:'zatím bez výsledků'}</span>`,'#poptavky']
@@ -4616,6 +4834,7 @@ function vOverview(){
     <div class="acts"><a class="btn btn-ghost" href="#faktury/nova">${ic('receipt',16)}Nová faktura</a><button class="btn btn-primary" data-act="new">${ic('plus',16)}Nová zakázka</button></div></div>
   <section class="grid">
   ${kpis.map((k,i)=>`<a class="card tile s3 rv kpi-link" href="${k[6]}" style="--i:${i+1};--k:${k[4]}"><div class="tl"><span class="kpi-ic">${ic(k[3],16)}</span>${k[0]}<span class="go">${ic('arrow',14)}</span></div><div class="tv"><span data-count="${k[1]}">0</span>${k[2]?`<small>${k[2]}</small>`:''}</div><div class="ts">${k[5]}</div></a>`).join('')}
+  ${capacityCard()}
   <div class="card s7 rv" style="--i:5">
     <div class="ch"><div><h3>${ic('bolt',17)}Potřebuje tvou pozornost</h3><div class="sub">Seřazeno podle naléhavosti</div></div>${att.length?`<span class="chip new">${att.length}</span>`:''}</div>
     <div class="att">${att.slice(0,8).map((a,i)=>`<div class="att-it" style="--c:${a.c};--i:${i}"><span class="tdi">${ic(a.ic,15)}</span><div class="li-main"><b>${esc(a.t)}</b><span>${esc(a.s)}</span></div>${a.b}</div>`).join('')||`<div class="empty sm">${ic('check',22)}<b>Všechno vyřízeno</b><span>Žádné faktury po splatnosti, termíny ani nové poptávky.</span></div>`}
@@ -4630,6 +4849,7 @@ function vOverview(){
       <div class="seg" data-seg="rev"><button class="on" data-v="12">12M</button><button data-v="6">6M</button><button data-v="t">Tabulka</button></div></div>
     <div class="legend"><span><i style="--c:#22d3ee"></i>${Y}</span><span><i class="dash"></i>${Y-1}</span><span class="tot">Celkem: <b>${nf().format(Math.round(tot/1000))} tis. Kč</b> ${dTot!=null?deltaH((dTot>0?'+':'')+Math.round(dTot)+' % r/r',dTot>=0?'up':'down',dTot>=0):''}</span></div>
     <div class="chart" id="rev"></div>
+    <a class="fin-sum" href="#vydaje"><span>Náklady ${Y}<b>${kc(expY)}</b></span><span>Čistý zisk<b>${kc(tot-expY)}</b></span><span>Rezerva na daně<b>${kc(txY.use.total)}</b></span><span class="go">Výdaje a zisk ${ic('arrow',14)}</span></a>
   </div>
   <div class="card s4 rv" style="--i:8">
     <div class="ch"><div><h3>${ic('target',17)}Mix služeb</h3><div class="sub">Podíl na tržbách ${Y}</div></div><a class="link" href="#analytika">Analytika ${ic('arrow',14)}</a></div>
@@ -4833,17 +5053,17 @@ function mClients(sub){
 /* ================= pohled: TÝM ================= */
 function vTeam(){
   const t=todayISO(), act=P.filter(p=>p.ph<5);
-  return`${phd('08 / Tým','Tým AsperroStudia','Kdo na čem dělá a co ho čeká v kalendáři. Počítá se z projektů a událostí.','')}
+  return`${phd('09 / Tým','Tým AsperroStudia','Kdo na čem dělá a co ho čeká v kalendáři. Počítá se z projektů a událostí.','')}
   <div class="grid">${Object.entries(TEAM).map(([id,m],i)=>{
     const pr=act.filter(p=>p.team.includes(id)).sort((a,b)=>a.dl-b.dl);
     const ev=EV.filter(e=>(e.team||[]).includes(id)&&diffDays(t,e.date)>=0&&diffDays(t,e.date)<14).sort((a,b)=>a.date.localeCompare(b.date));
     const done=P.filter(p=>p.ph===5&&p.team.includes(id)).length, vol=pr.reduce((s,p)=>s+(p.price||0),0);
-    const load=Math.min(100,Math.round(pr.length/5*100));
+    const TL=teamLoad(id), load=Math.min(100,Math.round(TL.pct*100));
     return`<div class="card tcard s4 rv" style="--i:${i+1};--ac:${m.c}">
     <div class="ring">${ringSvg(m.c)}<span class="av" style="--ac:${m.c}">${id}</span></div>
     <h3>${m.n}</h3><div class="role">${m.role}</div>
     <div class="tstats"><div><b><span data-count="${pr.length}">0</span></b><span>aktivní projekty</span></div><div><b><span data-count="${ev.length}">0</span></b><span>akcí za 14 dní</span></div><div><b><span data-count="${done}">0</span></b><span>dodáno</span></div></div>
-    <div class="kv" style="text-align:left;margin-bottom:6px"><div><div class="r"><span>Vytížení</span><b>${load>=80?'vysoké':load>=40?'střední':'nízké'}</b></div><div class="bar"><i style="--w:${Math.max(4,load)}%;--bc:${m.c};--i:${i}"></i></div></div><div class="r"><span>Objem rozpracovaných zakázek</span><b>${kc(vol)}</b></div></div>
+    <div class="kv" style="text-align:left;margin-bottom:6px"><div><div class="r"><span>Vytížení</span><b>${TL.st[0]} · tento týden</b></div><div class="bar"><i style="--w:${Math.max(4,load)}%;--bc:${m.c};--i:${i}"></i></div></div><div class="r"><span>Objem rozpracovaných zakázek</span><b>${kc(vol)}</b></div></div>
     <div class="sub" style="text-align:left;margin:16px 0 8px">Projekty</div>
     <div class="tasks">${pr.map(p=>`<div class="click" data-popen="${p.id}" style="--c:${SVC[p.svc].c}"><i></i><span>${esc(p.n)} <span class="mute">· ${esc(pClientName(p))}</span></span><em>${PHASES[p.ph]}</em></div>`).join('')||'<div class="mute" style="font-size:12px">Nic rozpracovaného</div>'}</div>
     ${ev.length?`<div class="sub" style="text-align:left;margin:16px 0 8px">Kalendář</div><div class="tasks">${ev.slice(0,4).map(e=>`<div class="click" data-day="${e.date}" data-ev="${e.id}" style="--c:${(EVT[e.type]||EVT.other).c}"><i></i><span>${esc(e.title)}</span><em>${fmtDate(e.date).slice(0,-5)}${e.time?' '+e.time:''}</em></div>`).join('')}</div>`:''}
@@ -4862,7 +5082,7 @@ function vAnalytics(){
   const srcL=Object.entries(src).sort((a,b)=>b[1]-a[1]);
   const fun=[['Všechny poptávky',LEADS.length],['Kontaktováno',LEADS.filter(l=>l.st!=='new').length],['Nabídka',LEADS.filter(l=>['offer','won'].includes(l.st)).length],['Vyhráno',LEADS.filter(l=>l.st==='won').length]];
   const t=[['Tržby '+Y,Math.round(tot),'Kč','wallet','#22d3ee',`<span>${yr.length} ${pl(yr.length,'faktura','faktury','faktur')}</span>`],['Průměrná faktura',Math.round(avg),'Kč','receipt','#c084fc','<span>z letošních faktur</span>'],['Opakovaní klienti',rep,'%','repeat','#f472b6','<span>2 a více faktur</span>'],['Zakázky dodané',P.filter(p=>p.ph===5).length,'','check','#34d399',`<span>${zz(P.length)} ${P.length} ${pl(P.length,'projektu','projektů','projektů')}</span>`]];
-  return`${phd('09 / Data','Analytika','Tržby, nejlepší klienti a odkud chodí poptávky — všechno spočítané z tvých faktur, projektů a poptávek.','')}
+  return`${phd('10 / Data','Analytika','Tržby, nejlepší klienti a odkud chodí poptávky — všechno spočítané z tvých faktur, projektů a poptávek.','')}
   <div class="grid">${t.map((x,i)=>`<div class="card tile s3 rv" style="--i:${i+1};--k:${x[4]}"><div class="tl">${ic(x[3],16)}${x[0]}</div><div class="tv"><span data-count="${x[1]}">0</span><small>${x[2]}</small></div><div class="ts">${x[5]}</div></div>`).join('')}
   <div class="card s8 rv" style="--i:5"><div class="ch"><div><h3>${ic('chart',17)}Tržby po měsících</h3><div class="sub">${Y} vs. ${Y-1} · z faktur · tis. Kč</div></div><div class="seg" data-seg="rev2"><button class="on" data-v="12">12M</button><button data-v="6">6M</button><button data-v="t">Tabulka</button></div></div>
   <div class="legend"><span><i style="--c:#22d3ee"></i>${Y}</span><span><i class="dash"></i>${Y-1}</span></div><div class="chart" id="rev2"></div></div>
@@ -4905,8 +5125,9 @@ function vSettings(){
       <div class="fgrid g2" style="margin-top:12px">${s('footer','Poděkování v patičce')}${s('vatNote','Věta o DPH')}${s('pattern','Formát čísla faktury','class="mono"')}${s('defaultDue','Výchozí splatnost (dní)','type="number" min="0"')}</div>
       <div class="tokens"><code>RRRR</code> rok · <code>NNN</code> pořadí v roce · další volné číslo: <b id="patEx"></b></div></div>
     <div class="card rv" style="--i:3"><div class="ch"><div><h3>${ic('hdd',17)}Data a výkon</h3><div class="sub">Uloženo na serveru · sdílené s celým týmem</div></div></div>
+      <div class="tg"><div><b>Kapacita na člověka</b><span>Kolik souběžných prací (střih, natáčení) zvládne jeden člověk za týden — podle toho se počítá vytížení týmu</span></div><input data-s="capacity" type="number" min="1" max="20" class="mini-in" aria-label="Kapacita na člověka"></div>
       <div class="tg eco-row"><div><b>Úsporný režim</b><span>Vypne animace — pro slabší počítače</span></div><button class="sw ${ECO?'on':''}" data-act="eco" aria-label="Úsporný režim"></button></div>
-      <div class="tg"><div><b>Záloha celého dashboardu</b><span>Soubor .json — faktury, klienti, projekty, poptávky, kalendář i poznámky</span></div><div class="acts-row"><button class="btn btn-ghost btn-sm" data-backup>${ic('dl',14)}Stáhnout</button><label class="btn btn-ghost btn-sm">${ic('upload',14)}Nahrát<input type="file" accept=".json,application/json" data-import hidden></label></div></div>
+      <div class="tg"><div><b>Záloha celého dashboardu</b><span>Soubor .json — faktury, klienti, výdaje, projekty, poptávky, kalendář i poznámky</span></div><div class="acts-row"><button class="btn btn-ghost btn-sm" data-backup>${ic('dl',14)}Stáhnout</button><label class="btn btn-ghost btn-sm">${ic('upload',14)}Nahrát<input type="file" accept=".json,application/json" data-import hidden></label></div></div>
       ${IS.settings.demo?`<div class="tg"><div><b>Smazat ukázkové faktury a klienty</b><span>Tvoje údaje a nastavení zůstanou</span></div><button class="btn btn-ghost btn-sm danger" data-cleardemo>Smazat</button></div>`:''}
       <div class="tg"><div><b>Vymazat projekty, poptávky a kalendář</b><span>Faktury, klienti a poznámky zůstanou. Nejdřív si stáhni zálohu.</span></div><button class="btn btn-ghost btn-sm danger" data-resetdash>Vymazat</button></div></div>
   </div></div>`;
@@ -5446,6 +5667,7 @@ const VIEWS={
  poptavky:{t:'Poptávky',ic:'inbox',g:'Obchod',f:vLeads,m:mLeads,cnt:()=>LEADS.filter(l=>l.st==='new').length},
  klienti:{t:'Klienti',ic:'users',g:'Obchod',f:vClients,m:mClients},
  faktury:{t:'Fakturace',ic:'receipt',g:'Obchod',f:vInv,m:mInv,cnt:()=>overInv().length+IS.invoices.filter(i=>statusOf(i).k==='issued').length},
+ vydaje:{t:'Výdaje a zisk',ic:'wallet',g:'Obchod',f:vExp,m:mExp},
  tym:{t:'Tým',ic:'team',g:'Tým & data',f:vTeam},
  analytika:{t:'Analytika',ic:'chart',g:'Tým & data',f:vAnalytics,m:mAnalytics},
  nastaveni:{t:'Nastavení',ic:'sliders',g:'Tým & data',f:vSettings,m:mSettings}
@@ -5661,6 +5883,16 @@ document.addEventListener('click',async e=>{
   if(el=Q('[data-lreply]')){const l=LEADS.find(x=>x.id==el.dataset.lreply);if(!l)return;if(!l.email){openLeadDlg(l);return}leadMail(l);return}
   if(el=Q('[data-lcall]')){const l=LEADS.find(x=>x.id==el.dataset.lcall);if(l&&l.st==='new'&&!SYNC.ro){l.st='contacted';saveDash();buildNav();setTimeout(refreshView,300)}return}
   if(Q('[data-lnew]')){openLeadDlg(null);return}
+  if(Q('[data-xnew]')){openExpDlg(null);return}
+  if(el=Q('[data-xopen]')){const e=EXP.find(x=>x.id===el.dataset.xopen);if(e)openExpDlg(e);return}
+  if(Q('[data-xsave]')){saveExp();return}
+  if(Q('[data-xdel]')){const e=EXP.find(x=>x.id===expEdit?.id);if(e&&await ask('Smazat výdaj?',`„${e.note||EXC[e.cat][0]}“ · ${kc(num(e.amt))}`,'Smazat',true)){EXP=EXP.filter(x=>x.id!==e.id);saveDash();closeAll();refreshView();toast('Výdaj smazán',e.note||'','trash','#f87171')}return}
+  if(el=Q('[data-xcat]')){expEdit.cat=el.dataset.xcat;$$('[data-xcat]').forEach(b=>b.classList.toggle('on',b===el));return}
+  if(el=Q('[data-xrec]')){expEdit.rec=!expEdit.rec;el.classList.toggle('on',expEdit.rec);const u=$('#xUntil');if(u)u.style.display=expEdit.rec?'':'none';return}
+  if(el=Q('[data-xy]')){xY=+el.dataset.xy;refreshView();return}
+  if(Q('[data-xcsv]')){exportExpCSV();return}
+  if(el=Q('[data-seg="xcat"] button')){xCat=el.dataset.v;$$('[data-seg="xcat"] button').forEach(b=>b.classList.toggle('on',b===el));renderExpList();return}
+  if(el=Q('[data-tx]')){if(SYNC.ro)return;const [k,v]=el.dataset.tx.split(':');IS.settings[k]=v;persist();refreshView();return}
   if(Q('[data-lsave]')){saveLead();return}
   if(Q('[data-ldel]')){const l=LEADS.find(x=>x.id===leadEdit?.id);if(l&&await ask('Smazat poptávku?',`„${l.n||l.email}“ zmizí z dashboardu pro celý tým.`,'Smazat',true)){LEADS=LEADS.filter(x=>x.id!==l.id);saveDash();buildNav();closeAll();refreshView();toast('Poptávka smazána',l.n||l.email||'','trash','#f87171')}return}
   if(el=Q('[data-lsvc]')){el.classList.toggle('on');const k=el.dataset.lsvc;leadEdit.svc=el.classList.contains('on')?[...new Set([...(leadEdit.svc||[]),k])]:(leadEdit.svc||[]).filter(x=>x!==k);return}
@@ -5707,7 +5939,7 @@ addEventListener('hashchange',route);
 function exportBackup(){
   IS.settings.lastBackup=new Date().toISOString();persist(true);
   const {draft,...rest}=IS;
-  download(new Blob([JSON.stringify({app:'asperro-fakturace',version:2,exportedAt:IS.settings.lastBackup,...rest,dashboard:{P,LEADS,EV,NOTES}},null,1)],{type:'application/json'}),`asperrostudio-zaloha-${todayISO()}.json`);
+  download(new Blob([JSON.stringify({app:'asperro-fakturace',version:2,exportedAt:IS.settings.lastBackup,...rest,dashboard:{P,LEADS,EV,NOTES,EXP}},null,1)],{type:'application/json'}),`asperrostudio-zaloha-${todayISO()}.json`);
   toast('Záloha stažena',`asperrostudio-zaloha-${todayISO()}.json`,'dl','#22d3ee');
 }
 function importBackup(file){
@@ -5717,7 +5949,7 @@ function importBackup(file){
       IS={settings:{...DEFAULT_SETTINGS,...d.settings,demo:false},clients:(d.clients||[]).map(migrateClient),services:d.services||[],invoices:d.invoices.map(migrateInv),draft:null};
       if(!IS.settings.brand)IS.settings.brand='AsperroStudio';
       IS.draft=newDraft();persist(true);
-      if(d.dashboard){P=d.dashboard.P||P;LEADS=d.dashboard.LEADS||LEADS;EV=d.dashboard.EV||EV;NOTES=d.dashboard.NOTES||NOTES;refreshDash();saveDash();}
+      if(d.dashboard){P=d.dashboard.P||P;LEADS=d.dashboard.LEADS||LEADS;EV=d.dashboard.EV||EV;NOTES=d.dashboard.NOTES||NOTES;EXP=d.dashboard.EXP||EXP;refreshDash();saveDash();}
       buildNav();route();toast('Záloha nahrána',`${d.invoices.length} faktur načteno`,'check','#34d399');
     }catch(e){toast('Import selhal',e.message,'alert','#f87171');}
   };fr.readAsText(file);
@@ -5731,7 +5963,7 @@ async function clearDemo(){
 
 /* ================= start ================= */
 try{[['300',FONT_L],['400',FONT_R],['600',FONT_B]].forEach(([w,b])=>{const f=new FontFace('Fira',`url(data:font/ttf;base64,${b})`,{weight:w});f.load().then(x=>{document.fonts.add(x);fitPaper()}).catch(()=>{})})}catch(e){}
-$('#searchIc').innerHTML=ic('search',16);$('#palIc').innerHTML=ic('search',18);$('#plusIc').innerHTML=ic('plus',16);
+$('#searchIc').innerHTML=ic('search',16);$('#palIc').innerHTML=ic('search',18);$('#webIc').innerHTML=ic('globe',16);
 $('#bellBtn').insertAdjacentHTML('afterbegin',ic('bell',18));$('#menuBtn').innerHTML=ic('menu',18);
 $('.me .ibtn').innerHTML=ic('logout',16);$('#meRing').innerHTML=ringSvg(ME.c)+`<span class="av" style="--ac:${ME.c}">${esc(ME.ini)}</span>`;
 $('.me b').textContent=ME.n;$('.me small').textContent=ME.role;
