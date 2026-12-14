@@ -82,6 +82,13 @@ button.go[disabled] .t{display:none}
 @media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 @media (max-width:420px){.card{padding:28px 22px 22px}h1{font-size:23px}}
 </style>
+<link rel="manifest" href="/admin-app/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/admin-app/icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<script>
+/* mobilní aplikace (Android): registrace obalu pro instalaci a offline obrazovku */
+if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('/admin-sw.js',{scope:'/admin'}).catch(function(){})})}
+</script>
 </head>
 <body>
 <div class="bg" aria-hidden="true"><div class="grid"></div><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="noise"></div></div>

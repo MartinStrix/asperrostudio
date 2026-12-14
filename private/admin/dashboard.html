@@ -838,6 +838,14 @@ span.lg{display:grid;place-items:center;font:700 13px var(--display);color:#fff;
 @media (max-width:760px){.seg[data-seg=psvc],.seg[data-seg=hst]{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}.seg[data-seg=psvc] button,.seg[data-seg=hst] button{flex:none}}
 
 </style>
+<meta name="theme-color" content="#0a0a0a">
+<link rel="manifest" href="/admin-app/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/admin-app/icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<script>
+/* mobilní aplikace (Android): registrace obalu pro instalaci a offline obrazovku */
+if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('/admin-sw.js',{scope:'/admin'}).catch(function(){})})}
+</script>
 </head>
 <body>
 <div class="bgfx" aria-hidden="true"><div class="g g1"></div><div class="g g2"></div><div class="g g3"></div><div class="gridbg"></div></div>
