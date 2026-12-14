@@ -169,7 +169,10 @@ function readCookie(req: VercelRequest, name: string): string | null {
 
 /** maxAge = null → cookie jen do zavření prohlížeče */
 function cookie(name: string, value: string, maxAge: number | null) {
-  return `${name}=${value}; Path=/; HttpOnly; Secure; SameSite=Strict` + (maxAge === null ? '' : `; Max-Age=${maxAge}`);
+  // SameSite=Lax: přihlášení se pošle i při spuštění aplikace z plochy telefonu
+  // (se Strict ho Android při otevření z ikony neposlal → odhlášení). Proti
+  // podvrženým požadavkům chrání dál kontrola původu (sameOrigin) u všech POST.
+  return `${name}=${value}; Path=/; HttpOnly; Secure; SameSite=Lax` + (maxAge === null ? '' : `; Max-Age=${maxAge}`);
 }
 
 function safeEq(a: string, b: string) {
