@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { createHmac, pbkdf2, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, pbkdf2, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Resend } from 'resend';
@@ -13,7 +13,7 @@ import { Resend } from 'resend';
  *
  *  GET  /admin                     → dashboard (jen s platnou relací, jinak /admin/login)
  *  GET  /admin/login               → přihlašovací stránka
- *  POST /api/admin?action=login    { e, p }  → ověří heslo, pošle kód
+ *  POST /api/admin?action=login    { e, p, r } → ověří heslo, pošle kód (r = neodhlašovat 30 dní)
  *  POST /api/admin?action=verify   { c }     → ověří kód, přihlásí
  *  POST /api/admin?action=resend             → pošle nový kód (max 3×, 1× za 60 s)
  *  POST /api/admin?action=logout             → odhlásí
@@ -35,7 +35,8 @@ import { Resend } from 'resend';
 
 const COOKIE = '__Host-asperro_admin';
 const PENDING = '__Host-asperro_2fa';
-const SESSION_DAYS = 7;
+const SESSION_DAYS = 30;         // „Neodhlašovat“: přihlášení platí 30 dní
+const SESSION_SHORT_H = 12;      // bez zaškrtnutí: do zavření prohlížeče, nejdéle 12 hodin
 const CODE_TTL_S = 10 * 60;      // platnost kódu
 const CODE_MAX_TRIES = 5;        // pokusů na jeden kód
 const RESEND_COOLDOWN_S = 60;    // nový kód nejdřív po minutě
@@ -50,7 +51,7 @@ const DATA_MAX_BYTES = 900_000;         // rezerva pod limitem jednoho požadavk
 const SNAP_TTL_S = 30 * 86400;          // denní zálohy se drží 30 dní
 
 type User = { u: string; e?: string; n: string; v?: string; h: string };
-type Challenge = { u: string; h: string; t: number; r: number; at: number };
+type Challenge = { u: string; h: string; t: number; r: number; at: number; m?: number };
 
 const b64u = (b: Buffer) => b.toString('base64url');
 const fromB64u = (s: string) => Buffer.from(s, 'base64url');
@@ -147,8 +148,9 @@ function sign(payload: string, key: string) {
   return b64u(createHmac('sha256', key).update(payload).digest());
 }
 
-function makeSession(u: string, key: string) {
-  const payload = b64u(Buffer.from(JSON.stringify({ u, exp: Date.now() + SESSION_DAYS * 864e5 })));
+function makeSession(u: string, key: string, remember: boolean) {
+  const ms = remember ? SESSION_DAYS * 864e5 : SESSION_SHORT_H * 36e5;
+  const payload = b64u(Buffer.from(JSON.stringify({ u, exp: Date.now() + ms })));
   return `${payload}.${sign(payload, key)}`;
 }
 
@@ -165,8 +167,9 @@ function readCookie(req: VercelRequest, name: string): string | null {
   return null;
 }
 
-function cookie(name: string, value: string, maxAge: number) {
-  return `${name}=${value}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${maxAge}`;
+/** maxAge = null → cookie jen do zavření prohlížeče */
+function cookie(name: string, value: string, maxAge: number | null) {
+  return `${name}=${value}; Path=/; HttpOnly; Secure; SameSite=Strict` + (maxAge === null ? '' : `; Max-Age=${maxAge}`);
 }
 
 function safeEq(a: string, b: string) {
@@ -268,6 +271,16 @@ function page(file: string) {
   return readFileSync(join(process.cwd(), 'private', 'admin', file), 'utf8');
 }
 
+/** Otisk aktuální verze dashboardu – když se po nasazení změní, aplikace nabídne aktualizaci. */
+let BUILD_ID = '';
+function buildId() {
+  if (!BUILD_ID) {
+    try { BUILD_ID = createHash('sha256').update(page('dashboard.html')).digest('hex').slice(0, 12); }
+    catch { BUILD_ID = 'dev'; }
+  }
+  return BUILD_ID;
+}
+
 function noStore(res: VercelResponse) {
   res.setHeader('Cache-Control', 'private, no-store, max-age=0');
   res.setHeader('X-Robots-Tag', 'noindex, nofollow');
@@ -358,7 +371,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
         const id = b64u(randomBytes(24));
         const code = newCode();
-        const ch: Challenge = { u: user.u, h: codeHash(code, id, key), t: 0, r: 0, at: Date.now() };
+        const remember = body.r === true || body.r === 1 || body.r === '1';
+        const ch: Challenge = { u: user.u, h: codeHash(code, id, key), t: 0, r: 0, at: Date.now(), m: remember ? 1 : 0 };
         await redis(['SET', `adm:2fa:${id}`, JSON.stringify(ch), 'EX', CODE_TTL_S]);
         await sendCode(emailOf(user), user.v || user.n, code);
         res.setHeader('Set-Cookie', cookie(PENDING, id, CODE_TTL_S));
@@ -387,7 +401,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         if (ch.r >= RESEND_MAX)
           return json(res, 429, { ok: false, restart: true, error: 'Kódů už bylo dost. Přihlas se prosím znovu.' });
         const code = newCode();
-        const next: Challenge = { u: ch.u, h: codeHash(code, id, key), t: 0, r: ch.r + 1, at: Date.now() };
+        const next: Challenge = { u: ch.u, h: codeHash(code, id, key), t: 0, r: ch.r + 1, at: Date.now(), m: ch.m };
         await redis(['SET', `adm:2fa:${id}`, JSON.stringify(next), 'EX', CODE_TTL_S]);
         await sendCode(emailOf(user), user.v || user.n, code);
         res.setHeader('Set-Cookie', cookie(PENDING, id, CODE_TTL_S));
@@ -415,7 +429,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       await redis(['DEL', `adm:2fa:${id}`]);
       await redis(['DEL', `adm:fail:u:${emailOf(user)}`]);
       res.setHeader('Set-Cookie', [
-        cookie(COOKIE, makeSession(user.u, key), SESSION_DAYS * 86400),
+        ch.m ? cookie(COOKIE, makeSession(user.u, key, true), SESSION_DAYS * 86400) : cookie(COOKIE, makeSession(user.u, key, false), null),
         cookie(PENDING, '', 0),
       ]);
       return json(res, 200, { ok: true });
@@ -444,9 +458,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         if (req.method !== 'GET') return json(res, 405, { ok: false, error: 'Použijte GET.' });
         const v = Number((await redis(['GET', DATA_VER])) || 0);
         const since = q('since');
-        if (since !== '' && Number(since) === v) return json(res, 200, { ok: true, same: true, v });
+        if (since !== '' && Number(since) === v) return json(res, 200, { ok: true, same: true, v, b: buildId() });
         const raw = (await redis(['GET', DATA_KEY])) as string | null;
-        return json(res, 200, { ok: true, v, data: raw ? JSON.parse(raw) : null });
+        return json(res, 200, { ok: true, v, b: buildId(), data: raw ? JSON.parse(raw) : null });
       }
 
       // save
@@ -494,6 +508,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!me) return redirect(res, '/admin/login');
 
   const who = JSON.stringify({ u: me.u, n: me.n, v: me.v || '', r: isReadOnly(me) ? 'view' : 'admin' }).replace(/</g, '\\u003c');
-  const doc = page('dashboard.html').replace('</head>', () => `<script>window.ASPERRO_USER=${who}</script></head>`);
+  const doc = page('dashboard.html').replace('</head>', () => `<script>window.ASPERRO_USER=${who};window.ASPERRO_BUILD=${JSON.stringify(buildId())}</script></head>`);
   return html(res, doc);
 }

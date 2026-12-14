@@ -185,7 +185,7 @@ body.ro #content .btn-primary,body.ro .btn-new,body.ro [data-act="new"]{display:
 .menu-btn{display:none}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:12px;font-weight:600;font-size:13.5px;border:1px solid transparent;transition:transform .25s var(--ease),box-shadow .25s,background .25s,border-color .25s,color .25s;white-space:nowrap}
 .btn:active{transform:scale(.97)}
-.btn-primary{background:var(--grad);background-size:170% 100%;color:#07070a;box-shadow:0 8px 30px -10px rgba(168,85,247,.55);animation:gradShift 6s ease-in-out infinite alternate}
+.btn-primary{background:var(--grad);background-size:170% 100%;background-origin:border-box;background-repeat:no-repeat;border-color:transparent;color:#07070a;box-shadow:0 8px 30px -10px rgba(168,85,247,.55);animation:gradShift 6s ease-in-out infinite alternate}
 .btn-primary:hover{box-shadow:0 12px 36px -8px rgba(168,85,247,.8);transform:translateY(-1px)}
 .btn-ghost{border-color:var(--line);background:rgba(255,255,255,.02);color:var(--fg)}
 .btn-ghost:hover{border-color:rgba(255,255,255,.22);background:rgba(255,255,255,.05)}
@@ -577,7 +577,22 @@ body.ro #content .btn-primary,body.ro .btn-new,body.ro [data-act="new"]{display:
 .ni p b{color:var(--fg);font-weight:600}
 .ni small{font:500 10.5px var(--mono);color:var(--fg-mute)}
 
+/* ikony v tlačítkách přesně na střed */
+.btn>svg,.btn>span>svg{display:block;flex:none}
+#plusIc{display:inline-flex;align-items:center;justify-content:center}
+.btn-new{gap:8px}
+
+/* lišta „nová verze“ */
+.updbar{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:9000;display:flex;align-items:center;gap:12px;padding:10px 10px 10px 14px;border-radius:16px;background:rgba(20,21,26,.96);border:1px solid rgba(34,211,238,.35);box-shadow:0 20px 60px -15px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.03);max-width:calc(100vw - 24px);animation:updIn .45s var(--ease) both}
+.updbar .ui{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:rgba(251,191,36,.12);color:#fbbf24;flex:none}
+.updbar .ut{display:flex;flex-direction:column;min-width:0;font-size:13.5px}
+.updbar .ut small{color:var(--fg-mute);font-size:11.5px}
+.updbar .btn{flex:none}
+@keyframes updIn{from{opacity:0;transform:translate(-50%,14px)}}
+@media (max-width:760px){.updbar{left:12px;right:12px;transform:none;bottom:calc(12px + env(safe-area-inset-bottom,0px))}@keyframes updIn{from{opacity:0}}}
+
 /* úsporný režim */
+body.is-mob .eco,body.is-mob .eco-row{display:none!important}
 body.eco-mode *,body.eco-mode *::before,body.eco-mode *::after{animation:none!important;transition:none!important}
 body.eco-mode .rv{opacity:1}
 body.eco-mode .bgfx .grain{display:none}
@@ -787,7 +802,6 @@ body.eco-mode .bgfx .grain{display:none}
   .item{grid-template-columns:1fr 1fr 1fr 32px;padding:8px;border:1px solid var(--line-soft);border-radius:12px}
   .item input[data-k=desc]{grid-column:1/-1}
   .item .lt{grid-column:1/-2;text-align:left}
-  .htbl thead{display:none}.htbl td{display:block;border:0;padding:4px 12px}.htbl tr{display:block;border-bottom:1px solid var(--line-soft);padding:8px 0}.htbl .r{text-align:left}.htbl .acts-row{justify-content:flex-start;flex-wrap:wrap}
   .ftool{justify-content:flex-start}
 }
 /* ================= zjednodušený přehled ================= */
@@ -904,6 +918,77 @@ span.lg{display:grid;place-items:center;font:700 13px var(--display);color:#fff;
 .tcard .tstats b span{font-size:inherit;color:inherit}
 @media (max-width:760px){.seg[data-seg=psvc],.seg[data-seg=hst]{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}.seg[data-seg=psvc] button,.seg[data-seg=hst] button{flex:none}}
 
+
+/* ================= MOBIL + TABLET: rozložení ================= */
+@media (max-width:1020px){
+  .search{white-space:nowrap;overflow:hidden}.search kbd{display:none}
+  /* tabulky jako kompaktní karty, nic se nescrolluje do strany */
+  .tbl-wrap{overflow:visible;margin:0;padding:0}
+  .ptbl,.ltbl,.htbl{display:block}
+  .ptbl thead,.ltbl thead,.htbl thead{display:none}
+  .ptbl tbody,.ltbl tbody,.htbl tbody{display:block}
+  .ptbl tr,.ltbl tr,.htbl tr{display:grid;gap:6px 10px;align-items:center;padding:12px 2px;border-bottom:1px solid var(--line-soft)}
+  .ptbl tr:last-child,.ltbl tr:last-child,.htbl tr:last-child{border-bottom:0}
+  .ptbl td,.ltbl td,.htbl td{display:block;padding:0;border:0;min-width:0;max-width:none;white-space:normal;text-align:left}
+  .ptbl td[colspan],.ltbl td[colspan]{grid-column:1/-1}
+  /* rozpracované projekty */
+  .ptbl tr{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"pn pn ph" "dl tm pr"}
+  .ptbl .c-pn{grid-area:pn}.ptbl .c-ph{grid-area:ph;justify-self:end}.ptbl .c-dl{grid-area:dl}.ptbl .c-tm{grid-area:tm}.ptbl .c-pr{grid-area:pr;text-align:right}.ptbl .c-zal{display:none}
+  .ptbl .c-pn b,.ltbl .c-pn b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  /* poptávky */
+  .ltbl tr{grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-areas:"pn pn pn st" "svc svc svc svc" "b src at at" "act act act act"}
+  .ltbl .c-pn{grid-area:pn;min-width:0}.ltbl .c-st{grid-area:st;justify-self:end}.ltbl .c-svc{grid-area:svc}.ltbl .c-b{grid-area:b;font-size:12px}.ltbl .c-src{grid-area:src;font-size:12px}.ltbl .c-at{grid-area:at;font-size:12px;text-align:right}
+  .ltbl .c-act{grid-area:act;display:flex;gap:8px;flex-wrap:wrap}.ltbl .c-act .mute{display:none}
+  .ltbl .svcs{flex-wrap:wrap}
+  /* faktury */
+  .htbl tr{grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-areas:"no no no amt" "cl cl cl st" "desc desc desc desc" "iss due . act";gap:4px 10px}
+  .htbl tr:has(.acts-row .btn-sm){grid-template-areas:"no no no amt" "cl cl cl st" "desc desc desc desc" "iss due due due" "act act act act"}
+  .htbl .c-no{grid-area:no;display:flex;align-items:center;gap:8px}.htbl .c-no .ztag{margin:0}
+  .htbl .c-cl{grid-area:cl;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .htbl .c-desc{grid-area:desc;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .htbl .c-iss{grid-area:iss;font-size:11.5px;white-space:nowrap}.htbl .c-iss::before{content:"vyst. ";color:var(--fg-mute)}
+  .htbl .c-due{grid-area:due;font-size:11.5px;white-space:nowrap}.htbl .c-due:not(:has(.mute))::before{content:"spl. ";color:var(--fg-mute)}
+  .htbl .c-amt{grid-area:amt;text-align:right;max-width:62vw}.htbl .c-amt .znote{white-space:normal;font-size:10.5px;line-height:1.3}
+  .cd .ev>*{display:none}
+  .htbl .c-st{grid-area:st;justify-self:end}
+  .htbl .c-act{grid-area:act;justify-self:end}
+  .htbl tr:has(.acts-row .btn-sm) .c-act{justify-self:stretch}
+  .htbl .acts-row{justify-content:flex-start;flex-wrap:wrap;gap:6px}
+  .htbl tr.hl{border-radius:12px}
+  /* lišta filtrů ve fakturách */
+  .ftool{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;width:100%}
+  .ftool .seg{grid-column:1/-1;flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .ftool .seg::-webkit-scrollbar{display:none}
+  .ftool .seg button{flex:none}
+  .ftool .inp{min-width:0;width:auto}
+  .ch{gap:10px}
+  .ch>.ftool{flex:1 1 100%}
+}
+@media (max-width:760px){
+  /* seznamy (kalendář, tým) se nesmí roztahovat přes okraj */
+  .list,.tasks{grid-template-columns:minmax(0,1fr)}
+  .li{min-width:0}
+  .li>.mute{flex:none}
+  .tasks div em{flex:none;white-space:nowrap}
+  /* dlaždice čísel po dvou vedle sebe */
+  .tile.s3{grid-column:span 6;padding:14px}
+  .tile .tl{font-size:12px}
+  .tile .tv{font-size:22px;margin-top:10px}
+  .tile .tv small{font-size:12px}
+  .tile .ts{font-size:11px;margin-top:6px}
+  /* položky faktury: množství a cena na celou šířku */
+  .item{grid-template-columns:1fr 1fr 32px}
+  .item input[data-k=desc]{grid-column:1/-1}
+  .item .lt{grid-column:1/-2;text-align:left}
+  /* menší okraje, víc místa pro obsah */
+  .card{padding:16px}
+  .ph{gap:12px}
+}
+@media (max-width:370px){
+  .tile.s3{grid-column:span 12}
+  .htbl tr{grid-template-areas:"no no no amt" "cl cl cl st" "desc desc desc desc" "iss due due due" "act act act act"}
+  .htbl .c-act{justify-self:stretch}
+}
 </style>
 <meta name="theme-color" content="#0a0a0a">
 <link rel="manifest" href="/admin-app/manifest.webmanifest">
@@ -3760,7 +3845,10 @@ function getPath(o,p){return p.split('.').reduce((a,k)=>a?.[k],o);}
 function setPath(o,p,v){const ks=p.split('.');let a=o;ks.slice(0,-1).forEach(k=>{a[k]=a[k]||{};a=a[k];});a[ks.at(-1)]=v;}
 function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);}
 let ECO=false;
+const MOBQ=matchMedia('(max-width:1020px),(hover:none) and (pointer:coarse)');
+let MOB=MOBQ.matches;
 try{const s=localStorage.getItem('as-eco');ECO=s===null?matchMedia('(prefers-reduced-motion: reduce)').matches:s==='1'}catch(e){}
+if(MOB)ECO=true;
 
 /* ================= číselníky dashboardu ================= */
 // barvy služeb – ověřené na tmavém pozadí (světlost, barvoslepost, kontrast)
@@ -3867,6 +3955,23 @@ function applyRemote(d){
   refreshDash();
   try{const {draft:_,...rest}=IS;localStorage.setItem(KEY,JSON.stringify(rest));localStorage.setItem(DKEY,JSON.stringify({P,LEADS,EV,NOTES}))}catch(e){}
 }
+/* nová verze dashboardu (po nahrání na GitHub a nasazení na Vercel) */
+const BUILD=window.ASPERRO_BUILD||'';
+function checkBuild(b){
+  if(!b||!BUILD||b===BUILD||SYNC.newBuild)return;
+  SYNC.newBuild=b;
+  if(document.getElementById('updBar'))return;
+  const el=document.createElement('div');el.id='updBar';el.className='updbar';el.setAttribute('role','status');
+  el.innerHTML=`<span class="ui">${ic('bolt',16)}</span><span class="ut"><b>Nová verze dashboardu</b><small>Načte se za vteřinu, nic se neztratí.</small></span><button class="btn btn-primary btn-sm" data-upd>Aktualizovat</button>`;
+  document.body.appendChild(el);
+}
+function doUpdate(){
+  if(SYNC.dirty||SYNC.pushing){clearTimeout(SYNC.ut);SYNC.ut=setTimeout(doUpdate,400);return}
+  location.reload();
+}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-upd]'))doUpdate()});
+// po návratu do aplikace se nová verze načte sama (když zrovna nic nepíšeš)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&SYNC.newBuild&&!userBusy()&&!SYNC.dirty)setTimeout(()=>{if(!userBusy()&&!SYNC.dirty)location.reload()},600)});
 function syncBadge(state,txt){const b=document.getElementById('syncBadge');if(!b)return;b.dataset.s=state;b.title=txt;b.querySelector('span').textContent=txt}
 function userBusy(){
   const a=document.activeElement;
@@ -3912,6 +4017,7 @@ async function pull(force){
     if(r.status===401){location.replace('/admin/login');return}
     const d=await r.json();
     if(!d.ok){syncBadge('err',d.error||'Nelze načíst');return}
+    checkBuild(d.b);
     if(d.same){syncBadge('ok',SYNC.ro?'Jen čtení · aktuální':'Uloženo · aktuální');return}
     if(SYNC.dirty)return;
     const first=SYNC.v==null;
@@ -3928,6 +4034,7 @@ async function initSync(){
     if(r.status===401){location.replace('/admin/login');return}
     const d=await r.json();
     if(!d.ok){syncBadge('err',d.error||'Nelze načíst');return}
+    checkBuild(d.b);
     SYNC.v=d.v;
     const local=snapshot();
     if(d.data){SYNC.last=d.data;applyRemote(d.data);redraw();}
@@ -4248,7 +4355,7 @@ function pctDelta(a,b){if(!b)return null;return Math.round((a/b-1)*1000)/10}
 const initials=n=>String(n||'?').replace(/[^\p{L}\s&]/gu,'').split(/\s+/).filter(w=>w&&w!=='&').map(w=>w[0]).join('').slice(0,2).toUpperCase();
 const linkOut=u=>u?`<a class="link ext" href="${esc(/^https?:\/\//.test(u)?u:'https://'+u)}" target="_blank" rel="noopener">${ic('link',13)}${esc(u.replace(/^https?:\/\//,'').slice(0,42))}</a>`:'';
 function projTable(list){
-  return`<div class="tbl-wrap"><table class="tbl ptbl"><thead><tr><th>Projekt</th><th>Fáze</th><th>Termín</th><th class="r">Cena</th><th>Záloha</th><th>Tým</th></tr></thead><tbody>${list.map((p,i)=>`<tr class="rv click" style="--i:${i}" data-popen="${p.id}"><td class="pn"><b>${esc(p.n)}</b><span><i class="dot" style="--c:${SVC[p.svc].c}"></i>${esc(pClientName(p))}</span></td><td>${phaseChip(p.ph)}</td><td>${dlChip(p)}</td><td class="r num-t" style="font-weight:600">${p.price?kc(p.price):'—'}</td><td>${zalChip(p)}</td><td>${avs(p.team)}</td></tr>`).join('')||'<tr><td colspan="6" class="mute">Žádné projekty</td></tr>'}</tbody></table></div>`;
+  return`<div class="tbl-wrap"><table class="tbl ptbl"><thead><tr><th>Projekt</th><th>Fáze</th><th>Termín</th><th class="r">Cena</th><th>Záloha</th><th>Tým</th></tr></thead><tbody>${list.map((p,i)=>`<tr class="rv click" style="--i:${i}" data-popen="${p.id}"><td class="pn c-pn"><b>${esc(p.n)}</b><span><i class="dot" style="--c:${SVC[p.svc].c}"></i>${esc(pClientName(p))}</span></td><td class="c-ph">${phaseChip(p.ph)}</td><td class="c-dl">${dlChip(p)}</td><td class="r num-t c-pr" style="font-weight:600">${p.price?kc(p.price):'—'}</td><td class="c-zal">${zalChip(p)}</td><td class="c-tm">${avs(p.team)}</td></tr>`).join('')||'<tr><td colspan="6" class="mute">Žádné projekty</td></tr>'}</tbody></table></div>`;
 }
 /* ================= grafy ================= */
 function smooth(p){
@@ -4391,7 +4498,7 @@ function drawBars(el,data,color,unit,anim=true){
   const bars=data.map(([l,v],i)=>{
     const x=m.l+step*i+(step-bw)/2, yy=y(v), h=m.t+ih-yy, r=Math.min(4,h);
     const d=`M${x},${m.t+ih} V${yy+r} Q${x},${yy} ${x+r},${yy} H${x+bw-r} Q${x+bw},${yy} ${x+bw},${yy+r} V${m.t+ih} Z`;
-    return`<path class="${anim&&!ECO?'bar-r':''}" style="--i:${i}" d="${d}" fill="${color}"/>${v===top0?`<text x="${x+bw/2}" y="${yy-8}" text-anchor="middle" style="fill:var(--fg);font-weight:600">${v}</text>`:''}<text x="${x+bw/2}" y="${H-9}" text-anchor="middle">${l}</text><rect x="${m.l+step*i}" y="${m.t}" width="${step}" height="${ih}" fill="transparent" data-l="${l}" data-v="${v}" class="bh"/>`;
+    return`<path class="${anim&&!ECO?'bar-r':''}" style="--i:${i}" d="${d}" fill="${color}"/>${v===top0?`<text x="${x+bw/2}" y="${yy-8}" text-anchor="middle" style="fill:var(--fg);font-weight:600">${v}</text>`:''}<text x="${x+bw/2}" y="${H-9}" text-anchor="middle">${(()=>{const mx=Math.max(3,Math.floor(step/6.4));return String(l).length>mx?esc(String(l).slice(0,mx-1))+'…':esc(l)})()}</text><rect x="${m.l+step*i}" y="${m.t}" width="${step}" height="${ih}" fill="transparent" data-l="${l}" data-v="${v}" class="bh"/>`;
   }).join('');
   el.innerHTML=`<svg width="${W}" height="${H}" role="img" aria-label="Sloupcový graf"><g class="axis">${g}${bars}</g></svg>`;
   const tot=data.reduce((a,b)=>a+b[1],0);
@@ -4520,7 +4627,7 @@ function vLeads(){
 function renderLeads(){
   const el=$('#leadTbl'); if(!el)return;
   const list=LEADS.filter(l=>lF==='all'||l.st===lF);
-  el.innerHTML=`<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Kontakt</th><th>Služby</th><th>Rozpočet</th><th>Zdroj</th><th>Přijato</th><th>Stav</th><th class="r">Akce</th></tr></thead><tbody>${list.map((l,i)=>`<tr class="rv" style="--i:${i}"><td class="pn"><b>${esc(l.n)}</b><span>${esc(l.f)}${l.code?` · <span class="code">${l.code}</span>`:''}</span></td><td><div class="svcs">${l.svc.map(svcTag).join('')}</div></td><td class="num-t">${l.b}</td><td class="dim">${l.src}</td><td class="dim">${rel(l.d)}</td><td><span class="chip ${LST[l.st][1]}">${LST[l.st][0]}</span></td><td class="r" style="white-space:nowrap">${l.st==='won'||l.st==='lost'?'<span class="mute">—</span>':`<button class="btn btn-ghost btn-sm" data-lreply="${l.id}">${ic('mail',14)}Odpovědět</button> <button class="btn btn-ghost btn-sm accent" data-lconv="${l.id}">${ic('check',14)}Na zakázku</button>`}</td></tr>`).join('')||'<tr><td colspan="7" class="mute">Nic tu není</td></tr>'}</tbody></table></div>`;
+  el.innerHTML=`<div class="tbl-wrap"><table class="tbl ltbl"><thead><tr><th>Kontakt</th><th>Služby</th><th>Rozpočet</th><th>Zdroj</th><th>Přijato</th><th>Stav</th><th class="r">Akce</th></tr></thead><tbody>${list.map((l,i)=>`<tr class="rv" style="--i:${i}"><td class="pn c-pn"><b>${esc(l.n)}</b><span>${esc(l.f)}${l.code?` · <span class="code">${l.code}</span>`:''}</span></td><td class="c-svc"><div class="svcs">${l.svc.map(svcTag).join('')}</div></td><td class="num-t c-b">${l.b}</td><td class="dim c-src">${l.src}</td><td class="dim c-at">${rel(l.d)}</td><td class="c-st"><span class="chip ${LST[l.st][1]}">${LST[l.st][0]}</span></td><td class="r c-act" style="white-space:nowrap">${l.st==='won'||l.st==='lost'?'<span class="mute">—</span>':`<button class="btn btn-ghost btn-sm" data-lreply="${l.id}">${ic('mail',14)}Odpovědět</button> <button class="btn btn-ghost btn-sm accent" data-lconv="${l.id}">${ic('check',14)}Na zakázku</button>`}</td></tr>`).join('')||'<tr><td colspan="7" class="mute">Nic tu není</td></tr>'}</tbody></table></div>`;
 }
 function mLeads(){renderLeads()}
 
@@ -4683,11 +4790,11 @@ function vSettings(){
       <div class="field"><label>Barva akcentu</label><div class="swatches">${ACCENTS.map(c=>`<button class="swatch ${String(IS.settings.accent).toLowerCase()===c.toLowerCase()?'on':''}" data-accent="${c}" style="--sw:${c}" aria-label="${c}"></button>`).join('')}<input type="color" data-s="accent" class="clr" aria-label="Vlastní barva"></div></div>
       <div class="fgrid g2" style="margin-top:12px">${s('footer','Poděkování v patičce')}${s('vatNote','Věta o DPH')}${s('pattern','Formát čísla faktury','class="mono"')}${s('defaultDue','Výchozí splatnost (dní)','type="number" min="0"')}</div>
       <div class="tokens"><code>RRRR</code> rok · <code>NNN</code> pořadí v roce · další volné číslo: <b id="patEx"></b></div></div>
-    <div class="card rv" style="--i:3"><div class="ch"><div><h3>${ic('hdd',17)}Data a výkon</h3><div class="sub">Vše je uložené jen v tomhle prohlížeči</div></div></div>
-      <div class="tg"><div><b>Úsporný režim</b><span>Vypne animace — pro slabší počítače</span></div><button class="sw ${ECO?'on':''}" data-act="eco" aria-label="Úsporný režim"></button></div>
-      <div class="tg"><div><b>Záloha faktur a klientů</b><span>Soubor .json — přeneseš s ním data i do jiného počítače</span></div><div class="acts-row"><button class="btn btn-ghost btn-sm" data-backup>${ic('dl',14)}Stáhnout</button><label class="btn btn-ghost btn-sm">${ic('upload',14)}Nahrát<input type="file" accept=".json,application/json" data-import hidden></label></div></div>
+    <div class="card rv" style="--i:3"><div class="ch"><div><h3>${ic('hdd',17)}Data a výkon</h3><div class="sub">Uloženo na serveru · sdílené s celým týmem</div></div></div>
+      <div class="tg eco-row"><div><b>Úsporný režim</b><span>Vypne animace — pro slabší počítače</span></div><button class="sw ${ECO?'on':''}" data-act="eco" aria-label="Úsporný režim"></button></div>
+      <div class="tg"><div><b>Záloha celého dashboardu</b><span>Soubor .json — faktury, klienti, projekty, poptávky, kalendář i poznámky</span></div><div class="acts-row"><button class="btn btn-ghost btn-sm" data-backup>${ic('dl',14)}Stáhnout</button><label class="btn btn-ghost btn-sm">${ic('upload',14)}Nahrát<input type="file" accept=".json,application/json" data-import hidden></label></div></div>
       ${IS.settings.demo?`<div class="tg"><div><b>Smazat ukázkové faktury a klienty</b><span>Tvoje údaje a nastavení zůstanou</span></div><button class="btn btn-ghost btn-sm danger" data-cleardemo>Smazat</button></div>`:''}
-      <div class="tg"><div><b>Vymazat projekty, poptávky a kalendář</b><span>Faktury a klienti zůstanou. Nejdřív si stáhni zálohu.</span></div><button class="btn btn-ghost btn-sm danger" data-resetdash>Vymazat</button></div></div>
+      <div class="tg"><div><b>Vymazat projekty, poptávky a kalendář</b><span>Faktury, klienti a poznámky zůstanou. Nejdřív si stáhni zálohu.</span></div><button class="btn btn-ghost btn-sm danger" data-resetdash>Vymazat</button></div></div>
   </div></div>`;
 }
 function mSettings(){
@@ -4710,14 +4817,14 @@ function invDesc(i){const p=i.projectId&&P.find(x=>x.id===i.projectId);return p?
 function invTable(list,compact){
   if(!list.length)return`<div class="empty sm">${ic('file',20)}<b>Žádné faktury</b><span>${compact?'Tomuhle klientovi jsi zatím nic nevystavil.':'Nic neodpovídá filtru.'}</span></div>`;
   return`<div class="tbl-wrap"><table class="tbl htbl"><thead><tr><th>Číslo</th>${compact?'':'<th>Odběratel</th>'}<th>Za co</th><th>Vystaveno</th><th>Splatnost</th><th class="r">Částka</th><th>Stav</th><th class="r"></th></tr></thead><tbody>${list.map((i,k)=>{const s=statusOf(i),z=zalNote(i);return`<tr data-iopen="${i.id}" class="click ${k<14?'rv':''} ${i.id===hlId?'hl':''}" style="--i:${k}">
-    <td><span class="mono" style="font-weight:600">${esc(i.number)}</span>${i.type==='Zálohová faktura'?`<div class="ztag">${ic('coins',11)}Zálohová</div>`:''}</td>
-    ${compact?'':`<td><b style="font-weight:600">${esc(i.client?.name||'—')}</b></td>`}
-    <td class="dim desc-cell">${esc(invDesc(i))}</td>
-    <td class="dim">${fmtDate(i.issueDate)}</td>
-    <td style="${s.k==='over'?'color:var(--crit)':''}" class="${s.k==='over'?'':'dim'}">${s.k==='paid'?`<span class="mute">uhr. ${fmtDate(i.paidDate)}</span>`:fmtDate(i.dueDate)}</td>
-    <td class="r"><b class="num-t">${money(invTotal(i),i.currency)}</b>${z?`<div class="znote">${esc(z)}</div>`:''}</td>
-    <td>${statusChip(i)}</td>
-    <td class="r"><div class="acts-row">
+    <td class="c-no"><span class="mono" style="font-weight:600">${esc(i.number)}</span>${i.type==='Zálohová faktura'?`<div class="ztag">${ic('coins',11)}Zálohová</div>`:''}</td>
+    ${compact?'':`<td class="c-cl"><b style="font-weight:600">${esc(i.client?.name||'—')}</b></td>`}
+    <td class="dim desc-cell c-desc">${esc(invDesc(i))}</td>
+    <td class="dim c-iss">${fmtDate(i.issueDate)}</td>
+    <td style="${s.k==='over'?'color:var(--crit)':''}" class="c-due ${s.k==='over'?'':'dim'}">${s.k==='paid'?`<span class="mute">uhr. ${fmtDate(i.paidDate)}</span>`:fmtDate(i.dueDate)}</td>
+    <td class="r c-amt"><b class="num-t">${money(invTotal(i),i.currency)}</b>${z?`<div class="znote">${esc(z)}</div>`:''}</td>
+    <td class="c-st">${statusChip(i)}</td>
+    <td class="r c-act"><div class="acts-row">
       ${s.k==='issued'?`<button class="btn btn-ghost btn-sm" data-isend="${i.id}">${ic('send',14)}Odeslat</button>`:s.k==='paid'?`<button class="ibtn sm" data-iunpaid="${i.id}" data-tip="Vrátit na nezaplacenou" aria-label="Vrátit">${ic('undo',14)}</button>`:`<button class="btn btn-ghost btn-sm accent" data-ipaid="${i.id}">${ic('check',14)}Zaplaceno</button>`}
       ${s.k==='over'?`<button class="ibtn sm" data-remind="${i.id}" data-tip="Poslat upomínku" aria-label="Upomínka">${ic('mail',14)}</button>`:''}
       <button class="ibtn sm" data-ipdf="${i.id}" data-tip="Stáhnout PDF" aria-label="PDF">${ic('dl',14)}</button>
@@ -5320,11 +5427,13 @@ palIn.addEventListener('keydown',e=>{
   else if(e.key==='Enter'){e.preventDefault();runPal(palAct)}
 });
 function toggleEco(){
+  if(MOB){toast('Na mobilu bez animací','Na telefonu a tabletu je dashboard vždy bez animací – je rychlejší a šetří baterii.','bolt','#fbbf24');return}
   ECO=!ECO; try{localStorage.setItem('as-eco',ECO?'1':'0')}catch(e){}
   applyEco(); toast(ECO?'Úsporný režim zapnut':'Animace zapnuty',ECO?'Animace jsou vypnuté, vše se zobrazí staticky.':'Dashboard zase ožil.','bolt','#fbbf24');
   route();
 }
-function applyEco(){document.body.classList.toggle('eco-mode',ECO);$('#ecoSw').classList.toggle('on',ECO)}
+MOBQ.addEventListener&&MOBQ.addEventListener('change',e=>{MOB=e.matches;if(MOB)ECO=true;else{try{ECO=localStorage.getItem('as-eco')==='1'}catch(_){ECO=false}}applyEco();route()});
+function applyEco(){document.body.classList.toggle('eco-mode',ECO);document.body.classList.toggle('is-mob',MOB);$('#ecoSw').classList.toggle('on',ECO)}
 function openSb(){$('#sb').classList.add('open');$('#scrim').classList.add('show')}
 function closeSb(){$('#sb').classList.remove('open');$('#scrim').classList.remove('show')}
 function moveProject(p,ph){
@@ -5432,7 +5541,7 @@ document.addEventListener('click',async e=>{
   if(el=Q('[data-accent]')){IS.settings.accent=el.dataset.accent;persist();$$('.swatch').forEach(b=>b.classList.toggle('on',b===el));const c=$('#invSet input[type=color]');if(c)c.value=el.dataset.accent.toLowerCase();toast('Barva faktury změněna','Uvidíš ji v náhledu a PDF','check','#22d3ee');return}
   if(Q('[data-backup]')){exportBackup();return}
   if(Q('[data-cleardemo]')){clearDemo();return}
-  if(Q('[data-resetdash]')){if(await ask('Vymazat projekty, poptávky a kalendář?','Smaže se všechno z těchto tří sekcí pro celý tým. Faktury a klienti zůstanou. Nejdřív si stáhni zálohu.','Vymazat',true)){try{localStorage.removeItem(DKEY)}catch(_){}P=[];LEADS=[];EV=[];saveDash();buildNav();route();}return}
+  if(Q('[data-resetdash]')){if(await ask('Vymazat projekty, poptávky a kalendář?','Smaže se všechno z těchto tří sekcí pro celý tým. Faktury, klienti a poznámky zůstanou. Nejdřív si stáhni zálohu.','Vymazat',true)){try{localStorage.removeItem(DKEY)}catch(_){}P=[];LEADS=[];EV=[];saveDash();buildNav();route();}return}
   // --- ostatní ---
   if(el=Q('[data-lreply]')){const l=LEADS.find(x=>x.id==el.dataset.lreply);l.st='contacted';saveDash();buildNav();refreshView();toast('Odpověď připravená',`Šablona pro ${l.n} — stav: Kontaktováno`,'mail','#c084fc');return}
   if(el=Q('[data-lconv]')){const l=LEADS.find(x=>x.id==el.dataset.lconv);l.st='won';saveDash();buildNav();const c=IS.clients.find(x=>x.name.toLowerCase()===l.f.toLowerCase());openProjDlg(null,{n:`${SVC[l.svc[0]].n} · ${l.f}`,c:c?.id||'',svc:l.svc[0]});return}

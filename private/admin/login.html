@@ -79,7 +79,16 @@ button.go[disabled] .t{display:none}
 .links button:hover:not([disabled]){color:var(--c1)}
 .links button[disabled]{opacity:.5;cursor:default}
 .ok{color:#4ade80}
+/* neodhlašovat */
+.rem{display:flex;align-items:center;gap:11px;margin:2px 0 14px;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;font-size:14px;font-weight:500;color:var(--fg);letter-spacing:0}
+.rem input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.rem .box{flex:none;width:22px;height:22px;border-radius:7px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.04);display:grid;place-items:center;color:transparent;transition:background .2s,border-color .2s,color .2s}
+.rem input:checked+.box{background:linear-gradient(135deg,var(--c1),var(--c2));border-color:transparent;color:#0a0a0a}
+.rem input:focus-visible+.box{box-shadow:0 0 0 4px rgba(34,211,238,.18);border-color:rgba(34,211,238,.6)}
+.rem .rt small{display:block;color:var(--mute);font-size:12px;font-weight:400;margin-top:1px}
 @media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+/* mobil a tablet: bez animací */
+@media (max-width:1020px),(hover:none) and (pointer:coarse){*,*::before,*::after{animation:none!important;transition:none!important}.card{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(18,18,20,.94)}}
 @media (max-width:420px){.card{padding:28px 22px 22px}h1{font-size:23px}}
 </style>
 <link rel="manifest" href="/admin-app/manifest.webmanifest">
@@ -109,6 +118,11 @@ if('serviceWorker' in navigator){addEventListener('load',function(){navigator.se
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
         </button>
       </div>
+      <label class="rem" for="rem">
+        <input id="rem" type="checkbox">
+        <span class="box" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+        <span class="rt">Neodhlašovat mě <small>30 dní na tomhle zařízení</small></span>
+      </label>
     </div>
     <div class="step2">
       <h1>Ověřovací <span class="gt">kód</span></h1>
@@ -139,7 +153,9 @@ if('serviceWorker' in navigator){addEventListener('load',function(){navigator.se
   var f=document.getElementById('f'),u=document.getElementById('u'),p=document.getElementById('p'),
       go=document.getElementById('go'),err=document.getElementById('err'),eye=document.getElementById('eye'),
       to=document.getElementById('to'),again=document.getElementById('again'),back=document.getElementById('back'),
-      boxes=[].slice.call(document.querySelectorAll('#codes input')),label=go.querySelector('.t'),cool=0,timer=null;
+      boxes=[].slice.call(document.querySelectorAll('#codes input')),label=go.querySelector('.t'),cool=0,timer=null,
+      rem=document.getElementById('rem');
+  try{rem.checked=localStorage.getItem('as-remember')==='1'}catch(_){}
 
   eye.addEventListener('click',function(){var s=p.type==='password';p.type=s?'text':'password';
     eye.setAttribute('aria-pressed',s);eye.setAttribute('aria-label',s?'Skrýt heslo':'Zobrazit heslo');p.focus()});
@@ -187,7 +203,8 @@ if('serviceWorker' in navigator){addEventListener('load',function(){navigator.se
       if(!/^\S+@\S+\.\S+$/.test(u.value.trim())){u.classList.add('bad');u.focus();say('Vyplň svůj e-mail.');return}
       if(!p.value){p.classList.add('bad');p.focus();say('Vyplň heslo.');return}
       go.disabled=true;say('');
-      post('login',{e:u.value.trim(),p:p.value})
+      try{localStorage.setItem('as-remember',rem.checked?'1':'0')}catch(_){}
+      post('login',{e:u.value.trim(),p:p.value,r:rem.checked})
         .then(function(d){if(d&&d.ok)toCode(d.to);else fail((d&&d.error)||'Přihlášení se nepovedlo.')})
         .catch(function(){fail('Nepodařilo se spojit se serverem. Zkontroluj připojení.')});
       return;
