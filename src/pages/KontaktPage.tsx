@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { EnvelopeIcon, PhoneIcon, CheckCircleIcon, ExclamationCircleIcon } from '@heroicons/react/24/outline';
+import { EnvelopeIcon, PhoneIcon, CheckCircleIcon, ExclamationCircleIcon, EllipsisHorizontalCircleIcon } from '@heroicons/react/24/outline';
 import { Container } from '../components/common/Container';
 import { AnimatedBackground } from '../components/common/AnimatedBackground';
 import { PageBadge } from '../components/common/PageBadge';
 import { Button } from '../components/common/Button';
 import { CONTACT_INFO, SOCIAL_LINKS, telHref } from '../utils/constants';
 import { useContactForm } from '../hooks/useContactForm';
-import { services } from '../data/services';
+import { services, OTHER_SERVICE } from '../data/services';
 import { SEO } from '../components/common/SEO';
 
 // Odkaz na klientský brief (Google Forms) – při změně dotazníku stačí
@@ -234,7 +234,7 @@ export const KontaktPage = () => {
                     S čím vám můžeme pomoct? <span className="text-gray-500 font-normal">(můžete vybrat víc)</span>
                   </legend>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {services.map((s) => {
+                    {[...services, { ...OTHER_SERVICE, icon: EllipsisHorizontalCircleIcon }].map((s) => {
                       const on = formData.services.includes(s.id);
                       return (
                         <button

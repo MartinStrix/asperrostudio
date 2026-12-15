@@ -38,7 +38,7 @@ export const teamMembers: TeamMember[] = [
   {
     id: 'martin-polacek',
     name: 'Martin Poláček',
-    role: 'Zakladatel · Kamera & střih',
+    role: 'Founder · Kamera & střih',
     bio: 'Jsem Martin, zakladatel AsperroStudia z Plzně. Řadu let se věnuji střihu videa a grafickému designu a natáčím sám — s kamerou i dronem. Od první konzultace po předání jsem pro klienty jedním kontaktem a za zajímavým projektem vyrazím prakticky kamkoliv. Navazuji i webem a AI automatizacemi, aby video mělo kam přivést zákazníky.',
     photo: '/team/martin.jpg',
     accent: 'cyan',

@@ -53,3 +53,6 @@ export const services: Service[] = [
     accent: 'cyan',
   },
 ];
+
+// Ve formuláři je navíc možnost „Jiné“ (není samostatná služba na webu)
+export const OTHER_SERVICE = { id: 'jine', title: 'Jiné' } as const;

@@ -180,6 +180,7 @@ const FORM_SVC: Record<string, string> = {
   reels: 'Reels & social videa',
   web: 'Web design & AI řešení',
   dron: 'Dron & letecké záběry',
+  jine: 'Jiné',
 };
 
 type Attr = { utm_source?: string; utm_medium?: string; utm_campaign?: string; click?: string; ref?: string; landing?: string };

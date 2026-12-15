@@ -274,7 +274,6 @@ export const Home = () => {
         <img src="/team/martin.jpg" alt="Martin Poláček, zakladatel AsperroStudia" width="800" height="800" loading="lazy" decoding="async" />
       </div>
       <div className="who-body">
-        <span className="who-kicker">Kdo za tím stojí</span>
         <h2>Mluvíte přímo s tím,<br />kdo vaše video natočí.</h2>
         <p>Jsem Martin Poláček, zakladatel AsperroStudia z Plzně. Od první konzultace po předání jsem váš kontakt já — natáčím s kamerou i dronem a hlídám, aby video splnilo cíl, kvůli kterému vzniká.</p>
         <p>Na postprodukci mám dva editory, takže zvládneme i větší objem nebo sérii videí bez zdržení. Termín si domluvíme na začátku a napíšeme ho do nabídky.</p>

@@ -155,7 +155,6 @@ html{scroll-behavior:smooth}
 .who-photo{position:relative;border-radius:24px;padding:1.5px;background:var(--grad);box-shadow:0 40px 90px -50px rgba(168,85,247,.6)}
 .who-photo img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:22.5px;background:#111}
 .who-body{display:flex;flex-direction:column;gap:16px}
-.who-kicker{font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--fg-mute)}
 .who-body h2{font-size:clamp(28px,4vw,46px)}
 .who-body p{color:var(--fg-dim);font-size:16.5px;max-width:56ch}
 .who-facts{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:6px 0 4px;padding:0}
@@ -399,3 +398,23 @@ html{scroll-behavior:smooth}
   filter:blur(46px);animation:drift 26s ease-in-out infinite;animation-delay:var(--d)}
 .landing #proc-blem > .wrap{position:relative;z-index:1}
 html.low-perf .landing .sec-blobs i{animation:none}
+
+/* ---------- pozadí sekcí: jemné barevné záře + tečkovaný rastr (statické, nic se nehýbe) ---------- */
+.landing .section > .wrap{position:relative;z-index:1}
+.landing #sluzby::before,.landing #proces::before,.landing #kdo::before,.landing #prace::before,.landing #reference::before,.landing #faq::before{
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:var(--glow),radial-gradient(rgba(255,255,255,.075) 1px,transparent 1.35px) 0 0/26px 26px;
+  -webkit-mask-image:var(--fade);mask-image:var(--fade)}
+.landing #sluzby{--glow:radial-gradient(ellipse 46% 50% at 8% 18%,rgba(34,211,238,0.221),transparent 70%),radial-gradient(ellipse 40% 45% at 96% 88%,rgba(192,132,252,0.187),transparent 70%);
+  --fade:radial-gradient(ellipse 90% 80% at 50% 50%,#000 30%,transparent 85%)}
+.landing #proces{--glow:radial-gradient(ellipse 50% 60% at 92% 30%,rgba(168,85,247,0.238),transparent 70%),radial-gradient(ellipse 36% 40% at 4% 92%,rgba(34,211,238,0.136),transparent 70%);
+  --fade:linear-gradient(180deg,transparent,#000 22%,#000 78%,transparent)}
+.landing #kdo{--glow:radial-gradient(ellipse 42% 60% at 24% 52%,rgba(244,114,182,0.255),transparent 70%),radial-gradient(ellipse 38% 50% at 86% 20%,rgba(91,149,254,0.187),transparent 70%);
+  --fade:radial-gradient(ellipse 85% 85% at 40% 50%,#000 35%,transparent 90%)}
+.landing #prace{--glow:radial-gradient(ellipse 60% 50% at 50% 0%,rgba(34,211,238,0.204),transparent 70%),radial-gradient(ellipse 40% 40% at 90% 100%,rgba(244,114,182,0.17),transparent 70%);
+  --fade:linear-gradient(180deg,#000 40%,transparent)}
+.landing #reference{--glow:radial-gradient(ellipse 50% 50% at 10% 50%,rgba(168,85,247,0.204),transparent 70%);--fade:linear-gradient(90deg,#000,transparent)}
+.landing #faq{--glow:radial-gradient(ellipse 44% 50% at 96% 12%,rgba(34,211,238,0.17),transparent 70%),radial-gradient(ellipse 40% 50% at 2% 96%,rgba(192,132,252,0.204),transparent 70%);
+  --fade:radial-gradient(ellipse 90% 90% at 50% 50%,#000 30%,transparent 90%)}
+.strip{background:linear-gradient(90deg,rgba(34,211,238,0.102),rgba(168,85,247,0.085) 50%,rgba(244,114,182,0.102)),var(--bg-2)}
+.strip-item{background:rgba(15,16,19,.82)}

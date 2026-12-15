@@ -21,6 +21,11 @@ import { Resend } from 'resend';
  *  POST /api/admin?action=save  { v, data }  → uloží společná data (jen role správce)
  *  GET  /api/admin?action=backups            → seznam záloh (denní 30 dní, měsíční 13 měsíců)
  *  GET  /api/admin?action=backup&id=den:2026-12-15 | mesic:2026-11 → obsah jedné zálohy
+ *  GET  /api/admin?action=gdrive-status      → je připojený Google Disk?
+ *  POST /api/admin?action=gdrive-setup       → vytvoří tajný klíč pro skript na Google Disku
+ *  POST /api/admin?action=gdrive-connect { url } → uloží adresu skriptu (po zkoušce spojení)
+ *  POST /api/admin?action=gdrive-upload { kind, name, year, b64, lock } → uloží PDF do archivu
+ *  POST /api/admin?action=gdrive-disconnect  → odpojí
  *  GET  /api/admin?action=push-key           → veřejný klíč pro upozornění na telefon
  *  POST /api/admin?action=push-sub   { sub, label } → zapne upozornění na tomto zařízení
  *  POST /api/admin?action=push-unsub { endpoint }   → vypne je
@@ -333,6 +338,30 @@ async function readBody(req: VercelRequest): Promise<Record<string, unknown>> {
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 // ---------------------------------------------------------------------------
+// Archiv na Google Disku – přes malý skript (Google Apps Script) na Martinově
+// Disku. Server mu posílá soubory s tajným klíčem; skript je uloží do složky
+// „AsperroStudio – archiv“. Nastavení leží v Redis (adm:gdrive).
+// ---------------------------------------------------------------------------
+const GD_KEY = 'adm:gdrive';
+type GDrive = { secret?: string; url?: string; root?: string; at?: number; by?: string };
+type KvFn = (cmd: (string | number)[]) => Promise<unknown>;
+async function gdGet(kvc: KvFn): Promise<GDrive> {
+  try { return JSON.parse(((await kvc(['GET', GD_KEY])) as string) || '{}'); } catch { return {}; }
+}
+async function gdCall(url: string, body: Record<string, unknown>, ms = 25000): Promise<Record<string, unknown>> {
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), ms);
+  try {
+    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), redirect: 'follow', signal: ctl.signal });
+    const txt = await r.text();
+    try { return JSON.parse(txt); } catch { return { ok: false, error: r.ok ? 'Skript odpověděl nečekaně – je nasazený jako „Webová aplikace“ s přístupem „Kdokoli“?' : `Google odpověděl ${r.status}` }; }
+  } catch (e) {
+    return { ok: false, error: e instanceof Error && e.name === 'AbortError' ? 'Google Disk neodpověděl včas.' : 'Google Disk není dostupný.' };
+  } finally { clearTimeout(t); }
+}
+const GD_URL_RE = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,}\/exec$/;
+
+// ---------------------------------------------------------------------------
 // Upozornění na telefon (Web Push) – bez další knihovny, jen node:crypto.
 // Stejný blok je v api/admin.ts i api/contact.ts – při úpravě změň oba.
 // Klíče (VAPID) se vytvoří samy při prvním zapnutí a leží v Redis (adm:vapid).
@@ -599,6 +628,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         return json(res, 409, { ok: false, conflict: true, v: Number(r[1]), data: raw ? JSON.parse(raw) : null,
           error: 'Mezitím uložil změny někdo jiný.' });
       }
+      // jednou denně pošle zálohu všech dat i na Google Disk (když je připojený)
+      try {
+        const gd = await gdGet(redis);
+        if (gd.url && gd.secret && (await redis(['SET', 'adm:gdrive:day', day, 'NX', 'EX', 90000])) === 'OK') {
+          const up = await gdCall(gd.url, { secret: gd.secret, path: ['Zálohy dashboardu', day.slice(0, 7)], name: `asperro-zaloha-${day}.json`, mime: 'application/json', b64: Buffer.from(payload).toString('base64') }, 8000);
+          if (!up.ok) await redis(['DEL', 'adm:gdrive:day']);
+        }
+      } catch { /* záloha na Disk není nutná pro uložení */ }
       return json(res, 200, { ok: true, v: Number(r[1]) });
     } catch {
       return json(res, 503, { ok: false, error: 'Databáze teď neodpovídá. Zkus to prosím za chvíli.' });
@@ -633,6 +670,61 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const raw = (await redis(['GET', (m[1] === 'den' ? 'adm:data:snap:' : 'adm:data:month:') + m[2]])) as string | null;
       if (!raw) return json(res, 404, { ok: false, error: 'Záloha už neexistuje.' });
       return json(res, 200, { ok: true, data: JSON.parse(raw) });
+    } catch {
+      return json(res, 503, { ok: false, error: 'Databáze teď neodpovídá. Zkus to prosím za chvíli.' });
+    }
+  }
+
+  // ---------- archiv na Google Disku ----------
+  if (action.startsWith('gdrive-')) {
+    const me = currentUser(req);
+    if (!me) return json(res, 401, { ok: false, auth: false, error: 'Přihlášení vypršelo. Přihlas se prosím znovu.' });
+    if (!kv()) return json(res, 503, { ok: false, error: 'Chybí databáze (Upstash Redis).' });
+    try {
+      const gd = await gdGet(redis);
+      if (action === 'gdrive-status') return json(res, 200, { ok: true, connected: !!gd.url, root: gd.root || '', at: gd.at || 0, by: gd.by || '', secret: gd.url ? undefined : gd.secret || '' });
+      if (req.method !== 'POST') return json(res, 405, { ok: false, error: 'Použijte POST.' });
+      if (!sameOrigin(req)) return json(res, 403, { ok: false, error: 'Neplatný původ požadavku.' });
+      if (isReadOnly(me)) return json(res, 403, { ok: false, readonly: true, error: 'Máš přístup jen pro čtení.' });
+      const body = await readBody(req);
+      if (action === 'gdrive-setup') {
+        const next: GDrive = { ...gd, secret: gd.secret && !body.fresh ? gd.secret : randomBytes(24).toString('base64url') };
+        if (body.fresh) delete next.url;
+        await redis(['SET', GD_KEY, JSON.stringify(next)]);
+        return json(res, 200, { ok: true, secret: next.secret });
+      }
+      if (action === 'gdrive-connect') {
+        const url = String(body.url ?? '').trim();
+        if (!GD_URL_RE.test(url)) return json(res, 400, { ok: false, error: 'Tohle nevypadá jako adresa webové aplikace (má začínat https://script.google.com/macros/s/ a končit /exec).' });
+        if (!gd.secret) return json(res, 400, { ok: false, error: 'Nejdřív si zkopíruj skript (krok 1).' });
+        const ping = await gdCall(url, { secret: gd.secret, ping: true });
+        if (!ping.ok) return json(res, 502, { ok: false, error: ping.error === 'bad secret' ? 'Skript má jiný klíč – zkopíruj ho prosím znovu z kroku 1 a nasaď novou verzi.' : String(ping.error || 'Spojení se nepovedlo.') });
+        await redis(['SET', GD_KEY, JSON.stringify({ ...gd, url, root: String(ping.root || ''), at: Date.now(), by: me.n })]);
+        return json(res, 200, { ok: true, root: ping.root || '' });
+      }
+      if (action === 'gdrive-disconnect') {
+        await redis(['SET', GD_KEY, JSON.stringify({ secret: gd.secret })]);
+        return json(res, 200, { ok: true });
+      }
+      if (action === 'gdrive-upload') {
+        if (!gd.url || !gd.secret) return json(res, 409, { ok: false, off: true, error: 'Google Disk není připojený.' });
+        const kind = body.kind === 'nabidka' ? 'Nabídky' : body.kind === 'faktura' ? 'Faktury' : '';
+        const name = String(body.name ?? '');
+        const year = String(body.year ?? '');
+        const b64 = String(body.b64 ?? '');
+        if (!kind || !/^[\w.\-]{3,140}\.pdf$/.test(name) || !/^\d{4}$/.test(year) || !b64 || b64.length > 4_000_000)
+          return json(res, 400, { ok: false, error: 'Neplatný soubor.' });
+        // když stejný soubor zrovna nahrává někdo jiný z týmu, nebudeme ho posílat dvakrát
+        const lock = String(body.lock ?? '').slice(0, 80);
+        if (lock && (await redis(['SET', `adm:gdrive:lock:${lock}`, '1', 'NX', 'EX', 120])) !== 'OK') return json(res, 200, { ok: true, skipped: true });
+        const up = await gdCall(gd.url, { secret: gd.secret, path: [kind, year], name, mime: 'application/pdf', b64 });
+        if (!up.ok) {
+          if (lock) await redis(['DEL', `adm:gdrive:lock:${lock}`]);
+          return json(res, 502, { ok: false, error: String(up.error || 'Nahrání se nepovedlo.') });
+        }
+        return json(res, 200, { ok: true, id: up.id, url: up.url });
+      }
+      return json(res, 400, { ok: false, error: 'Neznámá akce.' });
     } catch {
       return json(res, 503, { ok: false, error: 'Databáze teď neodpovídá. Zkus to prosím za chvíli.' });
     }
