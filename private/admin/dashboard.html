@@ -521,6 +521,10 @@ body.ro #content .btn-primary,body.ro .btn-new,body.ro [data-act="new"]{display:
 .field input:focus,.field select:focus,.field textarea:focus{border-color:rgba(34,211,238,.5);box-shadow:0 0 0 4px rgba(34,211,238,.08)}
 .frow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .tg{display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--line-soft)}
+.dsz{display:block;height:5px;border-radius:3px;background:rgba(255,255,255,.07);margin-top:8px;overflow:hidden}.dsz>i{display:block;height:100%;border-radius:3px;background:var(--grad)}
+.bk-g{margin-bottom:14px}.bk-g>b{display:block;font-size:12.5px;color:var(--fg-dim);margin-bottom:8px;font-weight:600}
+.bk-cmp{margin-top:6px;border:1px solid var(--line-soft);border-radius:12px;overflow:hidden}.bk-cmp>div{display:grid;grid-template-columns:1fr 90px 90px;padding:8px 14px;font-size:13px;border-top:1px solid var(--line-soft)}.bk-cmp>div:first-child{border-top:0;background:rgba(255,255,255,.03);font-size:11.5px;color:var(--fg-mute)}.bk-cmp b,.bk-cmp em{text-align:right;font-style:normal}.bk-cmp em{color:var(--fg-mute)}.bk-cmp em.diff{color:#fbbf24}
+.lead-src{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;font-size:13px;color:var(--fg-dim)}.lead-src svg{color:var(--cyan)}.lead-src span{flex-basis:100%;font-size:12px;color:var(--fg-mute)}
 #pushRow .tg{border-bottom:0;padding-bottom:4px}
 .pdot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#71717a;margin-right:6px;vertical-align:1px}.pdot.on{background:#34d399;box-shadow:0 0 0 3px rgba(52,211,153,.18)}
 .push-hint{display:flex;align-items:center;gap:12px;margin-bottom:16px;padding:12px 14px;border-radius:14px;background:linear-gradient(90deg,rgba(12,224,255,.08),rgba(178,86,246,.08));border:1px solid rgba(91,149,254,.28)}
@@ -1168,6 +1172,7 @@ if('serviceWorker' in navigator){addEventListener('load',function(){navigator.se
 <div class="overlay" id="helpDlg" data-close><div class="dialog lg" role="dialog" aria-label="Vysvětlivky"></div></div>
 <div class="overlay" id="expDlg" data-close><div class="dialog lg" role="dialog" aria-label="Výdaj"></div></div>
 <div class="overlay" id="leadDlg" data-close><div class="dialog lg" role="dialog" aria-label="Poptávka"></div></div>
+<div class="overlay" id="bkDlg" data-close><div class="dialog" role="dialog" aria-label="Obnovit ze zálohy"></div></div>
 <div class="overlay" id="dayDlg" data-close><div class="dialog lg" role="dialog" aria-label="Den v kalendáři"></div></div>
 <div class="overlay" id="askDlg" data-close>
   <div class="dialog sm" role="alertdialog" aria-labelledby="askT">
@@ -3976,15 +3981,19 @@ if(MOB)ECO=true;
 
 /* ================= číselníky dashboardu ================= */
 // barvy služeb – ověřené na tmavém pozadí (světlost, barvoslepost, kontrast)
+// služby = stejné 4 jako na webu (src/data/services.ts); svatby a dokumenty jen kvůli starým záznamům
 const SVC={
   firemni:{n:'Firemní & reklamní',c:'#0ea5c4'},
   reels:{n:'Reels & social',c:'#a855f7'},
-  svatby:{n:'Svatby',c:'#c98a0c'},
-  dokument:{n:'Dokumenty',c:'#ec4899'},
-  web:{n:'Web & AI',c:'#4f7cf0'}
+  web:{n:'Web & AI',c:'#4f7cf0'},
+  dron:{n:'Dron & letecké',c:'#ec4899'},
+  svatby:{n:'Svatby',c:'#c98a0c',old:1},
+  dokument:{n:'Dokumenty',c:'#9ca3af',old:1}
 };
+// nabídka služeb pro výběr: staré jen tehdy, když už jsou u záznamu vybrané
+const svcOpts=(...keep)=>Object.entries(SVC).filter(([k,v])=>!v.old||keep.flat().includes(k));
 const TEAM={
-  MP:{n:'Martin Poláček',s:'Martin',role:'Founder · Kameraman · Editor · Web designer',c:'#22d3ee'},
+  MP:{n:'Martin Poláček',s:'Martin',role:'Zakladatel · Kamera & střih',c:'#22d3ee'},
   VI:{n:'Václav Ivančo',s:'Václav',role:'Editor',c:'#c084fc'},
   EH:{n:'Eva Havrdová',s:'Eva',role:'Editorka',c:'#f472b6'}
 };
@@ -4120,19 +4129,60 @@ function syncSoon(){
   SYNC.dirty=true;syncBadge('wait','Ukládám…');
   clearTimeout(SYNC.t);SYNC.t=setTimeout(push,700);
 }
+/* ---- slučování souběžných změn: když mezitím uložil někdo jiný, spojí se obě úpravy ----
+   b = stav, ze kterého jsem vycházel · m = můj stav · t = stav na serveru.
+   Seznamy s id se slučují po položkách, objekty po polích. Když dva změní totéž pole, vyhraje poslední ukládání. */
+const jeq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const isObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
+const idArr=a=>Array.isArray(a)&&a.every(x=>isObj(x)&&x.id!=null);
+function merge3(b,m,t,ctr){
+  if(jeq(m,b))return t;
+  if(jeq(t,b)||jeq(m,t))return m;
+  ctr=ctr||{n:null};
+  if(idArr(m)&&idArr(t)&&(m.length||t.length)){
+    const B=new Map((idArr(b)?b:[]).map(x=>[String(x.id),x])),M=new Map(m.map(x=>[String(x.id),x])),T=new Map(t.map(x=>[String(x.id),x]));
+    const nextNum=()=>{if(ctr.n==null)ctr.n=Math.max(0,...[...m,...t].map(x=>+x.id).filter(Number.isFinite));return++ctr.n;};
+    const front=[],mid=[],back=[];
+    m.forEach((x,i)=>{const id=String(x.id);if(!T.has(id)&&!B.has(id))(i<m.length/2?front:back).push(x);});
+    for(const x of t){const id=String(x.id);
+      if(M.has(id)){const mi=M.get(id);
+        if(!B.has(id)&&!jeq(mi,x)){mid.push(x);const c=clone(mi);c.id=typeof mi.id==='number'?nextNum():String(mi.id)+'-'+uid().slice(-4);back.push(c);}
+        else mid.push(merge3(B.get(id),mi,x,ctr));}
+      else if(B.has(id)){if(!jeq(B.get(id),x))mid.push(x);}   // já smazal – když to druhý mezitím upravil, zůstane
+      else mid.push(x);}
+    for(const x of m){const id=String(x.id);if(!T.has(id)&&B.has(id)&&!jeq(B.get(id),x))back.push(x);} // druhý smazal, já upravil – zůstane
+    return[...front,...mid,...back];
+  }
+  if(isObj(m)&&isObj(t)){
+    const bo=isObj(b)?b:{},o={};
+    new Set([...Object.keys(t),...Object.keys(m)]).forEach(k=>{const v=merge3(bo[k],m[k],t[k],ctr);if(v!==undefined)o[k]=v;});
+    return o;
+  }
+  return m;
+}
 async function push(){
   if(SYNC.pushing){SYNC.t=setTimeout(push,400);return}
   SYNC.pushing=true;
-  const snap=snapshot();
+  const snap=snapshot(),snapStr=JSON.stringify(snap);
+  SYNC.size=snapStr.length;
   try{
-    const r=await fetch('/api/admin?action=save',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({v:SYNC.v,data:snap})});
+    const r=await fetch('/api/admin?action=save',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:'{"v":'+JSON.stringify(SYNC.v)+',"data":'+snapStr+'}'});
     const d=await r.json().catch(()=>({}));
     if(r.status===401){location.replace('/admin/login');return}
-    if(d.ok){SYNC.v=d.v;SYNC.last=snap;SYNC.dirty=false;syncBadge('ok','Uloženo · aktuální');}
+    if(d.ok){SYNC.v=d.v;SYNC.last=snap;SYNC.base=snapStr;SYNC.dirty=false;syncBadge('ok','Uloženo · aktuální');}
     else if(d.conflict){
-      SYNC.v=d.v;SYNC.last=d.data;SYNC.dirty=false;applyRemote(d.data);redraw();
-      toast('Mezitím ukládal někdo jiný','Načetl jsem aktuální stav. Poslední úpravu prosím zopakuj.','alert','#fbbf24');
-      syncBadge('ok','Aktuální');
+      let merged=null;
+      try{if(SYNC.base&&d.data)merged=merge3(JSON.parse(SYNC.base),JSON.parse(JSON.stringify(snapshot())),d.data);}catch(e){console.error('merge',e);merged=null}
+      SYNC.v=d.v;SYNC.last=d.data;SYNC.base=d.data?JSON.stringify(d.data):null;
+      if(merged){
+        applyRemote(merged);if(!userBusy())redraw();else buildNav();
+        SYNC.dirty=true;SYNC.t=setTimeout(push,60);
+        toast('Sloučeno se změnami od ostatních','Mezitím ukládal i někdo jiný — spojil jsem obě úpravy, nic se neztratilo.','check','#22d3ee');
+      }else{
+        SYNC.dirty=false;applyRemote(d.data);redraw();
+        toast('Mezitím ukládal někdo jiný','Načetl jsem aktuální stav. Poslední úpravu prosím zopakuj.','alert','#fbbf24');
+        syncBadge('ok','Aktuální');
+      }
     }
     else{syncBadge('err',d.error||'Neuloženo');toast('Změny se neuložily',d.error||'Zkusím to znovu.','alert','#f87171');SYNC.t=setTimeout(push,5000);}
   }catch(e){syncBadge('err','Offline – zkusím znovu');SYNC.t=setTimeout(push,5000);}
@@ -4151,7 +4201,7 @@ async function pull(force){
     if(SYNC.dirty)return;
     const first=SYNC.v==null;
     SYNC.v=d.v;
-    if(d.data){SYNC.last=d.data;applyRemote(d.data);redraw();if(!first)toast('Aktualizováno','Načetl jsem změny od ostatních.','check','#22d3ee');}
+    if(d.data){SYNC.last=d.data;SYNC.base=JSON.stringify(d.data);SYNC.size=SYNC.base.length;applyRemote(d.data);redraw();if(!first)toast('Aktualizováno','Načetl jsem změny od ostatních.','check','#22d3ee');}
     syncBadge('ok',SYNC.ro?'Jen čtení · aktuální':'Uloženo · aktuální');
   }catch(e){syncBadge('err','Offline – data se načtou po připojení')}
 }
@@ -4176,7 +4226,7 @@ async function initSync(){
     checkBuild(d.b);
     SYNC.v=d.v;
     const local=snapshot();
-    if(d.data){SYNC.last=d.data;applyRemote(d.data);redraw();}
+    if(d.data){SYNC.last=d.data;SYNC.base=JSON.stringify(d.data);SYNC.size=SYNC.base.length;applyRemote(d.data);redraw();}
     else if(!SYNC.ro&&hasContent(local)){
       // první spuštění: na serveru zatím nic není → nahrajeme, co je v tomto prohlížeči
       SYNC.ready=true;SYNC.dirty=true;await push();
@@ -4234,6 +4284,7 @@ function guessSvc(inv){
   if(/svatb/.test(t))return'svatby';
   if(/dokument/.test(t))return'dokument';
   if(/\bweb|\bai\b|automatiz|chatbot|e-shop/.test(t))return'web';
+  if(/dron|letec/.test(t))return'dron';
   return'firemni';
 }
 const invSvc=i=>{if(i.svc)return i.svc;const p=i.projectId&&P.find(x=>x.id===i.projectId);return p?p.svc:guessSvc(i)};
@@ -4988,6 +5039,11 @@ function mProjects(){renderPW()}
 /* ================= pohled: POPTÁVKY ================= */
 let lF='all';
 /* --- poptávka: detail / nová / odpověď --- */
+// kanál poptávky pro statistiku: „Web · Instagram“ i ručně zadaný „Instagram“ = Instagram
+const leadChan=l=>{const s=String(l.src||'').trim();if(!s)return'Neuvedeno';if(s==='Web')return'Web (zdroj neznámý)';if(s==='Web · ceník')return'Web – ceník';return s.replace(/^Web · /,'').replace(/^Přímo$/,'Přímo na web');};
+function leadUtm(l){const u=l.utm;if(!u)return'';const b=[];
+  if(u.utm_source)b.push('UTM '+u.utm_source+(u.utm_medium?' / '+u.utm_medium:''));if(u.utm_campaign)b.push('kampaň '+u.utm_campaign);
+  if(u.ref)b.push('přišel z '+u.ref);if(u.click)b.push('proklik z reklamy');if(u.landing)b.push('první stránka '+u.landing);return b.join(' · ');}
 const LSRC=['Web','Web · ceník','Instagram','Facebook','TikTok','LinkedIn','Telefon','E-mail','Doporučení','Osobně','Jiné'];
 let leadEdit=null;
 function leadMailHref(l){
@@ -5025,9 +5081,10 @@ function openLeadDlg(l){
       <div class="field"><label>Zdroj</label><select data-l="src" ${ro?'disabled':''}>${[...new Set([...LSRC,x.src].filter(Boolean))].map(o=>`<option ${o===x.src?'selected':''}>${esc(o)}</option>`).join('')}</select></div>
       <div class="field"><label>Přijato</label><input type="date" data-l="at" value="${esc(x.at||todayISO())}" ${ro?'readonly':''}></div>
     </div>
-    <div class="field"><label>Služby</label><div class="chips-row">${Object.entries(SVC).map(([k,v])=>`<button type="button" class="pill ${(x.svc||[]).includes(k)?'on':''}" ${ro?'disabled':`data-lsvc="${k}"`}><i class="sw8" style="--c:${v.c};border-radius:50%"></i>${v.n}</button>`).join('')}</div></div>
+    <div class="field"><label>Služby</label><div class="chips-row">${svcOpts(x.svc||[]).map(([k,v])=>`<button type="button" class="pill ${(x.svc||[]).includes(k)?'on':''}" ${ro?'disabled':`data-lsvc="${k}"`}><i class="sw8" style="--c:${v.c};border-radius:50%"></i>${v.n}</button>`).join('')}</div></div>
     <div class="field"><label>Stav</label><div class="seg">${Object.entries(LST).map(([k,v])=>`<button type="button" class="${x.st===k?'on':''}" ${ro?'disabled':`data-lst="${k}"`}>${v[0]}</button>`).join('')}</div></div>
     ${x.msg?`<div class="field"><label>Zpráva z webu</label><div class="lead-msg">${esc(x.msg)}</div></div>`:''}
+    ${l&&/^Web/.test(x.src||'')?`<div class="field"><label>Odkud přišel</label><div class="lead-src">${ic('send',14)}<b>${esc(leadChan(x))}</b>${leadUtm(x)?`<span>${esc(leadUtm(x))}</span>`:''}</div></div>`:''}
     <div class="field"><label>Poznámka</label><textarea data-l="note" rows="3" placeholder="Co jsme domluvili, kdy se ozvat…" ${ro?'readonly':''}>${esc(x.note||'')}</textarea></div>
   </div>
   <div class="dlg-f">${l&&!ro?`<button type="button" class="btn btn-ghost danger" data-ldel>${ic('trash',14)}Smazat</button><span style="flex:1"></span>`:''}<button type="button" class="btn btn-ghost" data-closebtn>${ro?'Zavřít':'Zrušit'}</button>${ro?'':`${l&&x.st!=='won'&&x.st!=='lost'?`<button type="button" class="btn btn-ghost" data-lquote>${ic('file',14)}${NAB.some(q=>q.leadId!=null&&q.leadId==x.id&&q.st!=='rejected')?'Otevřít nabídku':'Nabídka'}</button>`:''}${l&&x.st!=='won'?`<button type="button" class="btn btn-ghost accent" data-lconvd>${ic('check',14)}Na zakázku</button>`:''}<button type="button" class="btn btn-primary" data-lsave>${l?'Uložit':'Přidat poptávku'}</button>`}</div>`);
@@ -5064,7 +5121,7 @@ function mLeads(){renderLeads();if(PUSH.known)renderPush();else pushCheck();}
 
 /* ================= pohled: CENOVÉ NABÍDKY ================= */
 const QST={draft:['Rozpracovaná','','edit'],sent:['Odeslaná','info','send'],accepted:['Přijatá','good','check'],rejected:['Odmítnutá','','x'],expired:['Propadlá','warn','clock']};
-const QDESC={firemni:'Firemní / reklamní video – natáčení a střih',reels:'Reels & social – krátká vertikální videa',svatby:'Svatební video – natáčení a střih',dokument:'Dokumentární video – natáčení a střih',web:'Web & AI – návrh a realizace'};
+const QDESC={firemni:'Firemní / reklamní video – natáčení a střih',reels:'Reels & social – krátká vertikální videa',dron:'Letecké záběry z dronu – natáčení a střih',svatby:'Svatební video – natáčení a střih',dokument:'Dokumentární video – natáčení a střih',web:'Web & AI – návrh a realizace'};
 const QNOTE='Nabídka je nezávazná. Po jejím odsouhlasení vám pošleme zálohovou fakturu a domluvíme termín natáčení. Rádi ji upravíme podle vašich představ.';
 const qState=q=>q.st==='sent'&&q.validUntil&&q.validUntil<todayISO()?'expired':(q.st||'draft');
 const qTotal=q=>itemsSum(q);
@@ -5163,7 +5220,7 @@ function qFormHTML(){
     <div class="fgrid g2">
       <div class="field span2"><label>Název zakázky</label><input data-q="title" value="${esc(q.title)}" placeholder="např. Image video pro e-shop" ${ro}></div>
       <div class="field"><label>Číslo nabídky</label><input data-q="number" class="mono" value="${esc(q.number)}" ${ro}></div>
-      <div class="field"><label>Služba</label><select data-q="svc" ${ro}>${Object.entries(SVC).map(([k,v])=>`<option value="${k}" ${q.svc===k?'selected':''}>${v.n}</option>`).join('')}</select></div>
+      <div class="field"><label>Služba</label><select data-q="svc" ${ro}>${svcOpts(q.svc).map(([k,v])=>`<option value="${k}" ${q.svc===k?'selected':''}>${v.n}</option>`).join('')}</select></div>
       <div class="field"><label>Datum vystavení</label><input type="date" data-q="issueDate" value="${esc(q.issueDate)}" ${ro}></div>
       <div class="field"><label>Termín realizace <span class="mute">(nepovinné)</span></label><input type="date" data-q="deadline" value="${esc(q.deadline||'')}" ${ro}></div>
       <div class="field span2"><label>Platnost nabídky <span class="mute" id="qValidTo">— do ${fmtDate(q.validUntil)}</span></label><div class="chips-row">${[7,14,30].map(n=>`<button class="pill ${+q.validDays===n?'on':''}" data-qvalid="${n}" ${ro}>${n} dní</button>`).join('')}<input type="number" min="1" data-q="validDays" value="${esc(q.validDays)}" class="mini-in" aria-label="Vlastní platnost" ${ro}></div></div>
@@ -5408,7 +5465,7 @@ function vAnalytics(){
   const cl=Object.values(cnt), rep=cl.length?Math.round(cl.filter(n=>n>=2).length/cl.length*100):0;
   const top={};yr.forEach(i=>{const k=i.client?.name||'—';top[k]=(top[k]||0)+invTotal(i)});
   const topL=Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,6), topMax=topL[0]?.[1]||1;
-  const src={};LEADS.forEach(l=>src[l.src]=(src[l.src]||0)+1);
+  const src={};LEADS.forEach(l=>{const k=leadChan(l);src[k]=(src[k]||0)+1});
   const srcL=Object.entries(src).sort((a,b)=>b[1]-a[1]);
   const fun=[['Všechny poptávky',LEADS.length],['Kontaktováno',LEADS.filter(l=>l.st!=='new').length],['Nabídka',LEADS.filter(l=>['offer','won'].includes(l.st)).length],['Vyhráno',LEADS.filter(l=>l.st==='won').length]];
   const t=[['Tržby '+Y,Math.round(tot),'Kč','wallet','#22d3ee',`<span>${yr.length} ${pl(yr.length,'faktura','faktury','faktur')}</span>`],['Průměrná faktura',Math.round(avg),'Kč','receipt','#c084fc','<span>z letošních faktur</span>'],['Opakovaní klienti',rep,'%','repeat','#f472b6','<span>2 a více faktur</span>'],['Zakázky dodané',P.filter(p=>p.ph===5).length,'','check','#34d399',`<span>${zz(P.length)} ${P.length} ${pl(P.length,'projektu','projektů','projektů')}</span>`]];
@@ -5419,13 +5476,13 @@ function vAnalytics(){
   <div class="card s4 rv" style="--i:6"><div class="ch"><div><h3>${ic('target',17)}Mix služeb</h3><div class="sub">Podíl na tržbách ${Y}</div></div></div><div id="donut2"></div></div>
   <div class="card s4 rv" style="--i:7"><div class="ch"><div><h3>${ic('star',17)}Nejlepší klienti</h3><div class="sub">Obrat ${Y}</div></div></div>
     <div class="kv">${topL.map(([n,v],i)=>`<div><div class="r"><span>${esc(n)}</span><b>${nf().format(Math.round(v/1000))} tis.</b></div><div class="bar"><i style="--w:${v/topMax*100}%;--bc:#22d3ee;--i:${i}"></i></div></div>`).join('')||'<div class="mute">Zatím bez faktur</div>'}</div></div>
-  <div class="card s4 rv" style="--i:8"><div class="ch"><div><h3>${ic('send',17)}Odkud chodí poptávky</h3><div class="sub">${LEADS.length} poptávek</div></div></div><div class="chart" id="srcBars"></div></div>
+  <div class="card s4 rv" style="--i:8"><div class="ch"><div><h3>${ic('send',17)}Odkud chodí poptávky</h3><div class="sub">${LEADS.length} ${pl(LEADS.length,'poptávka','poptávky','poptávek')} · podle kanálu</div></div></div><div class="chart" id="srcBars"></div></div>
   <div class="card s4 rv" style="--i:9"><div class="ch"><div><h3>${ic('layers',17)}Cesta poptávky</h3><div class="sub">Od poptávky k zakázce</div></div></div>
     <div class="funnel">${fun.map(([l,v],i)=>`<div class="fr"><div class="frt"><span>${l}</span><span><b>${v}</b>${i&&fun[i-1][1]?`<em>${Math.round(v/fun[i-1][1]*100)} %</em>`:''}</span></div><div class="bar"><i style="--w:${Math.max(3,v/(fun[0][1]||1)*100)}%;--i:${i}"></i></div></div>`).join('')}</div></div>
   </div>`;
 }
 function mAnalytics(){
-  const src={};LEADS.forEach(l=>src[l.src]=(src[l.src]||0)+1);const data=Object.entries(src).sort((a,b)=>b[1]-a[1]);
+  const src={};LEADS.forEach(l=>{const k=leadChan(l);src[k]=(src[k]||0)+1});const data=Object.entries(src).sort((a,b)=>b[1]-a[1]);
   drawRevenue($('#rev2'),'12');drawDonut($('#donut2'));if(data.length)drawBars($('#srcBars'),data,'#a855f7','Poptávky');
   REDRAW=()=>{const s=$('[data-seg="rev2"] .on');drawRevenue($('#rev2'),s?s.dataset.v:'12',false);if(data.length)drawBars($('#srcBars'),data,'#a855f7','Poptávky',false)};
 }
@@ -5527,11 +5584,54 @@ function vSettings(){
     <div class="card rv" style="--i:4"><div class="ch"><div><h3>${ic('hdd',17)}Data a výkon</h3><div class="sub">Uloženo na serveru · sdílené s celým týmem</div></div></div>
       <div class="tg"><div><b>Kapacita na člověka</b><span>Kolik souběžných prací (střih, natáčení) zvládne jeden člověk za týden — podle toho se počítá vytížení týmu</span></div><input data-s="capacity" type="number" min="1" max="20" class="mini-in" aria-label="Kapacita na člověka"></div>
       <div class="tg eco-row"><div><b>Úsporný režim</b><span>Vypne animace — pro slabší počítače</span></div><button class="sw ${ECO?'on':''}" data-act="eco" aria-label="Úsporný režim"></button></div>
-      <div class="tg"><div><b>Záloha celého dashboardu</b><span>Soubor .json — faktury, klienti, výdaje, projekty, poptávky, kalendář i poznámky</span></div><div class="acts-row"><button class="btn btn-ghost btn-sm" data-backup>${ic('dl',14)}Stáhnout</button><label class="btn btn-ghost btn-sm">${ic('upload',14)}Nahrát<input type="file" accept=".json,application/json" data-import hidden></label></div></div>
+      <div class="tg"><div><b>Zálohy na serveru</b><span>Ukládají se samy: každý den posledních 30 dní a poslední stav každého měsíce za 13 měsíců</span></div><button class="btn btn-ghost btn-sm" data-bklist>${ic('undo',14)}Obnovit ze zálohy</button></div>
+      <div class="tg"><div style="flex:1"><b>Velikost dat</b><span id="dataSize">${dataSizeHTML()}</span></div></div>
+      <div class="tg"><div><b>Záloha celého dashboardu</b><span>Soubor .json — faktury, klienti, výdaje, projekty, poptávky, nabídky, kalendář i poznámky</span></div><div class="acts-row"><button class="btn btn-ghost btn-sm" data-backup>${ic('dl',14)}Stáhnout</button><label class="btn btn-ghost btn-sm">${ic('upload',14)}Nahrát<input type="file" accept=".json,application/json" data-import hidden></label></div></div>
       ${IS.settings.demo?`<div class="tg"><div><b>Smazat ukázkové faktury a klienty</b><span>Tvoje údaje a nastavení zůstanou</span></div><button class="btn btn-ghost btn-sm danger" data-cleardemo>Smazat</button></div>`:''}
       <div class="tg"><div><b>Vymazat projekty, poptávky a kalendář</b><span>Faktury, klienti a poznámky zůstanou. Nejdřív si stáhni zálohu.</span></div><button class="btn btn-ghost btn-sm danger" data-resetdash>Vymazat</button></div></div>
   </div></div>`;
 }
+/* ---- velikost dat a obnova ze záloh ---- */
+const DATA_MAX=900000;
+function dataSizeHTML(){
+  let n=SYNC.size;if(!n){try{n=JSON.stringify(snapshot()).length}catch(_){n=0}}
+  const pc=Math.min(100,n/DATA_MAX*100),kb=x=>nf().format(Math.round(x/1000));
+  return`${kb(n)} kB z ${kb(DATA_MAX)} kB (${pc<1?'méně než 1':Math.round(pc)} %)${pc>70?' — blíží se limitu, ozvi se a data rozdělíme':' — rezervy je dost na roky faktur'}<i class="dsz"><i style="width:${Math.max(1.5,pc)}%;${pc>70?'background:#fbbf24':''}"></i></i>`;
+}
+const bkSum=d=>{const is=d&&d.is||{},ds=d&&d.dash||{},n=a=>(a||[]).length;
+  return[['Faktury',n(is.invoices)],['Klienti',n(is.clients)],['Projekty',n(ds.P)],['Poptávky',n(ds.LEADS)],['Nabídky',n(ds.Q)],['Výdaje',n(ds.EXP)],['Poznámky',n(ds.NOTES)],['Kalendář',n(ds.EV)]];};
+let BK=null;
+async function openBackups(){
+  dlg('bkDlg',`${dlgHead('Obnovit ze zálohy','Vyber den nebo měsíc. Nejdřív uvidíš, co v záloze je — nic se nezmění, dokud nepotvrdíš.')}<div class="dlg-b" id="bkBody"><div class="mute">Načítám seznam záloh…</div></div>`);
+  try{
+    const r=await fetch('/api/admin?action=backups',{credentials:'same-origin',cache:'no-store'});const d=await r.json();
+    if(!d.ok)throw new Error(d.error||'Nelze načíst.');
+    const cz=x=>x.t==='den'?fmtDate(x.d):new Date(x.d+'-01T12:00').toLocaleDateString('cs-CZ',{month:'long',year:'numeric'});
+    const g=(t,h)=>{const l=d.list.filter(x=>x.t===t);return l.length?`<div class="bk-g"><b>${h}</b><div class="chips-row">${l.map(x=>`<button class="pill" data-bk="${x.id}">${cz(x)}</button>`).join('')}</div></div>`:''};
+    $('#bkBody').innerHTML=(g('den','Denní zálohy')+g('mesic','Měsíční zálohy (stav na konci měsíce)'))||'<div class="mute">Zatím tu žádná záloha není — vytvoří se při prvním uložení.</div>';
+    $('#bkBody').insertAdjacentHTML('beforeend','<div id="bkPrev"></div>');
+  }catch(e){$('#bkBody').innerHTML=`<div class="mute">${esc(e.message||'Nelze načíst.')}</div>`;}
+}
+async function previewBackup(id){
+  $$('#bkBody [data-bk]').forEach(b=>b.classList.toggle('on',b.dataset.bk===id));
+  const pv=$('#bkPrev');pv.innerHTML='<div class="mute" style="margin-top:14px">Načítám zálohu…</div>';
+  try{
+    const r=await fetch('/api/admin?action=backup&id='+encodeURIComponent(id),{credentials:'same-origin',cache:'no-store'});const d=await r.json();
+    if(!d.ok)throw new Error(d.error||'Nelze načíst.');
+    BK={id,data:d.data};const a=bkSum(d.data),c=bkSum(snapshot());
+    pv.innerHTML=`<div class="bk-cmp"><div class="bk-h"><span></span><b>V záloze</b><b>Teď</b></div>${a.map(([k,v],i)=>`<div><span>${k}</span><b>${v}</b><em class="${v!==c[i][1]?'diff':''}">${c[i][1]}</em></div>`).join('')}</div>
+      ${SYNC.ro?'':`<div class="dlg-f" style="padding:16px 0 0"><span class="mute" style="font-size:12px;margin-right:auto">Současný stav si pro jistotu stáhneš jako soubor.</span><button class="btn btn-primary" data-bkdo>${ic('undo',15)}Obnovit tuto zálohu</button></div>`}`;
+  }catch(e){pv.innerHTML=`<div class="mute" style="margin-top:14px">${esc(e.message||'Nelze načíst.')}</div>`;}
+}
+async function restoreBackup(){
+  if(!BK||SYNC.ro)return;
+  if(!(await ask('Obnovit zálohu?','Data celého dashboardu se vrátí do stavu ze zálohy — pro celý tým. Současný stav ti nejdřív stáhnu jako soubor, ať o nic nepřijdeš.','Obnovit')))return;
+  exportBackup();
+  applyRemote(BK.data);persist(true);saveDash();closeAll();redraw();
+  toast('Záloha obnovena','Dashboard je zpět ve stavu ze zálohy. Pokud to byl omyl, nahraj stažený soubor (Nastavení → Nahrát).','undo','#22d3ee');
+  BK=null;
+}
+
 function mSettings(){
   const S=IS.settings;$$('#invSet [data-s]').forEach(el=>el.value=S[el.dataset.s]??'');
   const upd=()=>{const p=getPay(),info=$('#ibanInfo');
@@ -5799,7 +5899,7 @@ function openProjDlg(p,preset={}){
     <div class="field"><label>Název projektu</label><input data-p="n" value="${esc(x.n||preset.n||'')}" placeholder="např. Image video 2027"></div>
     <div class="fgrid g2">
       <div class="field"><label>Klient</label><div class="inl"><select data-p="c"><option value="">— bez klienta —</option>${IS.clients.map(c=>`<option value="${c.id}" ${c.id===x.c?'selected':''}>${esc(c.name)}</option>`).join('')}</select><button type="button" class="btn btn-ghost" data-pnewc data-tip="Nový stálý klient">${ic('plus',14)}</button></div></div>
-      <div class="field"><label>Služba</label><select data-p="svc">${Object.entries(SVC).map(([k,s])=>`<option value="${k}" ${k===x.svc?'selected':''}>${s.n}</option>`).join('')}</select></div>
+      <div class="field"><label>Služba</label><select data-p="svc">${svcOpts(x.svc).map(([k,s])=>`<option value="${k}" ${k===x.svc?'selected':''}>${s.n}</option>`).join('')}</select></div>
       <div class="field"><label>Fáze</label><select data-p="ph">${PHASES.map((f,i)=>`<option value="${i}" ${i===x.ph?'selected':''}>${f}</option>`).join('')}</select></div>
       <div class="field"><label>Termín dodání</label><input type="date" data-p="due" value="${x.due}"></div>
       <div class="field"><label>Celková cena (Kč)</label><input data-p="price" inputmode="decimal" value="${esc(x.price)}" placeholder="0"></div>
@@ -5847,7 +5947,7 @@ function openClientDlg(c,cb){
       <div class="field"><label>IČO</label><div class="inl"><input data-c="ico" inputmode="numeric" value="${esc(x.ico)}"><button type="button" class="btn btn-ghost" data-ares="dialog">ARES</button></div></div>
       ${f('dic','DIČ')}${f('street','Ulice a číslo')}${f('city','PSČ a město')}
       ${f('email','E-mail pro faktury','type="email"')}${f('phone','Telefon','type="tel"')}
-      <div class="field"><label>Hlavní služba</label><select data-c="svc">${Object.entries(SVC).map(([k,s])=>`<option value="${k}" ${k===x.svc?'selected':''}>${s.n}</option>`).join('')}</select></div>
+      <div class="field"><label>Hlavní služba</label><select data-c="svc">${svcOpts(x.svc).map(([k,s])=>`<option value="${k}" ${k===x.svc?'selected':''}>${s.n}</option>`).join('')}</select></div>
       ${f('dueDays','Splatnost (dní)','type="number" min="0" placeholder="výchozí"')}
       ${f('link','Odkaz (Disk, web…)','placeholder="https://…"','span2')}
       <div class="field span2"><label>Popis / poznámky</label><textarea data-c="note" rows="3" placeholder="Kontaktní osoba, jak fakturovat…">${esc(x.note||'')}</textarea></div>
@@ -6312,6 +6412,9 @@ document.addEventListener('click',async e=>{
     if(a==='on')pushOn();else if(a==='off')pushOff();else if(a==='test')pushTest();
     else if(a==='hide'){try{localStorage.setItem('as-push-hide','1')}catch(_){}renderPush();toast('Skryto','Upozornění můžeš kdykoliv zapnout v Nastavení.','bell','#a1a1aa');}
     return}
+  if(Q('[data-bklist]')){openBackups();return}
+  if(el=Q('[data-bk]')){previewBackup(el.dataset.bk);return}
+  if(Q('[data-bkdo]')){restoreBackup();return}
   if(Q('[data-backup]')){exportBackup();return}
   if(Q('[data-cleardemo]')){clearDemo();return}
   if(Q('[data-resetdash]')){if(await ask('Vymazat projekty, poptávky a kalendář?','Smaže se všechno z těchto tří sekcí pro celý tým. Faktury, klienti a poznámky zůstanou. Nejdřív si stáhni zálohu.','Vymazat',true)){try{localStorage.removeItem(DKEY)}catch(_){}P=[];LEADS=[];EV=[];saveDash();buildNav();route();}return}

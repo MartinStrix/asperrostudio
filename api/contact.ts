@@ -152,6 +152,7 @@ const SVC_MAP: Record<string, string> = {
   'Firemní video': 'firemni',
   'Natáčení (kamera + dron)': 'firemni',
   'Svatební video': 'svatby',
+  'Dron & letecké záběry': 'dron',
   'Web design': 'web',
   'AI řešení & automatizace': 'web',
 };
@@ -173,11 +174,61 @@ function shortBudget(b: string) {
   return `${m[2]}${m[4] ? '+' : ''} tis.`;
 }
 
+// služby z výběru v kontaktním formuláři (stejné zkratky jako dashboard)
+const FORM_SVC: Record<string, string> = {
+  firemni: 'Firemní & reklamní video',
+  reels: 'Reels & social videa',
+  web: 'Web design & AI řešení',
+  dron: 'Dron & letecké záběry',
+};
+
+type Attr = { utm_source?: string; utm_medium?: string; utm_campaign?: string; click?: string; ref?: string; landing?: string };
+
+function cleanAttr(a: unknown): Attr {
+  const o = (a && typeof a === 'object' ? a : {}) as Record<string, unknown>;
+  const out: Attr = {};
+  for (const k of ['utm_source', 'utm_medium', 'utm_campaign', 'click', 'ref', 'landing'] as const) {
+    const v = o[k];
+    if (typeof v === 'string' && v.trim()) out[k] = v.trim().replace(/[\u0000-\u001f<>]/g, '').slice(0, k === 'landing' ? 120 : 80);
+  }
+  return out;
+}
+
+/** Odkud poptávka přišla – „Instagram“, „Google“, „LinkedIn“, „Přímo“… */
+function sourceLabel(a: Attr): string {
+  const NAMES: [RegExp, string][] = [
+    [/^(ig|insta(gram)?)$|instagram/, 'Instagram'],
+    [/^(fb|facebook)$|facebook|^fb\./, 'Facebook'],
+    [/^(tt|tiktok)$|tiktok/, 'TikTok'],
+    [/^(li|linkedin|lnkd)$|linkedin|lnkd\.in/, 'LinkedIn'],
+    [/youtube|youtu\.be/, 'YouTube'],
+    [/^google$|(^|\.)google\./, 'Google'],
+    [/seznam/, 'Seznam'],
+    [/bing/, 'Bing'],
+    [/chatgpt|openai/, 'ChatGPT'],
+    [/perplexity/, 'Perplexity'],
+    [/firmy\.cz/, 'Firmy.cz'],
+  ];
+  const name = (v?: string) => {
+    if (!v) return '';
+    const l = v.toLowerCase();
+    for (const [re, n] of NAMES) if (re.test(l)) return n;
+    return '';
+  };
+  if (a.utm_source) {
+    const n = name(a.utm_source) || a.utm_source.charAt(0).toUpperCase() + a.utm_source.slice(1, 30);
+    return /cpc|ppc|paid|ads?$/i.test(a.utm_medium || '') ? `${n} (reklama)` : n;
+  }
+  if (a.click) return { gclid: 'Google (reklama)', fbclid: 'Facebook / Instagram', ttclid: 'TikTok (reklama)', li_fat_id: 'LinkedIn (reklama)', msclkid: 'Bing (reklama)' }[a.click] || 'Reklama';
+  if (a.ref) return name(a.ref) || a.ref;
+  return 'Přímo';
+}
+
 function pragueDate() {
   return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Prague' }).format(new Date());
 }
 
-async function addLeadToDashboard(f: { name: string; email: string; phone?: string; message: string; budget?: string }) {
+async function addLeadToDashboard(f: { name: string; email: string; phone?: string; message: string; budget?: string; services?: string[]; attr?: Attr }) {
   if (!(process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL)) return null;
   const msg = f.message.slice(0, 4000);
   const fromCenik = /z vašeho ceníku/i.test(msg);
@@ -189,9 +240,10 @@ async function addLeadToDashboard(f: { name: string; email: string; phone?: stri
     email: f.email.slice(0, 254),
     phone: (f.phone || lineVal(msg, 'Telefon')).slice(0, 30),
     ig: lineVal(msg, 'Instagram'),
-    svc: [...new Set(picked)],
+    svc: [...new Set([...(f.services || []), ...picked])],
     b: f.budget || shortBudget(lineVal(msg, 'Rozpočet zhruba')),
-    src: fromCenik ? 'Web · ceník' : 'Web',
+    src: fromCenik ? 'Web · ceník' : `Web · ${sourceLabel(f.attr || {})}`,
+    utm: f.attr && Object.keys(f.attr).length ? f.attr : undefined,
     at: pragueDate(),
     st: 'new',
     msg,
@@ -271,6 +323,8 @@ interface ContactFormData {
   email: string;
   phone?: string;
   budget?: string;
+  services?: unknown;
+  attr?: unknown;
   message: string;
   _honeypot?: string; // Honeypot field for spam protection
 }
@@ -366,6 +420,9 @@ export default async function handler(
 
     let { name, email, phone, message, _honeypot } = req.body;
     const budget = typeof req.body.budget === 'string' ? req.body.budget.trim().slice(0, 60) : '';
+    const services = Array.isArray(req.body.services) ? [...new Set(req.body.services.filter((x: unknown) => typeof x === 'string' && Object.prototype.hasOwnProperty.call(FORM_SVC, x)) as string[])] : [];
+    const attr = cleanAttr(req.body.attr);
+    const source = sourceLabel(attr);
 
     // Honeypot spam protection - silently succeed if filled
     if (_honeypot) {
@@ -476,7 +533,9 @@ export default async function handler(
             <p style="margin: 10px 0;"><strong>Jméno:</strong> ${safeName}</p>
             <p style="margin: 10px 0;"><strong>Email:</strong> <a href="mailto:${safeEmail}">${safeEmail}</a></p>
             <p style="margin: 10px 0;"><strong>Telefon:</strong> ${safePhone}</p>
+            <p style="margin: 10px 0;"><strong>Služby:</strong> ${services.length ? services.map((x) => escapeHtml(FORM_SVC[x])).join(', ') : 'Nevybráno'}</p>
             <p style="margin: 10px 0;"><strong>Rozpočet:</strong> ${budget ? escapeHtml(budget) : 'Neuveden'}</p>
+            <p style="margin: 10px 0;"><strong>Odkud přišel:</strong> ${escapeHtml(source)}${attr.utm_campaign ? ` · kampaň ${escapeHtml(attr.utm_campaign)}` : ''}${attr.landing && attr.landing !== '/kontakt' ? ` · vstoupil na ${escapeHtml(attr.landing)}` : ''}</p>
           </div>
 
           <div style="background: #f5f5f5; padding: 15px; border-radius: 8px; margin: 20px 0;">
@@ -504,10 +563,10 @@ export default async function handler(
 
     // poptávka se zapíše i do admin dashboardu (když to nevyjde, e-mail už stejně odešel)
     try {
-      const lead = await addLeadToDashboard({ name, email, phone, message, budget });
+      const lead = await addLeadToDashboard({ name, email, phone, message, budget, services, attr });
       // pípnutí na telefony týmu (jen pokud si někdo v dashboardu zapnul upozornění)
       if (lead) {
-        const SVC_NAME: Record<string, string> = { reels: 'Reels & social', firemni: 'Firemní video', svatby: 'Svatba', web: 'Web & AI' };
+        const SVC_NAME: Record<string, string> = { reels: 'Reels & social', firemni: 'Firemní video', web: 'Web & AI', dron: 'Dron', svatby: 'Svatba' };
         const bits = [lead.f, lead.b, lead.svc.map((x) => SVC_NAME[x] || x).join(', ')].filter(Boolean).join(' · ');
         await Promise.race([
           pushAll(kvCmd, { title: `Nová poptávka: ${lead.n}`, body: bits || lead.msg.slice(0, 120), url: '/admin#poptavky', tag: lead.id }),

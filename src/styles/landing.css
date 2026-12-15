@@ -149,6 +149,22 @@ html{scroll-behavior:smooth}
 /* ---------- services ---------- */
 .svc{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
 @media(max-width:720px){.svc{grid-template-columns:1fr}}
+.card .price{flex-wrap:wrap;row-gap:2px}
+/* Kdo za tím stojí */
+.who{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,64px);align-items:center}
+.who-photo{position:relative;border-radius:24px;padding:1.5px;background:var(--grad);box-shadow:0 40px 90px -50px rgba(168,85,247,.6)}
+.who-photo img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:22.5px;background:#111}
+.who-body{display:flex;flex-direction:column;gap:16px}
+.who-kicker{font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--fg-mute)}
+.who-body h2{font-size:clamp(28px,4vw,46px)}
+.who-body p{color:var(--fg-dim);font-size:16.5px;max-width:56ch}
+.who-facts{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:6px 0 4px;padding:0}
+.who-facts li{border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;background:rgba(255,255,255,.02)}
+.who-facts b{font-family:var(--display);font-size:16px}
+.who-facts span{font-size:12.5px;color:var(--fg-mute)}
+.who-cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:4px}
+@media(max-width:860px){.who{grid-template-columns:1fr}.who-photo{max-width:380px}}
+@media(max-width:520px){.who-facts{grid-template-columns:1fr}.who-cta .btn{flex:1;justify-content:center}}
 .card{position:relative;border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,var(--surface),rgba(19,20,24,.55));
   padding:clamp(26px,3vw,38px);display:flex;flex-direction:column;gap:14px;min-height:100%;transition:border-color .3s,transform .35s cubic-bezier(.2,.8,.3,1),box-shadow .35s;overflow:hidden}
 .card::before{content:"";position:absolute;inset:0;border-radius:18px;padding:1px;opacity:0;transition:opacity .35s;

@@ -132,10 +132,10 @@ export const Home = () => {
 
 <section className="strip" aria-label="Klíčové informace">
   <div className="strip-in">
-    <div className="strip-item"><b>Na míru</b><small>každé video individuálně</small></div>
     <div className="strip-item"><b>Zdarma</b><small>nezávazná konzultace</small></div>
     <div className="strip-item"><b>Kamera + dron</b><small>vlastní technika</small></div>
-    <div className="strip-item"><b>DaVinci Resolve</b><small>studio postprodukce</small></div>
+    <div className="strip-item"><b>Termín v nabídce</b><small>víte předem, kdy je hotovo</small></div>
+    <div className="strip-item"><b>Vše pod jednou střechou</b><small>natáčení, střih i web</small></div>
   </div>
 </section>
 <section className="section" id="proc-blem">
@@ -224,29 +224,29 @@ export const Home = () => {
         <div className="ico"><svg viewBox="0 0 24 24"><rect x="2.5" y="6.5" width="13" height="11" rx="2.5"/><path d="M15.5 11l6-3.2v8.4l-6-3.2z"/></svg></div>
         <h3>Firemní &amp; reklamní video</h3>
         <p>Video na web, do kampaně nebo na veletrh. Postavené tak, aby vedlo k poptávce — ne jen k pochvale od kolegů.</p>
-        <div className="tags"><span className="tag">scénář</span><span className="tag">režie</span><span className="tag">grading</span><span className="tag">hudba</span></div>
-        <div className="price"><b>Na míru</b> podle zadání</div>
+        <div className="tags"><span className="tag">scénář</span><span className="tag">natáčení</span><span className="tag">barvy</span><span className="tag">hudba</span></div>
+        <div className="price"><b>Dostanete</b> video na web i verzi na sítě</div>
       </article>
       <article className="card">
         <div className="ico"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="3"/><path d="M10.2 8.6v6.8c0 .5.55.8.98.53l4.4-3.4a.62.62 0 0 0 0-1.06l-4.4-3.4a.62.62 0 0 0-.98.55z" fill="currentColor" stroke="none"/><path d="M10 21.5h4"/></svg></div>
         <h3>Reels &amp; social videa</h3>
         <p>Krátká vertikální videa v sérii. Titulky, rytmus, hook v prvních vteřinách. Ideální, když potřebujete obsah pravidelně.</p>
         <div className="tags"><span className="tag">9:16</span><span className="tag">titulky</span><span className="tag">série</span><span className="tag">hook</span></div>
-        <div className="price"><b>Na míru</b> podle zadání</div>
+        <div className="price"><b>Dostanete</b> sérii videí připravenou k publikaci</div>
       </article>
       <article className="card">
         <div className="ico"><svg viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="14" rx="2.5"/><path d="M2.5 8h19M8 21h8M12 18v3"/></svg></div>
         <h3>Web design &amp; AI řešení</h3>
         <p>Web, na který vaše video přivede zákazníky — a chytré automatizace, které vám ušetří rutinu. Navazuje na video, ne vedle něj.</p>
         <div className="tags"><span className="tag">weby</span><span className="tag">landing pages</span><span className="tag">AI automatizace</span></div>
-        <div className="price"><b>Na míru</b> podle zadání</div>
+        <div className="price"><b>Dostanete</b> web, který sbírá poptávky</div>
       </article>
       <article className="card">
         <div className="ico"><svg viewBox="0 0 24 24"><path d="M12 9.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5z"/><path d="M9.8 9.8L5.5 5.5M14.2 9.8l4.3-4.3M9.8 14.2l-4.3 4.3M14.2 14.2l4.3 4.3"/></svg></div>
         <h3>Dron &amp; letecké záběry</h3>
         <p>Nemovitosti, areály, akce, krajina. Vyjedeme prakticky kamkoliv — samostatně i jako doplněk k pozemnímu natáčení.</p>
         <div className="tags"><span className="tag">4K</span><span className="tag">areály i akce</span><span className="tag">výjezd po ČR</span></div>
-        <div className="price"><b>Na míru</b> podle lokace</div>
+        <div className="price"><b>Dostanete</b> 4K záběry i sestříhané video</div>
       </article>
     </div>
   </div>
@@ -259,10 +259,36 @@ export const Home = () => {
       <p className="lede">Nemusíte umět nic z videa. Od vás potřebujeme jen vědět, komu chcete co říct — zbytek je na nás.</p>
     </div>
     <div className="steps rv" id="steps">
-      <div className="step"><span className="step-n">KROK 01</span><h3>Konzultace zdarma</h3><p>Krátký hovor nebo schůzka. Vyjasníme si cíl, rozsah a termín. Odcházíte s cenou, ne s odhadem „někde mezi“.</p></div>
+      <div className="step"><span className="step-n">KROK 01</span><h3>Konzultace zdarma</h3><p>Krátký hovor nebo schůzka. Vyjasníme si cíl, rozsah a termín. Pak dostanete písemnou nabídku s cenou a datem odevzdání — ne odhad „někde mezi“.</p></div>
       <div className="step"><span className="step-n">KROK 02</span><h3>Příprava a natáčení</h3><p>Scénář a harmonogram dopředu, ať natáčecí den nikdo neimprovizuje. Kameru i dron vozíme s sebou.</p></div>
-      <div className="step"><span className="step-n">KROK 03</span><h3>Střih a postprodukce</h3><p>Střih, barvy, zvuk a titulky v DaVinci Resolve Studio. Posíláme náhled, ke kterému se vyjádříte.</p></div>
+      <div className="step"><span className="step-n">KROK 03</span><h3>Střih a postprodukce</h3><p>Střih, barvy, zvuk a titulky. Posíláme náhled, ke kterému se vyjádříte, a hotové video odevzdáme v domluveném termínu.</p></div>
       <div className="step"><span className="step-n">KROK 04</span><h3>Odevzdání a úpravy</h3><p>Dostanete hotové soubory ve všech formátech, které potřebujete. Kolo úprav je součástí, ne příplatek.</p></div>
+    </div>
+  </div>
+</section>
+
+<section className="section" id="kdo">
+  <div className="wrap">
+    <div className="who rv">
+      <div className="who-photo">
+        <img src="/team/martin.jpg" alt="Martin Poláček, zakladatel AsperroStudia" width="800" height="800" loading="lazy" decoding="async" />
+      </div>
+      <div className="who-body">
+        <span className="who-kicker">Kdo za tím stojí</span>
+        <h2>Mluvíte přímo s tím,<br />kdo vaše video natočí.</h2>
+        <p>Jsem Martin Poláček, zakladatel AsperroStudia z Plzně. Od první konzultace po předání jsem váš kontakt já — natáčím s kamerou i dronem a hlídám, aby video splnilo cíl, kvůli kterému vzniká.</p>
+        <p>Na postprodukci mám dva editory, takže zvládneme i větší objem nebo sérii videí bez zdržení. Termín si domluvíme na začátku a napíšeme ho do nabídky.</p>
+        <ul className="who-facts">
+          <li><b>Natáčení</b><span>kamera + dron, výjezd po ČR</span></li>
+          <li><b>Tým</b><span>3 lidé, jeden kontakt</span></li>
+          <li><b>Plzeň</b><span>IČO 24399949</span></li>
+        </ul>
+        <div className="who-cta">
+          <Link className="btn btn-primary" to="/kontakt">Domluvit konzultaci zdarma
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></Link>
+          <Link className="btn btn-ghost" to="/o-nas">Celý tým</Link>
+        </div>
+      </div>
     </div>
   </div>
 </section>

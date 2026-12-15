@@ -1,11 +1,13 @@
 import { useState, useCallback, useRef, useEffect, FormEvent } from 'react';
 import type { ContactFormData, ContactFormState, ApiResponse } from '../types/contact';
+import { getAttribution } from '../utils/attribution';
 
 const initialFormData: ContactFormData = {
   name: '',
   email: '',
   phone: '',
   budget: '',
+  services: [],
   message: '',
   _honeypot: '',
 };
@@ -51,6 +53,14 @@ export const useContactForm = () => {
   const setBudget = useCallback((budget: string) => {
     setFormData((prev) => ({ ...prev, budget }));
     setFormState((prev) => (prev.isError ? { ...prev, isError: false, errorMessage: null } : prev));
+  }, []);
+
+  /** Výběr služeb (víc najednou) */
+  const toggleService = useCallback((id: string) => {
+    setFormData((prev) => ({
+      ...prev,
+      services: prev.services.includes(id) ? prev.services.filter((s) => s !== id) : [...prev.services, id],
+    }));
   }, []);
 
   const setMessage = useCallback((message: string) => {
@@ -125,7 +135,7 @@ export const useContactForm = () => {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({ ...formData, attr: getAttribution() }),
       });
 
       const data: ApiResponse = await response.json();
@@ -178,6 +188,7 @@ export const useContactForm = () => {
     resetForm,
     setMessage,
     setBudget,
+    toggleService,
     prefillContact,
   };
 };

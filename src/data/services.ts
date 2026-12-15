@@ -1,54 +1,55 @@
 import {
-  FilmIcon,
-  BuildingOfficeIcon,
-  HeartIcon,
   VideoCameraIcon,
-  CalendarIcon,
-  ShareIcon,
+  DevicePhoneMobileIcon,
+  ComputerDesktopIcon,
+  PaperAirplaneIcon,
 } from '@heroicons/react/24/outline';
 
+// ============================================================
+//  NAŠE SLUŽBY – jediné místo, kde se definují
+// ------------------------------------------------------------
+//  Používá je Portfolio i kontaktní formulář („S čím vám pomůžeme?“).
+//  Hlavní stránka má stejné 4 služby (Home.tsx, sekce #sluzby)
+//  a dashboard je zná pod stejnými zkratkami (id).
+//  Když službu přidáš nebo přejmenuješ, uprav i tahle dvě místa
+//  a SVC_MAP v api/contact.ts.
+// ============================================================
+
 export interface Service {
-  id: string;
-  icon: typeof FilmIcon;
+  id: 'firemni' | 'reels' | 'web' | 'dron'; // stejné zkratky jako v dashboardu
+  icon: typeof VideoCameraIcon;
   title: string;
   description: string;
+  accent: 'cyan' | 'purple' | 'pink';
 }
 
 export const services: Service[] = [
   {
-    id: 'reklamni-spoty',
-    icon: FilmIcon,
-    title: 'Reklamní spoty',
-    description: 'Profesionální reklamní videa pro televizní a online kampaně, která zaujmou a prodávají.',
-  },
-  {
-    id: 'firemni-videa',
-    icon: BuildingOfficeIcon,
-    title: 'Firemní videa',
-    description: 'Prezentační a školicí videa pro vaši firmu. Představte svůj tým a služby profesionálně.',
-  },
-  {
-    id: 'svatebni-video',
-    icon: HeartIcon,
-    title: 'Svatební video',
-    description: 'Zachytíme váš nejkrásnější den v životě. Vzpomínky, které vydrží navždy.',
-  },
-  {
-    id: 'dokumenty',
+    id: 'firemni',
     icon: VideoCameraIcon,
-    title: 'Dokumenty',
-    description: 'Dokumentární filmy a reportáže. Příběhy, které stojí za vyprávění.',
+    title: 'Firemní & reklamní video',
+    description: 'Video na web, do kampaně nebo na veletrh. Postavené tak, aby vedlo k poptávce — ne jen k pochvale od kolegů.',
+    accent: 'cyan',
   },
   {
-    id: 'eventova-videa',
-    icon: CalendarIcon,
-    title: 'Eventová videa',
-    description: 'Záznamy z konferencí, koncertů a firemních akcí v nejvyšší kvalitě.',
+    id: 'reels',
+    icon: DevicePhoneMobileIcon,
+    title: 'Reels & social videa',
+    description: 'Krátká vertikální videa v sérii. Titulky, rytmus a hook v prvních vteřinách — obsah, který můžete pravidelně publikovat.',
+    accent: 'purple',
   },
   {
-    id: 'socialni-site',
-    icon: ShareIcon,
-    title: 'Sociální sítě',
-    description: 'Krátká videa optimalizovaná pro Instagram, TikTok a YouTube Shorts.',
+    id: 'web',
+    icon: ComputerDesktopIcon,
+    title: 'Web design & AI řešení',
+    description: 'Web, na který vaše video přivede zákazníky, a chytré automatizace, které vám ušetří rutinu.',
+    accent: 'pink',
+  },
+  {
+    id: 'dron',
+    icon: PaperAirplaneIcon,
+    title: 'Dron & letecké záběry',
+    description: 'Nemovitosti, areály, akce i krajina. Samostatně, nebo jako doplněk k pozemnímu natáčení.',
+    accent: 'cyan',
   },
 ];

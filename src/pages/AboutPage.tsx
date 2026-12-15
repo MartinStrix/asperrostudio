@@ -3,16 +3,13 @@ import { Link } from 'react-router-dom';
 import {
   ArrowRightIcon,
   VideoCameraIcon,
-  ComputerDesktopIcon,
-  FolderOpenIcon,
-  PhotoIcon,
   ScissorsIcon,
-  FilmIcon,
-  SparklesIcon,
-  SwatchIcon,
-  SpeakerWaveIcon,
   RocketLaunchIcon,
   IdentificationIcon,
+  ChatBubbleLeftRightIcon,
+  DocumentTextIcon,
+  ClipboardDocumentListIcon,
+  CalendarDaysIcon,
 } from '@heroicons/react/24/outline';
 import { Container } from '../components/common/Container';
 import { AnimatedBackground } from '../components/common/AnimatedBackground';
@@ -21,71 +18,55 @@ import { teamMembers } from '../data/team';
 import { SEO } from '../components/common/SEO';
 
 // ------------------------------------------------------------
-// Sekce DaVinci Resolve Studio – „had" jako na hlavní stránce.
-// Ikony odpovídají významu jednotlivých stránek programu.
+// Jak pracujeme – „had" s kroky od konzultace po předání.
+// Texty klidně uprav, počet kroků nech sudý (kvůli vlnovce).
 // ------------------------------------------------------------
-const DAVINCI_PAGES = [
+const STEPS = [
   {
-    icon: FolderOpenIcon,
-    name: 'Media',
-    subtitle: 'Organizace a příprava na prvním místě',
-    desc: 'Základ každého úspěšného projektu spočívá v perfektním pořádku. V Media page importujeme, třídíme a připravujeme veškeré zdrojové soubory z natáčení. Všechna videa, zvukové stopy a grafika zde dostávají přesná metadata a logickou strukturu. Díky tomu náš tým neztrácí čas hledáním, ale může se od první chvíle plně soustředit na tvůrčí proces.',
+    icon: ChatBubbleLeftRightIcon,
+    name: 'Konzultace zdarma',
+    subtitle: 'Nejdřív cíl, pak kamera',
+    desc: 'Krátký hovor nebo schůzka. Zjistíme, co má video způsobit — víc poptávek, nábor, prodej — kde poběží a kdo ho uvidí. Od vás potřebujeme jen znát vaši firmu, zbytek navrhneme my.',
     color: 'text-cyan-400',
     dot: 'from-cyan-400 to-cyan-600 shadow-cyan-500/40',
   },
   {
-    icon: PhotoIcon,
-    name: 'Photo',
-    subtitle: 'Precizní práce se statickým vizuálem',
-    desc: 'Ačkoliv se zaměřujeme na pohyblivý obraz, perfektně si poradíme i se začleněním statických prvků. V této fázi integrujeme vaše produktové fotografie, loga nebo dodanou grafiku přímo do projektu. Nastavujeme jim správné rozlišení a připravujeme je pro další animaci či barvení tak, aby přirozeně a profesionálně splynuly s celkovým video obsahem.',
+    icon: DocumentTextIcon,
+    name: 'Nabídka s cenou a termínem',
+    subtitle: 'Víte přesně, co a kdy dostanete',
+    desc: 'Do pár dní pošleme písemnou nabídku: co přesně dostanete, za kolik a do kdy. Žádné „někde mezi“ ani příplatky navíc, které by se objevily až na faktuře.',
     color: 'text-cyan-300',
     dot: 'from-cyan-300 to-cyan-500 shadow-cyan-400/40',
   },
   {
-    icon: ScissorsIcon,
-    name: 'Cut',
-    subtitle: 'Rychlá montáž a hrubý sestřih',
-    desc: 'Rychlost je klíčová, obzvlášť u dynamických formátů na sociální sítě. Cut page nám slouží pro bleskovou selekci těch nejlepších záběrů z natáčení a tvorbu hrubého sestřihu (rough cut). Díky zjednodušenému rozhraní a chytrým nástrojům tu dokážeme okamžitě oddělit zrno od plev a postavit pevnou základní kostru vašeho videa.',
-    color: 'text-teal-400',
-    dot: 'from-teal-400 to-teal-600 shadow-teal-500/40',
-  },
-  {
-    icon: FilmIcon,
-    name: 'Edit',
-    subtitle: 'Rytmus, preciznost a dokonalý storytelling',
-    desc: 'Srdce celé naší postprodukce. Zde dáváme hrubému sestřihu finální rytmus a strukturu. Pracujeme s nejpokročilejšími nástroji pro nelineární střih. Ať už skládáme rychlé formáty, nebo rozsáhlé promo video, v Edit page tvoříme ucelený příběh, který udrží divákovu pozornost od první do poslední vteřiny.',
+    icon: ClipboardDocumentListIcon,
+    name: 'Příprava',
+    subtitle: 'Natáčecí den nikdo neimprovizuje',
+    desc: 'Připravíme scénář a harmonogram natáčení a pošleme vám je ke schválení. Víte, kdo a kdy bude na place a co od vás budeme potřebovat.',
     color: 'text-purple-400',
     dot: 'from-purple-400 to-purple-600 shadow-purple-500/40',
   },
   {
-    icon: SparklesIcon,
-    name: 'Fusion',
-    subtitle: 'Pokročilé VFX a motion grafika bez hranic',
-    desc: 'Místo, kde posouváme realitu. Fusion je náš nástroj pro tvorbu špičkových vizuálních efektů, složitých animací a kompozic přímo uvnitř videa. Od precizního odstraňování nechtěných objektů přes pokročilé trackování až po komplexní holografické efekty – přesně tady vznikají vizuály, které diváky posadí do židle a dodají videu moderní drive.',
-    color: 'text-violet-400',
-    dot: 'from-violet-400 to-violet-600 shadow-violet-500/40',
+    icon: VideoCameraIcon,
+    name: 'Natáčení',
+    subtitle: 'Kamera i dron s sebou',
+    desc: 'Přijedeme za vámi s vlastní technikou — pozemní záběry i letecké z dronu. Natáčení vedeme tak, aby co nejméně zdrželo váš provoz.',
+    color: 'text-purple-300',
+    dot: 'from-purple-300 to-purple-500 shadow-purple-400/40',
   },
   {
-    icon: SwatchIcon,
-    name: 'Color',
-    subtitle: 'Filmový look a atmosféra, která prodává',
-    desc: 'Nejsilnější nástroj pro barvení na světě, který standardně využívají i hollywoodská studia. V Color page neděláme jen základní úpravu jasu a kontrastu; tvoříme vizuální identitu vašeho videa. Vytáhneme z každého pixelu maximum, sjednotíme tóny a dodáme záběrům hloubku a prémiový „look“, díky kterému vaše značka okamžitě vynikne.',
+    icon: ScissorsIcon,
+    name: 'Střih a postprodukce',
+    subtitle: 'Náhled ke schválení',
+    desc: 'Střih, barvy, zvuk, titulky a grafika. Pošleme vám náhled, vy napíšete připomínky a my je zapracujeme — jedno kolo úprav je vždy v ceně.',
     color: 'text-pink-400',
     dot: 'from-pink-400 to-pink-600 shadow-pink-500/40',
   },
   {
-    icon: SpeakerWaveIcon,
-    name: 'Fairlight',
-    subtitle: 'Křišťálově čistý zvuk a profi sound design',
-    desc: 'Dokonalé video tvoří z 50 % zvuk. Fairlight nám poskytuje plnohodnotné zvukové studio přímo v projektu. Čistíme zde nechtěné ruchy z mikrofonů, precizně mícháme mluvené slovo a tvoříme úderný sound design na míru. Každý obrazový střih tak podpoříme zvukovými efekty, které dají videu tu správnou dynamiku a emoci.',
-    color: 'text-rose-400',
-    dot: 'from-rose-400 to-rose-600 shadow-rose-500/40',
-  },
-  {
     icon: RocketLaunchIcon,
-    name: 'Deliver',
-    subtitle: 'Finální export v nejvyšší kvalitě',
-    desc: 'Poslední krok, než video zamíří k vám. V Deliver page pečlivě kontrolujeme veškeré parametry a renderujeme finální výstup přesně na míru vašim potřebám. Ať už potřebujete vysoce kvalitní master soubor, komprimované video pro web, nebo specifické vertikální formáty pro sociální sítě, zaručíme bezchybný export připravený k okamžitému zveřejnění.',
+    name: 'Předání',
+    subtitle: 'Ve všech formátech, které potřebujete',
+    desc: 'Hotová videa odevzdáme v domluveném termínu — širokou verzi na web i vertikální na Reels, TikTok a Shorts. Připravené k okamžitému zveřejnění.',
     color: 'text-pink-300',
     dot: 'from-pink-300 to-pink-500 shadow-pink-400/40',
   },
@@ -103,7 +84,7 @@ export const AboutPage = () => {
     <>
       <SEO
         title="O nás"
-        description="AsperroStudio – sehraný tříčlenný tým videotvůrců. Kompletní videoprodukce od natáčení po postprodukci v DaVinci Resolve Studio."
+        description="AsperroStudio – tříčlenný tým videotvůrců z Plzně. Kompletní videoprodukce od konzultace a natáčení po střih a předání v domluveném termínu."
       />
       <div className="min-h-screen bg-dark text-white pt-28 pb-20">
         <AnimatedBackground />
@@ -215,9 +196,9 @@ export const AboutPage = () => {
               prodával.
             </p>
             <p>
-              Neschováváme se za korporátní fráze. Zakládáme si na moderním
-              vizuálu, osobním přístupu, spolehlivosti a energii, kterou dáváme
-              do každého záběru.
+              Mluvíme lidsky a bez frází. Zakládáme si na moderním vizuálu,
+              osobním přístupu, spolehlivosti a energii, kterou dáváme do
+              každého záběru.
             </p>
             <p className="font-semibold text-white">
               Jsme AsperroStudio. Tvoříme obsah, který má drive.
@@ -252,51 +233,17 @@ export const AboutPage = () => {
             </p>
           </motion.div>
 
-          {/* ===== Hollywoodský standard ===== */}
-          <motion.div
-            className="max-w-3xl mx-auto rounded-3xl bg-white/5 border border-white/10 p-7 md:p-10 mb-20"
-            {...fadeUp}
-          >
-            <div className="flex items-center gap-4 mb-4">
-              <div className="w-12 h-12 shrink-0 flex items-center justify-center rounded-xl bg-gradient-to-br from-pink-400 to-pink-600 text-white shadow-lg shadow-pink-500/25">
-                <ComputerDesktopIcon className="w-6 h-6" />
-              </div>
-              <div>
-                <h2 className="text-2xl md:text-3xl font-bold font-display">
-                  V čem tvoříme?
-                </h2>
-                <p className="text-pink-400 font-medium">Hollywoodský standard.</p>
-              </div>
-            </div>
-            <div className="text-gray-200 text-base md:text-lg leading-relaxed space-y-4">
-              <p>
-                Celá postprodukce v AsperroStudiu běží na DaVinci Resolve
-                Studio. Není to jen střihačský program – je to nejvýkonnější
-                ekosystém na trhu, který tvoří standard i u těch největších
-                filmových trháků.
-              </p>
-              <p>
-                Tento software nám dává obrovskou technologickou výhodu.
-                Umožňuje našemu tříčlennému týmu pracovat na projektu současně,
-                zrychlovat rutinní procesy pomocí vlastních automatizačních
-                skriptů a nedělat absolutně žádné kompromisy v kvalitě. Celou
-                postprodukci tak držíme pod jednou střechou.
-              </p>
-              <p>
-                Abychom z vašich záběrů vytáhli naprosté maximum, prochází u
-                nás video těmito specializovanými sekcemi:
-              </p>
-            </div>
-          </motion.div>
-
-          {/* ===== Had: DaVinci Resolve sekce ===== */}
+          {/* ===== Jak pracujeme ===== */}
           <motion.div className="text-center max-w-2xl mx-auto mb-14" {...fadeUp}>
-            <h2 className="text-xl sm:text-2xl md:text-3xl font-bold font-display md:whitespace-nowrap">
-              A co DaVinci Resolve Studio{' '}
+            <h2 className="text-3xl md:text-4xl font-bold font-display mb-4">
+              Jak{' '}
               <span className="bg-gradient-to-r from-cyan-400 via-pink-500 to-cyan-400 bg-clip-text text-transparent bg-[length:200%_auto] animate-gradient">
-                vlastně umí?
+                pracujeme
               </span>
             </h2>
+            <p className="text-gray-400">
+              Šest kroků od prvního hovoru k hotovému videu. U každého víte, co se děje a co bude dál.
+            </p>
           </motion.div>
 
           {/* Zakroucený had – vlnovka s kartami střídavě po stranách */}
@@ -317,10 +264,9 @@ export const AboutPage = () => {
               </defs>
               <path
                 d="M 50 0
-                   C 85 6, 85 19, 50 25
-                   C 15 31, 15 44, 50 50
-                   C 85 56, 85 69, 50 75
-                   C 15 81, 15 94, 50 100"
+                   C 85 8, 85 25.3, 50 33.3
+                   C 15 41.3, 15 58.6, 50 66.6
+                   C 85 74.6, 85 92, 50 100"
                 fill="none"
                 stroke="url(#waveGradient)"
                 strokeWidth="0.5"
@@ -338,7 +284,7 @@ export const AboutPage = () => {
             />
 
             <ol className="relative space-y-10 md:space-y-0">
-              {DAVINCI_PAGES.map((page, index) => {
+              {STEPS.map((page, index) => {
                 const Icon = page.icon;
                 const isLeft = index % 2 === 0;
                 return (
@@ -386,6 +332,29 @@ export const AboutPage = () => {
               })}
             </ol>
           </div>
+
+          {/* ===== Slib termínu ===== */}
+          <motion.div
+            className="max-w-3xl mx-auto rounded-3xl bg-white/5 border border-white/10 p-7 md:p-10 mt-20"
+            {...fadeUp}
+          >
+            <div className="flex items-center gap-4 mb-4">
+              <div className="w-12 h-12 shrink-0 flex items-center justify-center rounded-xl bg-gradient-to-br from-pink-400 to-pink-600 text-white shadow-lg shadow-pink-500/25">
+                <CalendarDaysIcon className="w-6 h-6" />
+              </div>
+              <div>
+                <h2 className="text-2xl md:text-3xl font-bold font-display">
+                  Termín, na který se dá spolehnout
+                </h2>
+                <p className="text-pink-400 font-medium">Co slíbíme v nabídce, to platí</p>
+              </div>
+            </div>
+            <p className="text-gray-200 text-base md:text-lg leading-relaxed">
+              Datum odevzdání domluvíme hned na začátku a napíšeme ho do nabídky.
+              Kdyby se cokoliv měnilo — počasí na natáčení s dronem, posun na vaší
+              straně — ozveme se vám sami a dřív, než byste se museli ptát.
+            </p>
+          </motion.div>
 
           {/* ===== CTA ===== */}
           <motion.div className="text-center mt-20" {...fadeUp}>

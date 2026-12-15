@@ -8,6 +8,7 @@ import { PageBadge } from '../components/common/PageBadge';
 import { Button } from '../components/common/Button';
 import { CONTACT_INFO, SOCIAL_LINKS, telHref } from '../utils/constants';
 import { useContactForm } from '../hooks/useContactForm';
+import { services } from '../data/services';
 import { SEO } from '../components/common/SEO';
 
 // Odkaz na klientský brief (Google Forms) – při změně dotazníku stačí
@@ -26,7 +27,7 @@ const BUDGETS = [
 ];
 
 export const KontaktPage = () => {
-  const { formData, formState, handleChange, handleSubmit, setMessage, setBudget, prefillContact } = useContactForm();
+  const { formData, formState, handleChange, handleSubmit, setMessage, setBudget, toggleService, prefillContact } = useContactForm();
 
   // Předvyplnění zprávy z cenové kalkulačky (/cenik)
   const location = useLocation();
@@ -227,6 +228,33 @@ export const KontaktPage = () => {
                     placeholder="+420 XXX XXX XXX"
                   />
                 </div>
+
+                <fieldset>
+                  <legend className="block text-sm font-medium text-gray-300 mb-2">
+                    S čím vám můžeme pomoct? <span className="text-gray-500 font-normal">(můžete vybrat víc)</span>
+                  </legend>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {services.map((s) => {
+                      const on = formData.services.includes(s.id);
+                      return (
+                        <button
+                          key={s.id}
+                          type="button"
+                          aria-pressed={on}
+                          onClick={() => toggleService(s.id)}
+                          className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium border text-left transition-colors ${
+                            on
+                              ? 'bg-brand text-white border-transparent shadow-lg shadow-pink-500/20'
+                              : 'contact-input text-gray-300 hover:text-white hover:border-cyan-400/60'
+                          }`}
+                        >
+                          <s.icon className="w-5 h-5 shrink-0" aria-hidden="true" />
+                          {s.title}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </fieldset>
 
                 <fieldset>
                   <legend className="block text-sm font-medium text-gray-300 mb-2">

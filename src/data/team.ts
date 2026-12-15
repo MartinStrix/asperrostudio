@@ -38,8 +38,8 @@ export const teamMembers: TeamMember[] = [
   {
     id: 'martin-polacek',
     name: 'Martin Poláček',
-    role: 'Founder · Kameraman · Editor · Web designer · AI workflow',
-    bio: 'Ahoj, jmenuji se Martin. Pocházím z Plzeňského kraje a v současné době působím přímo v Plzni. Už řadu let se naplno věnuji grafickému designu a video editu pod hlavičkou AsperroStudio. Vzhledem k tomu, že do mé kompetence spadá i samotné natáčení, není pro mě problém za zajímavým projektem s kamerou nebo dronem vycestovat v podstatě kamkoliv.',
+    role: 'Zakladatel · Kamera & střih',
+    bio: 'Jsem Martin, zakladatel AsperroStudia z Plzně. Řadu let se věnuji střihu videa a grafickému designu a natáčím sám — s kamerou i dronem. Od první konzultace po předání jsem pro klienty jedním kontaktem a za zajímavým projektem vyrazím prakticky kamkoliv. Navazuji i webem a AI automatizacemi, aby video mělo kam přivést zákazníky.',
     photo: '/team/martin.jpg',
     accent: 'cyan',
     instagram: 'https://www.instagram.com/martinpollacek/',
@@ -66,17 +66,17 @@ export const teamMembers: TeamMember[] = [
     id: 'eva-havrdova',
     name: 'Eva Havrdová',
     role: 'Editorka',
-    bio: 'Ahoj, jmenuji se Evča. Působím v Plzni pod AsperroStudiem. Jsem editorka videí a nejvíce mě baví vytvářet videa pro udržení pozornosti.',
+    bio: 'Jsem Eva, editorka v AsperroStudiu v Plzni. Specializuji se na videa, která udrží pozornost — od YouTube přes krátké formáty pro TikTok a Instagram až po delší videa a podcasty.',
     photo: null,
     accent: 'pink',
     story: [
       {
         title: 'Edit a můj styl',
-        text: 'Vytvářím videa, která umí udržet diváky v napětí, jsou kreativní, zábavná a posunou váš obsah na vyšší úroveň. Vynikám v porozumění platformě YouTube, jejím algoritmům a nejnovějším trendům. Ráda ale vytvářím i jiné typy videí — shorty na TikTok a Instagram i long form videa a podcasty. Edituji v DaVinci Resolve už rok; vytvořím hrubý střih, ale také 3D objekty ve Fusionu. Stále se učím novým věcem, proto přijmu jakoukoliv kritiku a ráda vám vyjdu vstříc k vaší úplné spokojenosti.',
+        text: 'Stavím střih tak, aby divák vydržel až do konce: tempo, napětí a silný začátek. Rozumím platformě YouTube, jejím algoritmům a aktuálním trendům a stejně dobře připravím shorty pro TikTok a Instagram, delší videa i podcasty. Pracuji v DaVinci Resolve — od hrubého střihu po 3D prvky ve Fusionu. Zpětnou vazbu beru jako součást práce: video ladíme, dokud nesedí přesně tak, jak má.',
       },
       {
-        title: 'Osobní život',
-        text: 'V osobním životě se ráda učím novým věcem, především v oblasti sportu a pohybu. Pravidelně chodím do fitka a věnuji se pole dance, které mě baví svou kombinací síly, elegance a disciplíny — celkově mám ráda aktivní životní styl. Kromě toho se starám o dvě chlupaté koule, které mi dělají společnost a přinášejí do každodenního života radost. Ve volném čase také velmi ráda cestuji, poznávám nová místa a kultury a sbírám nové zážitky i inspiraci.',
+        title: 'Mimo střih',
+        text: 'Mám ráda aktivní životní styl a cestování. Nová místa a kultury jsou pro mě největším zdrojem inspirace, kterou si pak beru zpátky do práce.',
       },
     ],
     instagram: 'https://www.instagram.com/asperro.studio', // ← nahraď Eviným IG
@@ -91,21 +91,21 @@ export const teamMembers: TeamMember[] = [
     id: 'vaclav-ivanco',
     name: 'Václav Ivančo',
     role: 'Editor',
-    bio: 'Ahoj, jsem Václav. Pocházím ze Středočeského kraje, kousek od Prahy, a v AsperroStudiu se věnuju střihu videí — s důrazem na to, jak dnešní práci s obrazem umí posunout AI. Nejsem člověk jednoho stylu — baví mě editovat prostě všechno a v každém projektu hledám rovnováhu mezi pečlivostí a rychlostí.',
+    bio: 'Jsem Václav, editor v AsperroStudiu. Pocházím ze Středočeského kraje, kousek od Prahy, a věnuji se střihu videí s důrazem na to, jak dnešní práci s obrazem posouvá AI. Nejsem editor jednoho stylu — v každém projektu hledám rovnováhu mezi pečlivostí a rychlostí.',
     photo: null,
     accent: 'purple',
     story: [
       {
         title: 'Jak jsem se do toho dostal',
-        text: 'Ke střihu mě přivedl Martin — ukázal mi, o co v tom jde, a chytlo mě to natolik, že jsem se do toho pustil naplno. Naučil jsem se pracovat v DaVinci Resolve a od té doby se v něm zdokonaluju dál. Jsem součástí komunity The 1%.',
+        text: 'Ke střihu mě přivedl Martin. Ukázal mi, o co v něm jde, a mě to chytlo natolik, že jsem se mu začal věnovat naplno. Pracuji v DaVinci Resolve a dál se v něm zdokonaluji. Jsem součástí komunity The 1%.',
       },
       {
         title: 'AI jako součást řemesla',
-        text: 'AI beru jako přirozenou součást dnešní postprodukce, ne jako zkratku. Obor se v téhle oblasti posouvá extrémně rychle, a tak i teď aktivně makám na tom, abych v AI workflow držel krok — vždycky je co objevovat a co se naučit nového.',
+        text: 'AI beru jako přirozenou součást dnešní postprodukce, ne jako zkratku. Obor se v této oblasti posouvá extrémně rychle, proto se průběžně vzdělávám, abych s ním držel krok — klientům to přináší rychlejší cestu k výsledku.',
       },
       {
-        title: 'Kam to směřuji',
-        text: 'Mám v tomhle oboru velké ambice. Nechci zůstat u drobných zakázek — cílím na to, abych si časem troufl i na fakt velké projekty, které mě posunou dál jako editora i jako kreativce.',
+        title: 'Jak pracuji',
+        text: 'Baví mě náročnější zadání, kde se potká kreativita, technika a AI. Ke každé zakázce přistupuji tak, aby výsledek obstál vedle práce velkých produkcí — a aby byl hotový v termínu, na kterém jsme se domluvili.',
       },
     ],
     instagram: 'https://www.instagram.com/asperro.studio', // ← nahraď Václavovým IG

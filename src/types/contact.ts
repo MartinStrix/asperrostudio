@@ -3,6 +3,7 @@ export interface ContactFormData {
   email: string;
   phone: string;
   budget: string;
+  services: string[]; // zkratky služeb z src/data/services.ts
   message: string;
   _honeypot?: string;
 }

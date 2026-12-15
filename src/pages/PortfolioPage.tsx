@@ -1,65 +1,21 @@
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import {
-  ArrowRightIcon,
-  FilmIcon,
-  UserIcon,
-  BuildingOfficeIcon,
-  HeartIcon,
-  VideoCameraIcon,
-  CalendarIcon,
-  ShareIcon,
-} from '@heroicons/react/24/outline';
+import { ArrowRightIcon, FilmIcon, UserIcon } from '@heroicons/react/24/outline';
 import { Container } from '../components/common/Container';
 import { AnimatedBackground } from '../components/common/AnimatedBackground';
 import { SEO } from '../components/common/SEO';
 import { PageBadge } from '../components/common/PageBadge';
 import { teamMembers } from '../data/team';
+import { services } from '../data/services';
 
 // ============================================================
 //  PORTFOLIO – přehled editorů, proklik na jejich videa
 // ============================================================
 
-const services = [
-  {
-    icon: <FilmIcon className="w-6 h-6" />,
-    title: 'Reklamní spoty',
-    description: 'Profesionální reklamní videa pro televizní a online kampaně, která zaujmou a prodávají.',
-    accent: 'cyan',
-  },
-  {
-    icon: <BuildingOfficeIcon className="w-6 h-6" />,
-    title: 'Firemní videa',
-    description: 'Prezentační a školicí videa pro vaši firmu. Představte svůj tým a služby profesionálně.',
-    accent: 'purple',
-  },
-  {
-    icon: <HeartIcon className="w-6 h-6" />,
-    title: 'Svatební video',
-    description: 'Zachytíme váš nejkrásnější den v životě. Vzpomínky, které vydrží navždy.',
-    accent: 'pink',
-  },
-  {
-    icon: <VideoCameraIcon className="w-6 h-6" />,
-    title: 'Dokumenty',
-    description: 'Dokumentární filmy a reportáže. Příběhy, které stojí za vyprávění.',
-    accent: 'pink',
-  },
-  {
-    icon: <CalendarIcon className="w-6 h-6" />,
-    title: 'Eventová videa',
-    description: 'Záznamy z konferencí, koncertů a firemních akcí v nejvyšší kvalitě.',
-    accent: 'purple',
-  },
-  {
-    icon: <ShareIcon className="w-6 h-6" />,
-    title: 'Sociální sítě',
-    description: 'Krátká videa optimalizovaná pro Instagram, TikTok a YouTube Shorts.',
-    accent: 'cyan',
-  },
-];
+// Služby se berou ze společného seznamu (src/data/services.ts) – stejné jako na hlavní stránce
 
-// Styl "nodů" jako ve Fusion page DaVinci Resolve
+
+// Styl karet služeb propojených „kabely“
 const nodeStyles = {
   cyan: {
     node: 'border-cyan-400/60 hover:border-cyan-300 shadow-cyan-500/15 hover:shadow-cyan-500/30',
@@ -244,7 +200,7 @@ export const PortfolioPage = () => {
                 </span>
               </h2>
               <p className="text-gray-300 max-w-2xl mx-auto">
-                Co všechno umíme natočit a zpracovat — propojené jako nody ve Fusion.
+                Čtyři služby, které na sebe navazují — od natáčení po web, který z videa udělá poptávky.
               </p>
             </motion.div>
 
@@ -255,21 +211,21 @@ export const PortfolioPage = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
               >
-                <MiniNode label="MediaIn" accent="cyan" />
+                <MiniNode label="Vaše zadání" accent="cyan" />
               </motion.div>
               <NodeWire vertical />
 
               {/* Dvě řady nodů */}
-              {[services.slice(0, 3), services.slice(3, 6)].map((row, rowIndex) => (
+              {[services.slice(0, 2), services.slice(2, 4)].map((row, rowIndex) => (
                 <div key={rowIndex} className="contents">
                   <div className="flex flex-col md:flex-row items-center md:items-stretch justify-center w-full">
                     {row.map((service, index) => {
-                      const accent = nodeStyles[service.accent as keyof typeof nodeStyles];
+                      const accent = nodeStyles[service.accent];
                       return (
                         <div key={service.title} className="contents">
                           {index > 0 && <NodeWire />}
                           <motion.div
-                            className={`relative w-full max-w-sm md:w-72 rounded-xl bg-dark-100/80 backdrop-blur border-2 ${accent.node} p-5 shadow-lg transition-all duration-300`}
+                            className={`relative w-full max-w-sm md:w-80 rounded-xl bg-dark-100/80 backdrop-blur border-2 ${accent.node} p-5 shadow-lg transition-all duration-300`}
                             initial={{ opacity: 0, y: 20 }}
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true, margin: '-40px' }}
@@ -287,7 +243,7 @@ export const PortfolioPage = () => {
                               <div
                                 className={`w-9 h-9 shrink-0 rounded-lg bg-gradient-to-br ${accent.iconBox} flex items-center justify-center text-white`}
                               >
-                                {service.icon}
+                                <service.icon className="w-6 h-6" />
                               </div>
                               <h3 className="font-bold font-display">{service.title}</h3>
                             </div>
@@ -317,7 +273,7 @@ export const PortfolioPage = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
               >
-                <MiniNode label="MediaOut" accent="pink" />
+                <MiniNode label="Hotový výstup" accent="pink" />
               </motion.div>
             </div>
           </Container>

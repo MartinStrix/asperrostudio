@@ -19,6 +19,8 @@ import { Resend } from 'resend';
  *  POST /api/admin?action=logout             → odhlásí
  *  GET  /api/admin?action=data&since=<v>     → společná data dashboardu (jen přihlášený)
  *  POST /api/admin?action=save  { v, data }  → uloží společná data (jen role správce)
+ *  GET  /api/admin?action=backups            → seznam záloh (denní 30 dní, měsíční 13 měsíců)
+ *  GET  /api/admin?action=backup&id=den:2026-12-15 | mesic:2026-11 → obsah jedné zálohy
  *  GET  /api/admin?action=push-key           → veřejný klíč pro upozornění na telefon
  *  POST /api/admin?action=push-sub   { sub, label } → zapne upozornění na tomto zařízení
  *  POST /api/admin?action=push-unsub { endpoint }   → vypne je
@@ -53,6 +55,7 @@ const DATA_KEY = 'adm:data';            // společná data dashboardu (JSON)
 const DATA_VER = 'adm:data:v';          // číslo verze – hlídá souběžné úpravy
 const DATA_MAX_BYTES = 900_000;         // rezerva pod limitem jednoho požadavku Upstash
 const SNAP_TTL_S = 30 * 86400;          // denní zálohy se drží 30 dní
+const MONTH_TTL_S = 400 * 86400;        // měsíční zálohy (poslední stav měsíce) se drží 13 měsíců
 
 type User = { u: string; e?: string; n: string; v?: string; h: string };
 type Challenge = { u: string; h: string; t: number; r: number; at: number; m?: number };
@@ -587,15 +590,49 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         "redis.call('SET', KEYS[1], ARGV[2]) " +
         "redis.call('SET', KEYS[2], n) " +
         "redis.call('SET', KEYS[3], ARGV[2], 'EX', ARGV[3]) " +
+        "redis.call('SET', KEYS[4], ARGV[2], 'EX', ARGV[4]) " +
         "return {1, n}";
       const day = new Date().toISOString().slice(0, 10);
-      const r = (await redis(['EVAL', script, 3, DATA_KEY, DATA_VER, `adm:data:snap:${day}`, base, payload, SNAP_TTL_S])) as [number, string];
+      const r = (await redis(['EVAL', script, 4, DATA_KEY, DATA_VER, `adm:data:snap:${day}`, `adm:data:month:${day.slice(0, 7)}`, base, payload, SNAP_TTL_S, MONTH_TTL_S])) as [number, string];
       if (Number(r[0]) !== 1) {
         const raw = (await redis(['GET', DATA_KEY])) as string | null;
         return json(res, 409, { ok: false, conflict: true, v: Number(r[1]), data: raw ? JSON.parse(raw) : null,
           error: 'Mezitím uložil změny někdo jiný.' });
       }
       return json(res, 200, { ok: true, v: Number(r[1]) });
+    } catch {
+      return json(res, 503, { ok: false, error: 'Databáze teď neodpovídá. Zkus to prosím za chvíli.' });
+    }
+  }
+
+  // ---------- zálohy (jen čtení; obnovení = běžné uložení z dashboardu) ----------
+  if (action === 'backups' || action === 'backup') {
+    const me = currentUser(req);
+    if (!me) return json(res, 401, { ok: false, auth: false, error: 'Přihlášení vypršelo. Přihlas se prosím znovu.' });
+    if (!kv()) return json(res, 503, { ok: false, error: 'Chybí databáze (Upstash Redis).' });
+    try {
+      if (action === 'backups') {
+        const keys: string[] = [];
+        for (const pat of ['adm:data:snap:*', 'adm:data:month:*']) {
+          let cur = '0';
+          for (let i = 0; i < 20; i++) {
+            const r = (await redis(['SCAN', cur, 'MATCH', pat, 'COUNT', 200])) as [string, string[]];
+            keys.push(...(r[1] || []));
+            cur = String(r[0]);
+            if (cur === '0') break;
+          }
+        }
+        const list = keys
+          .map((k) => (k.startsWith('adm:data:snap:') ? { id: 'den:' + k.slice(14), t: 'den', d: k.slice(14) } : { id: 'mesic:' + k.slice(15), t: 'mesic', d: k.slice(15) }))
+          .filter((x) => /^\d{4}-\d{2}(-\d{2})?$/.test(x.d))
+          .sort((a, b) => b.d.localeCompare(a.d));
+        return json(res, 200, { ok: true, list });
+      }
+      const m = /^(den|mesic):(\d{4}-\d{2}(?:-\d{2})?)$/.exec(q('id'));
+      if (!m || (m[1] === 'den') !== (m[2].length === 10)) return json(res, 400, { ok: false, error: 'Neplatná záloha.' });
+      const raw = (await redis(['GET', (m[1] === 'den' ? 'adm:data:snap:' : 'adm:data:month:') + m[2]])) as string | null;
+      if (!raw) return json(res, 404, { ok: false, error: 'Záloha už neexistuje.' });
+      return json(res, 200, { ok: true, data: JSON.parse(raw) });
     } catch {
       return json(res, 503, { ok: false, error: 'Databáze teď neodpovídá. Zkus to prosím za chvíli.' });
     }
