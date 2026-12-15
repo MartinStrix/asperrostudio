@@ -88,6 +88,10 @@ export const PrivacyPage = () => {
                 </li>
               </ul>
               <p>Údaje nepoužíváme k reklamě a nikomu je neprodáváme.</p>
+              <p>
+                Pokud po odeslání poptávky vyplníte i nepovinný brief (formulář Google Forms), zpracujeme
+                údaje z něj stejně a ze stejného důvodu – k přípravě nabídky a projektu.
+              </p>
             </Section>
 
             <Section title="Jak dlouho údaje uchováváme">
@@ -105,6 +109,8 @@ export const PrivacyPage = () => {
                 <li><b>Vercel</b> – hosting webu,</li>
                 <li><b>Resend</b> – doručení zprávy z formuláře do naší e-mailové schránky,</li>
                 <li><b>Google (Gmail)</b> – naše e-mailová schránka,</li>
+                <li><b>Google Disk</b> – archiv dokladů (faktury, nabídky) a předávání hotových videí,</li>
+                <li><b>Google Forms</b> – nepovinný dotazník (brief) k projektu, pokud ho po odeslání poptávky vyplníte,</li>
                 <li><b>Upstash</b> – zabezpečená databáze našeho interního systému.</li>
               </ul>
               <p>
@@ -123,7 +129,7 @@ export const PrivacyPage = () => {
               </p>
             </Section>
 
-            <p className="text-sm text-gray-500">Poslední aktualizace: prosinec 2026</p>
+            <p className="text-sm text-gray-500">Poslední aktualizace: 15. prosince 2026</p>
           </motion.div>
         </Container>
       </div>

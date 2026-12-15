@@ -380,6 +380,21 @@ async function gdCall(url: string, body: Record<string, unknown>, ms = 25000): P
     return { ok: false, error: e instanceof Error && e.name === 'AbortError' ? 'Google Disk neodpověděl včas.' : 'Google Disk není dostupný.' };
   } finally { clearTimeout(t); }
 }
+/** Volání skriptu s aktuálním klíčem. Když skript už má nový klíč (nasazený, ale neověřený v dashboardu),
+ *  zkusí to s ním a server se na něj rovnou přepne – nahrávání se tak nikdy nezasekne. */
+async function gdSend(kvc: KvFn, gd: GDrive, body: Record<string, unknown>, ms?: number): Promise<Record<string, unknown>> {
+  const r = await gdCall(gd.url!, { ...body, secret: gd.secret }, ms);
+  if (r.ok || r.error !== 'bad secret' || !gd.next) return r;
+  const next = gd.next;
+  const r2 = await gdCall(gd.url!, { ...body, secret: next }, ms);
+  if (r2.ok) {
+    const fresh = await gdGet(kvc);
+    if (fresh.next === next) await kvc(['SET', GD_KEY, JSON.stringify({ ...fresh, secret: next, next: undefined })]);
+    gd.secret = next;
+    delete gd.next;
+  }
+  return r2;
+}
 const CZ_MONTHS = ['leden', 'únor', 'březen', 'duben', 'květen', 'červen', 'červenec', 'srpen', 'září', 'říjen', 'listopad', 'prosinec'];
 /** „2027“, 1 → ['2027', '01 – leden 2027'] (čísla na začátku, ať se měsíce řadí správně) */
 const gdMonthPath = (year: string, month: number) => [year, `${String(month).padStart(2, '0')} – ${CZ_MONTHS[month - 1]} ${year}`];
@@ -670,7 +685,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       try {
         const gd = await gdGet(redis);
         if (gd.url && gd.secret && (await redis(['SET', 'adm:gdrive:day', day, 'NX', 'EX', 90000])) === 'OK') {
-          const up = await gdCall(gd.url, { secret: gd.secret, path: ['Zálohy dashboardu', ...gdMonthPath(day.slice(0, 4), Number(day.slice(5, 7)))], name: `asperro-zaloha-${day}.json`, mime: 'application/json', b64: Buffer.from(payload).toString('base64') }, 8000);
+          const up = await gdSend(redis, gd, { path: ['Zálohy dashboardu', ...gdMonthPath(day.slice(0, 4), Number(day.slice(5, 7)))], name: `asperro-zaloha-${day}.json`, mime: 'application/json', b64: Buffer.from(payload).toString('base64') }, 8000);
           if (!up.ok) await redis(['DEL', 'adm:gdrive:day']);
         }
       } catch { /* záloha na Disk není nutná pro uložení */ }
@@ -774,14 +789,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         if (!gd.url || !gd.secret) return json(res, 409, { ok: false, off: true, error: 'Google Disk není připojený.' });
         let v = gd.v || 1;
         if (v < GD_SCRIPT_V) {
-          const ping = await gdCall(gd.url, { secret: gd.secret, ping: true });
+          const ping = await gdSend(redis, gd, { ping: true });
           v = Number(ping.v) || 1;
           if (v >= GD_SCRIPT_V) await redis(['SET', GD_KEY, JSON.stringify({ ...gd, v })]);
         }
         if (v < GD_SCRIPT_V) return json(res, 409, { ok: false, update: true, error: `Na Disku je starší verze skriptu. ${own ? 'V Nastavení → Google Disk' : 'Správce musí v Nastavení → Google Disk'} klikni na „Aktualizovat skript“.` });
         const clean = (x: unknown, def: string) => String(x ?? '').replace(/[\\/\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || def;
         const id = /^[\w-]{10,100}$/.test(String(body.id ?? '')) ? String(body.id) : '';
-        const r = await gdCall(gd.url, { secret: gd.secret, op: 'folder', path: [clean(body.client, 'Bez klienta'), clean(body.project, 'Projekt'), 'Hotová videa'], id, share: body.share === true });
+        const r = await gdSend(redis, gd, { op: 'folder', path: [clean(body.client, 'Bez klienta'), clean(body.project, 'Projekt'), 'Hotová videa'], id, share: body.share === true });
         if (!r.ok) return json(res, 502, { ok: false, error: String(r.error || 'Složku se nepodařilo připravit.') });
         return json(res, 200, { ok: true, id: r.id, url: r.url, shared: !!r.shared, files: Array.isArray(r.files) ? r.files.slice(0, 50) : [] });
       }
@@ -801,7 +816,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         // když stejný soubor zrovna nahrává někdo jiný z týmu, nebudeme ho posílat dvakrát
         const lock = String(body.lock ?? '').slice(0, 80);
         if (lock && (await redis(['SET', `adm:gdrive:lock:${lock}`, '1', 'NX', 'EX', 120])) !== 'OK') return json(res, 200, { ok: true, skipped: true });
-        const up = await gdCall(gd.url, { secret: gd.secret, path: [kind, ...gdMonthPath(year, month)], name, mime: 'application/pdf', b64 });
+        const up = await gdSend(redis, gd, { path: [kind, ...gdMonthPath(year, month)], name, mime: 'application/pdf', b64 });
         if (!up.ok) {
           if (lock) await redis(['DEL', `adm:gdrive:lock:${lock}`]);
           return json(res, 502, { ok: false, error: String(up.error || 'Nahrání se nepovedlo.') });

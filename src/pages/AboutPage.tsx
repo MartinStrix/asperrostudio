@@ -261,10 +261,10 @@ export const AboutPage = () => {
             {/* Svislá čára pro mobil */}
             <div
               aria-hidden="true"
-              className="absolute left-6 top-0 bottom-0 w-px bg-brand-b opacity-60 md:hidden"
+              className="absolute left-5 top-2 bottom-2 w-px bg-brand-b opacity-60 md:hidden"
             />
 
-            <ol className="relative space-y-10 md:space-y-0">
+            <ol className="relative space-y-6 md:space-y-0">
               {STEPS.map((page, index) => {
                 const Icon = page.icon;
                 const isLeft = index % 2 === 0;
@@ -279,24 +279,26 @@ export const AboutPage = () => {
                     viewport={{ once: true, margin: '-60px' }}
                     transition={{ duration: 0.55 }}
                   >
-                    {/* Bod na čáře – jen mobil */}
+                    {/* Mobil: ikona sedí přímo na svislé čáře */}
                     <div
                       aria-hidden="true"
-                      className={`absolute left-6 top-8 -translate-x-1/2 w-4 h-4 rounded-full bg-gradient-to-br ${page.dot} shadow-lg ring-4 ring-dark md:hidden`}
-                    />
+                      className={`absolute left-5 top-5 -translate-x-1/2 w-10 h-10 rounded-xl rotate-45 bg-gradient-to-br ${page.dot} shadow-lg ring-4 ring-dark flex items-center justify-center md:hidden`}
+                    >
+                      <Icon className="w-5 h-5 -rotate-45 text-white" />
+                    </div>
 
                     <div
-                      className={`ml-14 md:ml-0 relative rounded-3xl bg-dark-50/80 backdrop-blur border border-white/10 hover:border-white/25 transition-colors p-6 md:p-7 pt-10 md:pt-12 text-center`}
+                      className={`ml-12 md:ml-0 relative rounded-3xl bg-dark-50/80 backdrop-blur border border-white/10 hover:border-white/25 transition-colors p-5 md:p-7 md:pt-12 text-left md:text-center`}
                     >
-                      {/* Ikona v bublině přesahující kartu */}
+                      {/* Počítač: ikona v bublině přesahující kartu */}
                       <div
-                        className={`absolute -top-6 left-1/2 -translate-x-1/2 w-12 h-12 rounded-2xl rotate-45 bg-gradient-to-br ${page.dot} shadow-lg flex items-center justify-center`}
+                        className={`hidden md:flex absolute -top-6 left-1/2 -translate-x-1/2 w-12 h-12 rounded-2xl rotate-45 bg-gradient-to-br ${page.dot} shadow-lg items-center justify-center`}
                       >
                         <Icon className="w-6 h-6 -rotate-45 text-white" />
                       </div>
 
-                      <span className="text-xs uppercase tracking-[0.25em] text-gray-500">
-                        {String(index + 1).padStart(2, '0')}
+                      <span className="text-xs font-mono tracking-[0.2em] text-gray-500">
+                        KROK {String(index + 1).padStart(2, '0')}
                       </span>
                       <h3 className="text-xl md:text-2xl font-bold font-display mt-1">
                         {page.name}
@@ -304,7 +306,7 @@ export const AboutPage = () => {
                       <p className={`${page.color} text-sm font-medium mt-1 mb-3`}>
                         {page.subtitle}
                       </p>
-                      <p className="text-gray-200 text-base leading-relaxed text-left">
+                      <p className="text-gray-200 text-[15px] md:text-base leading-relaxed text-left">
                         {page.desc}
                       </p>
                     </div>
