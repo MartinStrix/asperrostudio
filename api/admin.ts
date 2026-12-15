@@ -25,7 +25,8 @@ import { Resend } from 'resend';
  *  POST /api/admin?action=gdrive-setup       → vytvoří tajný klíč pro skript na Google Disku
  *  POST /api/admin?action=gdrive-connect { url } → uloží adresu skriptu (po zkoušce spojení)
  *  POST /api/admin?action=gdrive-upload { kind, name, year, month, b64, lock } → uloží PDF do archivu (složka rok / měsíc)
- *  POST /api/admin?action=gdrive-check       → znovu ověří skript (po aktualizaci na novou verzi)
+ *  POST /api/admin?action=gdrive-rotate      → nový tajný klíč pro skript (starý platí, dokud skript neaktualizuješ)
+ *  POST /api/admin?action=gdrive-check       → ověří skript (po aktualizaci); když už má nový klíč, přepne se na něj
  *  POST /api/admin?action=gdrive-folder { client, project, id?, share? } → složka projektu na hotová videa
  *  POST /api/admin?action=gdrive-disconnect  → odpojí
  *  GET  /api/admin?action=push-key           → veřejný klíč pro upozornění na telefon
@@ -363,7 +364,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 // „AsperroStudio – archiv“. Nastavení leží v Redis (adm:gdrive).
 // ---------------------------------------------------------------------------
 const GD_KEY = 'adm:gdrive';
-type GDrive = { secret?: string; url?: string; root?: string; at?: number; by?: string; v?: number };
+type GDrive = { secret?: string; next?: string; url?: string; root?: string; at?: number; by?: string; v?: number };
 type KvFn = (cmd: (string | number)[]) => Promise<unknown>;
 async function gdGet(kvc: KvFn): Promise<GDrive> {
   try { return JSON.parse(((await kvc(['GET', GD_KEY])) as string) || '{}'); } catch { return {}; }
@@ -723,13 +724,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const own = isOwner(me);
       if (action === 'gdrive-status') {
         // tajný klíč jen správci a jen když ho potřebuje (připojení nebo aktualizace skriptu)
-        const needKey = own && (!gd.url || (gd.v || 1) < GD_SCRIPT_V);
+        const needKey = own && !gd.url;
         return json(res, 200, { ok: true, connected: !!gd.url, v: gd.v || 1, need: GD_SCRIPT_V, own, root: own ? gd.root || '' : '', secret: needKey ? gd.secret || '' : '' });
       }
       if (req.method !== 'POST') return json(res, 405, { ok: false, error: 'Použijte POST.' });
       if (!sameOrigin(req)) return json(res, 403, { ok: false, error: 'Neplatný původ požadavku.' });
       if (isReadOnly(me)) return json(res, 403, { ok: false, readonly: true, error: 'Máš přístup jen pro čtení.' });
-      if (['gdrive-setup', 'gdrive-connect', 'gdrive-disconnect', 'gdrive-check'].includes(action) && !own) return json(res, 403, { ok: false, error: OWNER_ONLY() });
+      if (['gdrive-setup', 'gdrive-connect', 'gdrive-disconnect', 'gdrive-check', 'gdrive-rotate'].includes(action) && !own) return json(res, 403, { ok: false, error: OWNER_ONLY() });
       const body = await readBody(req);
       if (action === 'gdrive-setup') {
         const next: GDrive = { ...gd, secret: gd.secret && !body.fresh ? gd.secret : randomBytes(24).toString('base64url') };
@@ -746,13 +747,28 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         await redis(['SET', GD_KEY, JSON.stringify({ ...gd, url, root: String(ping.root || ''), v: Number(ping.v) || 1, at: Date.now(), by: me.n })]);
         return json(res, 200, { ok: true, root: ping.root || '', v: Number(ping.v) || 1 });
       }
+      if (action === 'gdrive-rotate') {
+        if (!gd.url || !gd.secret) return json(res, 409, { ok: false, off: true, error: 'Google Disk není připojený.' });
+        const next = gd.next || randomBytes(24).toString('base64url');
+        if (!gd.next) await redis(['SET', GD_KEY, JSON.stringify({ ...gd, next })]);
+        return json(res, 200, { ok: true, secret: next });
+      }
       if (action === 'gdrive-check') {
         if (!gd.url || !gd.secret) return json(res, 409, { ok: false, off: true, error: 'Google Disk není připojený.' });
+        // skript už má nový klíč? → přepnout (starý klíč tím přestane platit)
+        if (gd.next) {
+          const pn = await gdCall(gd.url, { secret: gd.next, ping: true });
+          if (pn.ok) {
+            const v = Number(pn.v) || 1;
+            await redis(['SET', GD_KEY, JSON.stringify({ ...gd, secret: gd.next, next: undefined, v, root: String(pn.root || gd.root || '') })]);
+            return json(res, 200, { ok: true, v, rotated: true });
+          }
+        }
         const ping = await gdCall(gd.url, { secret: gd.secret, ping: true });
         if (!ping.ok) return json(res, 502, { ok: false, error: String(ping.error || 'Skript neodpovídá.') });
         const v = Number(ping.v) || 1;
         await redis(['SET', GD_KEY, JSON.stringify({ ...gd, v, root: String(ping.root || gd.root || '') })]);
-        return json(res, 200, { ok: true, v });
+        return json(res, 200, { ok: true, v, rotated: false, pending: !!gd.next });
       }
       if (action === 'gdrive-folder') {
         if (!gd.url || !gd.secret) return json(res, 409, { ok: false, off: true, error: 'Google Disk není připojený.' });

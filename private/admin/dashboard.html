@@ -5712,7 +5712,7 @@ function gdRowHTML(){
   if(!GD.connected)return`<div class="tg"><div><b>Archiv faktur na Google Disku</b><span>${GD.own?'Každá faktura se sama uloží jako PDF do složky „AsperroStudio – archiv“ na tvém Disku. Připojení zabere asi 3 minuty.':`Zatím nepřipojeno — připojit ho může ${esc(SYNC.ownName)}.`}</span></div>${ro||!GD.own?'':`<button class="btn btn-primary btn-sm" data-gd="open">${ic('link',14)}Připojit</button>`}</div>`;
   const all=IS.invoices.filter(i=>i&&i.number).length,miss=gdNeeds().length;
   const st=GD.busy?`Nahrávám… ${GD.done} z ${GD.todo}`:GD.err?`<span style="color:#f87171">${esc(GD.err)}</span>`:miss?`${all-miss} z ${all} faktur v archivu · zbytek se nahraje sám`:`Všech ${all} ${pl(all,'faktura je','faktury jsou','faktur je')} v archivu`;
-  return`<div class="tg"><div><b><i class="pdot on"></i>Připojeno</b><span>${st}</span></div><div class="acts-row">${GD.root?`<a class="btn btn-ghost btn-sm" href="${esc(GD.root)}" target="_blank" rel="noopener">${ic('arrow',14)}Složka</a>`:''}${ro?'':`<button class="btn btn-ghost btn-sm" data-gd="sync"${GD.busy?' disabled':''}>${ic('upload',14)}Nahrát teď</button>`}${ro||!GD.own?'':`<button class="btn btn-ghost btn-sm" data-gd="off">Odpojit</button>`}</div></div>
+  return`<div class="tg"><div><b><i class="pdot on"></i>Připojeno</b><span>${st}</span></div><div class="acts-row">${GD.root?`<a class="btn btn-ghost btn-sm" href="${esc(GD.root)}" target="_blank" rel="noopener">${ic('arrow',14)}Složka</a>`:''}${ro?'':`<button class="btn btn-ghost btn-sm" data-gd="sync"${GD.busy?' disabled':''}>${ic('upload',14)}Nahrát teď</button>`}${ro||!GD.own?'':`${GD.v>=GD.need?`<button class="btn btn-ghost btn-sm" data-gd="upd" data-tip="Vygeneruje nový tajný klíč – pak stačí aktualizovat skript">${ic('shield',14)}Nový klíč</button>`:''}<button class="btn btn-ghost btn-sm" data-gd="off">Odpojit</button>`}</div></div>
   ${GD.v<GD.need&&!ro&&GD.own?`<div class="tg"><div><b>Nová verze skriptu (verze ${GD.need})</b><span>Starší verze faktur se v archivu nemažou (přesunou se do „Starší verze“) a skript smí sdílet jen složky projektů. Aktualizace zabere minutu.</span></div><button class="btn btn-primary btn-sm" data-gd="upd">${ic('upload',14)}Aktualizovat skript</button></div>`:''}
   <div class="tg"><div><b>Co se ukládá</b><span>Vše po měsících, např. Faktury → 2027 → 01 – leden 2027. Faktury podle data vystavení, odeslané nabídky do Nabídky, jednou denně záloha všech dat do Zálohy dashboardu.${GD.v>=GD.need?' Hotová videa projektů jsou ve složce „AsperroStudio – projekty“ (Klient → Projekt → Hotová videa) — tu jednou nasdílej týmu.':''}</span></div></div>`;
 }
@@ -5732,12 +5732,13 @@ async function gdOpen(){
       <div class="inl"><div class="field" style="flex:1;margin:0"><input id="gdUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false"></div><button class="btn btn-primary" data-gd="connect">Připojit</button></div></div></div>
   </div>`);
 }
-function gdUpdOpen(){
-  dlg('gdDlg',`${dlgHead('Aktualizovat skript na Disku','Adresa zůstává stejná — jen vyměníš kód a nasadíš novou verzi.')}
+async function gdUpdOpen(){
+  let key='';try{key=(await gdApi('gdrive-rotate',{})).secret;}catch(e){toast('Nejde to připravit',e.message,'alert','#f87171');return;}
+  dlg('gdDlg',`${dlgHead('Aktualizovat skript na Disku','Adresa zůstává stejná — vyměníš kód (s novým tajným klíčem) a nasadíš novou verzi. Do té doby vše běží postaru.')}
   <div class="dlg-b gd-steps">
     <div class="gd-st"><span>1</span><div><b>Otevři svůj skript</b><p>Na script.google.com otevři projekt, který jsi vytvářel při připojení.</p><a class="btn btn-ghost btn-sm" href="https://script.google.com/home" target="_blank" rel="noopener">${ic('arrow',14)}Otevřít script.google.com</a></div></div>
     <div class="gd-st"><span>2</span><div><b>Nahraď celý kód tímhle</b><p>V editoru Ctrl+A, Delete, vlož kód (Ctrl+V) a ulož (disketa).</p>
-      <textarea class="gd-code" readonly rows="7" id="gdCode">${esc(gdScript(GD.secret))}</textarea>
+      <textarea class="gd-code" readonly rows="7" id="gdCode">${esc(gdScript(key))}</textarea>
       <button class="btn btn-ghost btn-sm" data-gd="copy">${ic('copy',14)}Kopírovat kód</button></div></div>
     <div class="gd-st"><span>3</span><div><b>Nasaď novou verzi</b><p><b>Deploy → Manage deployments</b> → vpravo tužka (<b>Edit</b>) → Version: <b>New version</b> → <b>Deploy</b>. Kdyby se Google znovu ptal na oprávnění, povol ho stejně jako minule.</p></div></div>
     <div class="gd-st"><span>4</span><div><b>Ověř, že to funguje</b><p>Adresa se nemění, nic nevkládáš.</p><button class="btn btn-primary" data-gd="check">${ic('check',14)}Zkontrolovat</button></div></div>
@@ -5746,7 +5747,8 @@ function gdUpdOpen(){
 async function gdCheck(){
   const b=$('[data-gd="check"]');if(b)b.disabled=true;
   try{const d=await gdApi('gdrive-check',{});GD.v=d.v;renderGD();
-    if(d.v>=GD.need){closeAll();toast('Skript je aktuální','V detailu projektu teď najdeš „Složka na hotová videa“.','check','#34d399');}
+    if(d.v>=GD.need&&d.pending){toast('Skript má ještě starý klíč','Vlož prosím kód z kroku 2 (je v něm nový klíč) a nasaď novou verzi.','alert','#fbbf24');}
+    else if(d.v>=GD.need){closeAll();toast(d.rotated?'Skript je aktuální, klíč vyměněn':'Skript je aktuální','V detailu projektu teď najdeš „Složka na hotová videa“.','check','#34d399');}
     else toast('Pořád běží stará verze','Zkontroluj krok 3 — u nasazení musí být „New version“.','alert','#fbbf24');}
   catch(e){toast('Kontrola se nepovedla',e.message,'alert','#f87171');}
   finally{if(b)b.disabled=false;}
