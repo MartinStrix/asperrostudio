@@ -7,8 +7,6 @@ import {
   RocketLaunchIcon,
   IdentificationIcon,
   ChatBubbleLeftRightIcon,
-  DocumentTextIcon,
-  ClipboardDocumentListIcon,
   CalendarDaysIcon,
 } from '@heroicons/react/24/outline';
 import { Container } from '../components/common/Container';
@@ -19,54 +17,39 @@ import { SEO } from '../components/common/SEO';
 
 // ------------------------------------------------------------
 // Jak pracujeme – „had" s kroky od konzultace po předání.
-// Texty klidně uprav, počet kroků nech sudý (kvůli vlnovce).
+// Stejné čtyři kroky jako na hlavní stránce (sekce #proces), jen podrobněji.
+// Když měníš názvy kroků, změň je i v Home.tsx. Počet kroků nech sudý (kvůli vlnovce).
 // ------------------------------------------------------------
 const STEPS = [
   {
     icon: ChatBubbleLeftRightIcon,
     name: 'Konzultace zdarma',
-    subtitle: 'Nejdřív cíl, pak kamera',
-    desc: 'Krátký hovor nebo schůzka. Zjistíme, co má video způsobit — víc poptávek, nábor, prodej — kde poběží a kdo ho uvidí. Od vás potřebujeme jen znát vaši firmu, zbytek navrhneme my.',
+    subtitle: 'Pak písemná nabídka s cenou a termínem',
+    desc: 'Krátký hovor nebo schůzka. Zjistíme, co má video způsobit — víc poptávek, nábor, prodej — kde poběží a kdo ho uvidí. Do pár dní pak pošleme písemnou nabídku: co přesně dostanete, za kolik a do kdy. Žádné „někde mezi“ ani příplatky, které by se objevily až na faktuře.',
     color: 'text-cyan-400',
     dot: 'from-cyan-400 to-cyan-600 shadow-cyan-500/40',
   },
   {
-    icon: DocumentTextIcon,
-    name: 'Nabídka s cenou a termínem',
-    subtitle: 'Víte přesně, co a kdy dostanete',
-    desc: 'Do pár dní pošleme písemnou nabídku: co přesně dostanete, za kolik a do kdy. Žádné „někde mezi“ ani příplatky navíc, které by se objevily až na faktuře.',
-    color: 'text-cyan-300',
-    dot: 'from-cyan-300 to-cyan-500 shadow-cyan-400/40',
-  },
-  {
-    icon: ClipboardDocumentListIcon,
-    name: 'Příprava',
+    icon: VideoCameraIcon,
+    name: 'Příprava a natáčení',
     subtitle: 'Natáčecí den nikdo neimprovizuje',
-    desc: 'Připravíme scénář a harmonogram natáčení a pošleme vám je ke schválení. Víte, kdo a kdy bude na place a co od vás budeme potřebovat.',
+    desc: 'Scénář a harmonogram vám pošleme ke schválení, takže víte, kdo a kdy bude na place a co od vás budeme potřebovat. Pak přijedeme s vlastní technikou — kamera i dron — a natáčení vedeme tak, aby co nejméně zdrželo váš provoz.',
     color: 'text-purple-400',
     dot: 'from-purple-400 to-purple-600 shadow-purple-500/40',
-  },
-  {
-    icon: VideoCameraIcon,
-    name: 'Natáčení',
-    subtitle: 'Kamera i dron s sebou',
-    desc: 'Přijedeme za vámi s vlastní technikou — pozemní záběry i letecké z dronu. Natáčení vedeme tak, aby co nejméně zdrželo váš provoz.',
-    color: 'text-purple-300',
-    dot: 'from-purple-300 to-purple-500 shadow-purple-400/40',
   },
   {
     icon: ScissorsIcon,
     name: 'Střih a postprodukce',
     subtitle: 'Náhled ke schválení',
-    desc: 'Střih, barvy, zvuk, titulky a grafika. Pošleme vám náhled, vy napíšete připomínky a my je zapracujeme — jedno kolo úprav je vždy v ceně.',
+    desc: 'Střih, barvy, zvuk, titulky a grafika. Pošleme vám náhled, vy napíšete připomínky a my je zapracujeme dřív, než video finálně exportujeme.',
     color: 'text-pink-400',
     dot: 'from-pink-400 to-pink-600 shadow-pink-500/40',
   },
   {
     icon: RocketLaunchIcon,
-    name: 'Předání',
-    subtitle: 'Ve všech formátech, které potřebujete',
-    desc: 'Hotová videa odevzdáme v domluveném termínu — širokou verzi na web i vertikální na Reels, TikTok a Shorts. Připravené k okamžitému zveřejnění.',
+    name: 'Odevzdání a úpravy',
+    subtitle: 'Kolo úprav je součástí ceny',
+    desc: 'Hotová videa odevzdáme v domluveném termínu — širokou verzi na web i vertikální na Reels, TikTok a Shorts. Jedno kolo úprav je v ceně, ne příplatek.',
     color: 'text-pink-300',
     dot: 'from-pink-300 to-pink-500 shadow-pink-400/40',
   },
@@ -182,9 +165,9 @@ export const AboutPage = () => {
             {...fadeUp}
           >
             <p>
-              Nejsme jen továrna na rychlý střih. AsperroStudio je sehraný
-              tříčlenný tým, který věří, že v dnešní záplavě obsahu přežije jen
-              to video, které dokáže diváka okamžitě zastavit.
+              Nejsme jen továrna na rychlý střih. AsperroStudio jsou tři lidé,
+              kteří věří, že v dnešní záplavě obsahu přežije jen to video, které
+              dokáže diváka okamžitě zastavit.
             </p>
             <p>
               Propojujeme precizní natáčení s pokročilou postprodukcí. Od
@@ -227,8 +210,7 @@ export const AboutPage = () => {
               Nečekáme jen u počítačů na to, až nám někdo pošle natočený
               materiál. AsperroStudio zajišťuje kompletní produkci přímo na
               place. Od prvotní kreativy přes samotnou akci až po finální
-              export. Náš sehraný tříčlenný tým je připraven vyrazit za vámi a
-              zachytit váš brand v tom nejlepším možném světle – ať už jde o
+              export. Rádi za vámi vyrazíme a zachytíme váš brand v tom nejlepším možném světle – ať už jde o
               rychlé formáty na sítě, nebo atmosférické promo.
             </p>
           </motion.div>
@@ -242,7 +224,7 @@ export const AboutPage = () => {
               </span>
             </h2>
             <p className="text-gray-400">
-              Šest kroků od prvního hovoru k hotovému videu. U každého víte, co se děje a co bude dál.
+              Stejné čtyři kroky jako na hlavní stránce, tady podrobněji. U každého víte, co se děje a co bude dál.
             </p>
           </motion.div>
 
@@ -264,9 +246,8 @@ export const AboutPage = () => {
               </defs>
               <path
                 d="M 50 0
-                   C 85 8, 85 25.3, 50 33.3
-                   C 15 41.3, 15 58.6, 50 66.6
-                   C 85 74.6, 85 92, 50 100"
+                   C 85 12, 85 38, 50 50
+                   C 15 62, 15 88, 50 100"
                 fill="none"
                 stroke="url(#waveGradient)"
                 strokeWidth="0.5"

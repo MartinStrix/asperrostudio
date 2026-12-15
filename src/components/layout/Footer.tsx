@@ -112,7 +112,7 @@ export const Footer = () => {
           </div>
 
           {/* Copyright */}
-          <p className="mt-5 text-center text-xs text-gray-600 leading-relaxed">
+          <p className="mt-5 text-center text-xs text-gray-400 leading-relaxed">
             Provozovatel: {COMPANY_INFO.owner} · IČO {COMPANY_INFO.ico}
             {COMPANY_INFO.address && <> · {COMPANY_INFO.address}</>}
             <br />

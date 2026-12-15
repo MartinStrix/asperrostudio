@@ -391,7 +391,7 @@ export const Home = () => {
 <section className="section final" id="pojdme">
   <div className="wrap final-in rv">
     <h2>Konzultace je zdarma.<br /><span className="grad-text">Kalkulace taky.</span></h2>
-    <p className="lede">Napište pár vět o projektu. Ozveme se obvykle do jednoho pracovního dne a rovnou řekneme, co to bude stát a kdy to stihneme.</p>
+    <p className="lede">Napište pár vět o projektu. Ozveme se obvykle do jednoho pracovního dne, domluvíme krátkou konzultaci a pak pošleme písemnou nabídku s cenou a termínem.</p>
     <div className="cta-row">
       <Link className="btn btn-primary" to="/kontakt">Nezávazná poptávka
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></Link>

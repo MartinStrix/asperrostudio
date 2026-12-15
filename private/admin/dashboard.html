@@ -4087,7 +4087,8 @@ function persist(now){
    Prohlížeč si drží jen kopii pro rychlé načtení. Změny od ostatních se
    načítají každých 15 s a při návratu do okna. */
 const SYNC={v:null,ready:false,dirty:false,t:null,pushing:false,last:null,
-  ro:!!(window.ASPERRO_USER&&window.ASPERRO_USER.r==='view'),online:!!window.ASPERRO_USER};
+  ro:!!(window.ASPERRO_USER&&window.ASPERRO_USER.r==='view'),online:!!window.ASPERRO_USER,
+  own:!window.ASPERRO_USER||!!window.ASPERRO_USER.o, ownName:(window.ASPERRO_USER&&window.ASPERRO_USER.on)||'správce'};
 function snapshot(){const {draft,...rest}=IS;return{is:rest,dash:{P,LEADS,EV,NOTES,EXP,Q:NAB}}}
 function hasContent(d){return !!d&&((d.is&&((d.is.clients||[]).length||(d.is.invoices||[]).length||(d.is.services||[]).length))||(d.dash&&((d.dash.P||[]).length||(d.dash.LEADS||[]).length||(d.dash.EV||[]).length||(d.dash.NOTES||[]).length||(d.dash.EXP||[]).length||(d.dash.Q||[]).length)))}
 function fixTagline(){if(IS&&IS.settings&&IS.settings.tagline==='Video produkce · Web · AI')IS.settings.tagline='Videoprodukce · Web · AI';}
@@ -4192,6 +4193,11 @@ async function push(){
         toast('Mezitím ukládal někdo jiný','Načetl jsem aktuální stav. Poslední úpravu prosím zopakuj.','alert','#fbbf24');
         syncBadge('ok','Aktuální');
       }
+    }
+    else if(d.owner){
+      toast('Změna se neuložila',d.error||'Tohle smí jen správce.','alert','#f87171');
+      try{const g=await (await fetch('/api/admin?action=data',{credentials:'same-origin',cache:'no-store'})).json();
+        if(g.ok&&g.data){SYNC.v=g.v;SYNC.last=g.data;SYNC.base=JSON.stringify(g.data);SYNC.dirty=false;applyRemote(g.data);redraw();syncBadge('ok','Aktuální');}}catch(_){}
     }
     else{syncBadge('err',d.error||'Neuloženo');toast('Změny se neuložily',d.error||'Zkusím to znovu.','alert','#f87171');SYNC.t=setTimeout(push,5000);}
   }catch(e){syncBadge('err','Offline – zkusím znovu');SYNC.t=setTimeout(push,5000);}
@@ -5597,11 +5603,11 @@ function vSettings(){
     <div class="card rv" style="--i:4"><div class="ch"><div><h3>${ic('hdd',17)}Data a výkon</h3><div class="sub">Uloženo na serveru · sdílené s celým týmem</div></div></div>
       <div class="tg"><div><b>Kapacita na člověka</b><span>Kolik souběžných prací (střih, natáčení) zvládne jeden člověk za týden — podle toho se počítá vytížení týmu</span></div><input data-s="capacity" type="number" min="1" max="20" class="mini-in" aria-label="Kapacita na člověka"></div>
       <div class="tg eco-row"><div><b>Úsporný režim</b><span>Vypne animace — pro slabší počítače</span></div><button class="sw ${ECO?'on':''}" data-act="eco" aria-label="Úsporný režim"></button></div>
-      <div class="tg"><div><b>Zálohy na serveru</b><span>Ukládají se samy: každý den posledních 30 dní a poslední stav každého měsíce za 13 měsíců</span></div><button class="btn btn-ghost btn-sm" data-bklist>${ic('undo',14)}Obnovit ze zálohy</button></div>
+      <div class="tg"><div><b>Zálohy na serveru</b><span>Ukládají se samy: každý den posledních 30 dní a poslední stav každého měsíce za 13 měsíců${SYNC.own?'':` · obnovit je může jen ${esc(SYNC.ownName)}`}</span></div>${SYNC.own?`<button class="btn btn-ghost btn-sm" data-bklist>${ic('undo',14)}Obnovit ze zálohy</button>`:''}</div>
       <div class="tg"><div style="flex:1"><b>Velikost dat</b><span id="dataSize">${dataSizeHTML()}</span></div></div>
-      <div class="tg"><div><b>Záloha celého dashboardu</b><span>Soubor .json — faktury, klienti, výdaje, projekty, poptávky, nabídky, kalendář i poznámky</span></div><div class="acts-row"><button class="btn btn-ghost btn-sm" data-backup>${ic('dl',14)}Stáhnout</button><label class="btn btn-ghost btn-sm">${ic('upload',14)}Nahrát<input type="file" accept=".json,application/json" data-import hidden></label></div></div>
-      ${IS.settings.demo?`<div class="tg"><div><b>Smazat ukázkové faktury a klienty</b><span>Tvoje údaje a nastavení zůstanou</span></div><button class="btn btn-ghost btn-sm danger" data-cleardemo>Smazat</button></div>`:''}
-      <div class="tg"><div><b>Vymazat projekty, poptávky a kalendář</b><span>Faktury, klienti a poznámky zůstanou. Nejdřív si stáhni zálohu.</span></div><button class="btn btn-ghost btn-sm danger" data-resetdash>Vymazat</button></div></div>
+      <div class="tg"><div><b>Záloha celého dashboardu</b><span>Soubor .json — faktury, klienti, výdaje, projekty, poptávky, nabídky, kalendář i poznámky</span></div><div class="acts-row"><button class="btn btn-ghost btn-sm" data-backup>${ic('dl',14)}Stáhnout</button>${SYNC.own?`<label class="btn btn-ghost btn-sm">${ic('upload',14)}Nahrát<input type="file" accept=".json,application/json" data-import hidden></label>`:''}</div></div>
+      ${IS.settings.demo&&SYNC.own?`<div class="tg"><div><b>Smazat ukázkové faktury a klienty</b><span>Tvoje údaje a nastavení zůstanou</span></div><button class="btn btn-ghost btn-sm danger" data-cleardemo>Smazat</button></div>`:''}
+      ${SYNC.own?`<div class="tg"><div><b>Vymazat projekty, poptávky a kalendář</b><span>Faktury, klienti a poznámky zůstanou. Nejdřív si stáhni zálohu.</span></div><button class="btn btn-ghost btn-sm danger" data-resetdash>Vymazat</button></div></div>`:''}
   </div></div>`;
 }
 /* ---- velikost dat a obnova ze záloh ---- */
@@ -5637,7 +5643,7 @@ async function previewBackup(id){
   }catch(e){pv.innerHTML=`<div class="mute" style="margin-top:14px">${esc(e.message||'Nelze načíst.')}</div>`;}
 }
 async function restoreBackup(){
-  if(!BK||SYNC.ro)return;
+  if(!BK||SYNC.ro||!SYNC.own)return;
   if(!(await ask('Obnovit zálohu?','Data celého dashboardu se vrátí do stavu ze zálohy — pro celý tým. Současný stav ti nejdřív stáhnu jako soubor, ať o nic nepřijdeš.','Obnovit')))return;
   exportBackup();
   applyRemote(BK.data);persist(true);saveDash();closeAll();redraw();
@@ -5648,75 +5654,24 @@ async function restoreBackup(){
 /* ================= ARCHIV NA GOOGLE DISKU ================= */
 // Faktury (a odeslané nabídky) se samy ukládají jako PDF do složky „AsperroStudio – archiv“ na Martinově Disku.
 // Spojení vede přes malý skript (Google Apps Script), který si Martin jednou vloží na svůj Disk.
-var GD={known:false,connected:false,v:1,root:'',secret:'',busy:false,done:0,todo:0,err:'',errAt:0,t:null};
+var GD={known:false,connected:false,v:1,need:3,own:false,root:'',secret:'',busy:false,done:0,todo:0,err:'',errAt:0,t:null};
 const hstr=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(Math.imul(h,33)^s.charCodeAt(i))>>>0;return h.toString(36)};
-const invHash=inv=>{const {gd,updatedAt,createdAt,total,paid,lastUsed,...r}=inv;return hstr('m1'+JSON.stringify(r))}; // m1 = archiv po měsících
+// do archivu jde faktura tak, jak ji dostal klient: označení „zaplaceno“ novou verzi nevytváří
+const invHash=inv=>{const {gd,updatedAt,createdAt,total,paid,paidDate,paidAt,status,lastUsed,...r}=inv;return hstr('m1'+JSON.stringify(r))}; // m1 = archiv po měsících
+// převod ze staršího výpočtu (kde zaplacení spouštělo nové nahrání) – už nahrané faktury se znovu nenahrávají
+const invHashOld=inv=>{const {gd,updatedAt,createdAt,total,paid,lastUsed,...r}=inv;return hstr('m1'+JSON.stringify(r))};
+function gdMigrate(){let ch=0;IS.invoices.forEach(i=>{if(i&&i.gd&&!i.gd.s2&&i.gd.h===invHashOld(i)){i.gd={...i.gd,h:invHash(i),s2:1};ch++;}});return ch;}
+const asIssued=inv=>{const c=clone(inv);if(c.status==='paid')c.status='sent';c.paid=false;delete c.paidDate;delete c.paidAt;delete c.gd;return c;};
 const gdYM=iso=>{const d=String(iso||todayISO());return{year:d.slice(0,4),month:+d.slice(5,7)||1}};
 const gdNeeds=()=>IS.invoices.filter(i=>i&&i.number&&(!i.gd||i.gd.h!==invHash(i)));
-function gdScript(secret){return[
-"// AsperroStudio – archiv a složky projektů na Google Disku (verze 2)",
-"// Ukládá faktury, nabídky a zálohy do „AsperroStudio – archiv“",
-"// a zakládá složky na hotová videa v „AsperroStudio – projekty“.",
-"// Klíč níže nikomu neposílej – zná ho jen tvůj dashboard.",
-"const SECRET = '"+secret+"';",
-"const ROOT = 'AsperroStudio – archiv';",
-"const VERSION = 2;",
-"",
-"function doPost(e) {",
-"  try {",
-"    const d = JSON.parse(e.postData.contents);",
-"    if (d.secret !== SECRET) return out({ ok: false, error: 'bad secret' });",
-"    if (d.ping) return out({ ok: true, v: VERSION, root: folder(ROOT, []).getUrl() });",
-"    if (d.op === 'folder') return out(projectFolder(d));",
-"    const f = folder(ROOT, d.path || []);",
-"    const old = f.getFilesByName(d.name);",
-"    while (old.hasNext()) old.next().setTrashed(true);",
-"    const file = f.createFile(Utilities.newBlob(Utilities.base64Decode(d.b64), d.mime || 'application/pdf', d.name));",
-"    return out({ ok: true, id: file.getId(), url: file.getUrl() });",
-"  } catch (err) {",
-"    return out({ ok: false, error: String(err) });",
-"  }",
-"}",
-"",
-"// složka projektu (Klient / Projekt / Hotová videa) + seznam nahraných souborů",
-"function projectFolder(d) {",
-"  let f = null;",
-"  if (d.id) { try { f = DriveApp.getFolderById(d.id); if (f.isTrashed()) f = null; } catch (err) { f = null; } }",
-"  if (!f) f = folder(d.root || 'AsperroStudio – projekty', d.path || []);",
-"  if (d.share) f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);",
-"  const files = [];",
-"  const it = f.getFiles();",
-"  while (it.hasNext() && files.length < 50) {",
-"    const x = it.next();",
-"    files.push({ name: x.getName(), size: x.getSize(), url: x.getUrl(), at: x.getLastUpdated().getTime() });",
-"  }",
-"  return { ok: true, id: f.getId(), url: f.getUrl(), shared: String(f.getSharingAccess()) === 'ANYONE_WITH_LINK', files: files };",
-"}",
-"",
-"function folder(root, path) {",
-"  let f = sub(DriveApp.getRootFolder(), root);",
-"  path.forEach(function (p) { f = sub(f, String(p)); });",
-"  return f;",
-"}",
-"function sub(parent, name) {",
-"  const it = parent.getFoldersByName(name);",
-"  while (it.hasNext()) { const f = it.next(); if (!f.isTrashed()) return f; }",
-"  return parent.createFolder(name);",
-"}",
-"function out(o) {",
-"  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);",
-"}",
-"",
-"// Spusť jednou ručně (▶ Spustit), ať Google povolí přístup k Disku.",
-"function vyzkouset() { Logger.log('Složka archivu: ' + folder(ROOT, []).getUrl()); }",
-""].join('\n');}
+function gdScript(secret){return["// AsperroStudio – archiv a složky projektů na Google Disku (verze 3)", "// • „AsperroStudio – archiv“: faktury, nabídky a zálohy dashboardu.", "//   Když se soubor nahraje znovu, starší verze se NEMAŽE – přesune se do podsložky „Starší verze“.", "// • „AsperroStudio – projekty“: složky na hotová videa (Klient / Projekt / Hotová videa).", "//   Sdílet a vypisovat jde jen složky uvnitř téhle složky, nic jiného z Disku.", "// Klíč níže nikomu neposílej – zná ho jen tvůj dashboard.", "const SECRET = '@@SECRET@@';", "const ROOT = 'AsperroStudio – archiv';", "const PROJECTS = 'AsperroStudio – projekty';", "const KINDS = ['Faktury', 'Nabídky', 'Zálohy dashboardu'];", "const VERSION = 3;", "", "function doPost(e) {", "  try {", "    const d = JSON.parse(e.postData.contents);", "    if (d.secret !== SECRET) return out({ ok: false, error: 'bad secret' });", "    if (d.ping) return out({ ok: true, v: VERSION, root: folder(ROOT, []).getUrl() });", "    if (d.op === 'folder') return out(projectFolder(d));", "    return out(upload(d));", "  } catch (err) {", "    return out({ ok: false, error: String(err) });", "  }", "}", "", "// archiv: nový soubor uloží, starý se stejným názvem přesune do „Starší verze“", "function upload(d) {", "  const path = (d.path || []).map(clean);", "  if (KINDS.indexOf(path[0]) < 0) return { ok: false, error: 'bad path' };", "  const name = clean(d.name);", "  const f = folder(ROOT, path);", "  const old = f.getFilesByName(name);", "  const stamp = Utilities.formatDate(new Date(), 'Europe/Prague', 'yyyy-MM-dd HH-mm-ss');", "  while (old.hasNext()) {", "    const o = old.next();", "    if (o.isTrashed()) continue;", "    const dot = name.lastIndexOf('.');", "    o.setName(dot > 0 ? name.slice(0, dot) + ' (nahrazeno ' + stamp + ')' + name.slice(dot) : name + ' (nahrazeno ' + stamp + ')');", "    o.moveTo(sub(f, 'Starší verze'));", "  }", "  const file = f.createFile(Utilities.newBlob(Utilities.base64Decode(d.b64), d.mime || 'application/pdf', name));", "  return { ok: true, id: file.getId(), url: file.getUrl() };", "}", "", "// složka projektu (Klient / Projekt / Hotová videa) + seznam nahraných souborů", "function projectFolder(d) {", "  const root = folder(PROJECTS, []);", "  let f = null;", "  if (d.id) {", "    try { f = DriveApp.getFolderById(String(d.id)); } catch (err) { f = null; }", "    if (f && (f.isTrashed() || !inside(f, root.getId()))) f = null;", "  }", "  if (!f) f = folder(PROJECTS, (d.path || []).map(clean));", "  if (d.share) f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);", "  const files = [];", "  const it = f.getFiles();", "  while (it.hasNext() && files.length < 50) {", "    const x = it.next();", "    if (x.isTrashed()) continue;", "    files.push({ name: x.getName(), size: x.getSize(), url: x.getUrl(), at: x.getLastUpdated().getTime() });", "  }", "  return { ok: true, id: f.getId(), url: f.getUrl(), shared: String(f.getSharingAccess()) === 'ANYONE_WITH_LINK', files: files };", "}", "", "// leží složka někde uvnitř složky rootId?", "function inside(f, rootId) {", "  const queue = [f];", "  for (let n = 0; queue.length && n < 50; n++) {", "    const ps = queue.shift().getParents();", "    while (ps.hasNext()) {", "      const p = ps.next();", "      if (p.getId() === rootId) return true;", "      queue.push(p);", "    }", "  }", "  return false;", "}", "", "function folder(root, path) {", "  let f = sub(DriveApp.getRootFolder(), root);", "  path.forEach(function (p) { f = sub(f, p); });", "  return f;", "}", "function sub(parent, name) {", "  const it = parent.getFoldersByName(name);", "  while (it.hasNext()) { const f = it.next(); if (!f.isTrashed()) return f; }", "  return parent.createFolder(name);", "}", "function clean(x) { return String(x || '').replace(/[\\\\/]/g, ' ').slice(0, 120).trim() || 'Bez názvu'; }", "function out(o) {", "  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);", "}", "", "// Spusť jednou ručně (▶ Run), ať Google povolí přístup k Disku.", "function vyzkouset() { Logger.log('Složka archivu: ' + folder(ROOT, []).getUrl()); }", ""].join('\n').replace('@@SECRET@@',secret);}
 async function gdApi(a,body){
   const r=await fetch('/api/admin?action='+a,body?{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{credentials:'same-origin',cache:'no-store'});
   const d=await r.json().catch(()=>({}));if(r.status===401){location.replace('/admin/login');throw new Error('');}
   if(!r.ok||!d.ok){const e=new Error(d.error||'Server neodpovídá.');e.off=d.off;e.update=d.update;throw e;}return d;
 }
 async function gdStatus(){
-  try{const d=await gdApi('gdrive-status');GD.connected=d.connected;GD.v=d.v||1;GD.root=d.root||'';GD.secret=d.secret||'';GD.known=true;}catch(_){GD.known=true;}
+  try{const d=await gdApi('gdrive-status');GD.connected=d.connected;GD.v=d.v||1;GD.need=d.need||3;GD.own=!!d.own;GD.root=d.root||'';GD.secret=d.secret||'';GD.known=true;}catch(_){GD.known=true;}
   renderGD();if(GD.connected)gdSoon(4000);
 }
 function gdSoon(ms){clearTimeout(GD.t);if(!GD.connected||SYNC.ro)return;GD.t=setTimeout(gdSweep,ms||3000);}
@@ -5724,16 +5679,17 @@ const pdfB64=doc=>doc.output('datauristring').split('base64,')[1];
 async function gdSweep(manual){
   if(GD.busy||!GD.connected||SYNC.ro)return;
   if(!manual&&GD.errAt&&Date.now()-GD.errAt<10*60e3)return;
+  if(!SYNC.ro&&gdMigrate())persist(true);
   const list=gdNeeds().slice(0,manual?200:30);
   if(!list.length){GD.todo=0;renderGD();return;}
   GD.busy=true;GD.err='';GD.done=0;GD.todo=list.length;renderGD();
   let ok=0;
   for(const i of list){
     try{
-      const h=invHash(i),doc=buildPDF(i);
+      const h=invHash(i),doc=buildPDF(asIssued(i));
       const r=await gdApi('gdrive-upload',{kind:'faktura',name:pdfName(i),...gdYM(i.issueDate),b64:pdfB64(doc),lock:`${i.id}-${h}`});
       const cur=IS.invoices.find(x=>x.id===i.id);
-      if(cur&&invHash(cur)===h)cur.gd={h,id:r.id||cur.gd?.id||'',url:r.url||cur.gd?.url||'',at:Date.now()};
+      if(cur&&invHash(cur)===h)cur.gd={h,s2:1,id:r.id||cur.gd?.id||'',url:r.url||cur.gd?.url||'',at:Date.now()};
       ok++;GD.done++;renderGD();
     }catch(e){
       if(e.off){GD.connected=false;}
@@ -5753,12 +5709,12 @@ async function gdUploadQuote(q){
 function gdRowHTML(){
   if(!GD.known)return'<div class="tg"><div><b>Google Disk</b><span>Zjišťuju stav…</span></div></div>';
   const ro=SYNC.ro;
-  if(!GD.connected)return`<div class="tg"><div><b>Archiv faktur na Google Disku</b><span>Každá faktura se sama uloží jako PDF do složky „AsperroStudio – archiv“ na tvém Disku. Připojení zabere asi 3 minuty.</span></div>${ro?'':`<button class="btn btn-primary btn-sm" data-gd="open">${ic('link',14)}Připojit</button>`}</div>`;
+  if(!GD.connected)return`<div class="tg"><div><b>Archiv faktur na Google Disku</b><span>${GD.own?'Každá faktura se sama uloží jako PDF do složky „AsperroStudio – archiv“ na tvém Disku. Připojení zabere asi 3 minuty.':`Zatím nepřipojeno — připojit ho může ${esc(SYNC.ownName)}.`}</span></div>${ro||!GD.own?'':`<button class="btn btn-primary btn-sm" data-gd="open">${ic('link',14)}Připojit</button>`}</div>`;
   const all=IS.invoices.filter(i=>i&&i.number).length,miss=gdNeeds().length;
   const st=GD.busy?`Nahrávám… ${GD.done} z ${GD.todo}`:GD.err?`<span style="color:#f87171">${esc(GD.err)}</span>`:miss?`${all-miss} z ${all} faktur v archivu · zbytek se nahraje sám`:`Všech ${all} ${pl(all,'faktura je','faktury jsou','faktur je')} v archivu`;
-  return`<div class="tg"><div><b><i class="pdot on"></i>Připojeno</b><span>${st}</span></div><div class="acts-row">${GD.root?`<a class="btn btn-ghost btn-sm" href="${esc(GD.root)}" target="_blank" rel="noopener">${ic('arrow',14)}Složka</a>`:''}${ro?'':`<button class="btn btn-ghost btn-sm" data-gd="sync"${GD.busy?' disabled':''}>${ic('upload',14)}Nahrát teď</button><button class="btn btn-ghost btn-sm" data-gd="off">Odpojit</button>`}</div></div>
-  ${GD.v<2&&!ro?`<div class="tg"><div><b>Nová verze skriptu</b><span>Přidává složky projektů na hotová videa (editor nahraje video přímo do složky klienta). Aktualizace zabere minutu.</span></div><button class="btn btn-primary btn-sm" data-gd="upd">${ic('upload',14)}Aktualizovat skript</button></div>`:''}
-  <div class="tg"><div><b>Co se ukládá</b><span>Vše po měsících, např. Faktury → 2027 → 01 – leden 2027. Faktury podle data vystavení, odeslané nabídky do Nabídky, jednou denně záloha všech dat do Zálohy dashboardu.${GD.v>=2?' Hotová videa projektů jsou ve složce „AsperroStudio – projekty“ (Klient → Projekt → Hotová videa) — tu jednou nasdílej týmu.':''}</span></div></div>`;
+  return`<div class="tg"><div><b><i class="pdot on"></i>Připojeno</b><span>${st}</span></div><div class="acts-row">${GD.root?`<a class="btn btn-ghost btn-sm" href="${esc(GD.root)}" target="_blank" rel="noopener">${ic('arrow',14)}Složka</a>`:''}${ro?'':`<button class="btn btn-ghost btn-sm" data-gd="sync"${GD.busy?' disabled':''}>${ic('upload',14)}Nahrát teď</button>`}${ro||!GD.own?'':`<button class="btn btn-ghost btn-sm" data-gd="off">Odpojit</button>`}</div></div>
+  ${GD.v<GD.need&&!ro&&GD.own?`<div class="tg"><div><b>Nová verze skriptu (verze ${GD.need})</b><span>Starší verze faktur se v archivu nemažou (přesunou se do „Starší verze“) a skript smí sdílet jen složky projektů. Aktualizace zabere minutu.</span></div><button class="btn btn-primary btn-sm" data-gd="upd">${ic('upload',14)}Aktualizovat skript</button></div>`:''}
+  <div class="tg"><div><b>Co se ukládá</b><span>Vše po měsících, např. Faktury → 2027 → 01 – leden 2027. Faktury podle data vystavení, odeslané nabídky do Nabídky, jednou denně záloha všech dat do Zálohy dashboardu.${GD.v>=GD.need?' Hotová videa projektů jsou ve složce „AsperroStudio – projekty“ (Klient → Projekt → Hotová videa) — tu jednou nasdílej týmu.':''}</span></div></div>`;
 }
 function renderGD(){const el=$('#gdRow');if(el)el.innerHTML=gdRowHTML();}
 async function gdOpen(){
@@ -5790,7 +5746,7 @@ function gdUpdOpen(){
 async function gdCheck(){
   const b=$('[data-gd="check"]');if(b)b.disabled=true;
   try{const d=await gdApi('gdrive-check',{});GD.v=d.v;renderGD();
-    if(d.v>=2){closeAll();toast('Skript je aktuální','V detailu projektu teď najdeš „Složka na hotová videa“.','check','#34d399');}
+    if(d.v>=GD.need){closeAll();toast('Skript je aktuální','V detailu projektu teď najdeš „Složka na hotová videa“.','check','#34d399');}
     else toast('Pořád běží stará verze','Zkontroluj krok 3 — u nasazení musí být „New version“.','alert','#fbbf24');}
   catch(e){toast('Kontrola se nepovedla',e.message,'alert','#f87171');}
   finally{if(b)b.disabled=false;}
@@ -5816,7 +5772,7 @@ async function pdriveLoad(p,opts={}){
     return d;
   }catch(e){
     if($('#pDrive'))$('#pDrive').innerHTML=pdriveHTML(p,null,false)+`<div class="mute" style="color:#f87171;margin-top:6px">${esc(e.message)}</div>`;
-    if(e.update){GD.v=1;renderGD();}return null;
+    if(e.update){GD.v=Math.min(GD.v,GD.need-1);renderGD();}return null;
   }
 }
 async function pdriveAct(a){
@@ -5881,7 +5837,7 @@ function invTable(list,compact){
       ${s.k==='issued'?`<button class="btn btn-ghost btn-sm" data-isend="${i.id}">${ic('send',14)}Odeslat</button>`:s.k==='paid'?`<button class="ibtn sm" data-iunpaid="${i.id}" data-tip="Vrátit na nezaplacenou" aria-label="Vrátit">${ic('undo',14)}</button>`:`<button class="btn btn-ghost btn-sm accent" data-ipaid="${i.id}">${ic('check',14)}Zaplaceno</button>`}
       ${s.k==='over'?`<button class="ibtn sm" data-remind="${i.id}" data-tip="Poslat upomínku" aria-label="Upomínka">${ic('mail',14)}</button>`:''}
       <button class="ibtn sm" data-ipdf="${i.id}" data-tip="Stáhnout PDF" aria-label="PDF">${ic('dl',14)}</button>
-      ${compact?'':`<button class="ibtn sm" data-idel="${i.id}" data-tip="Smazat" aria-label="Smazat">${ic('trash',14)}</button>`}
+      ${compact||!SYNC.own?'':`<button class="ibtn sm" data-idel="${i.id}" data-tip="Smazat" aria-label="Smazat">${ic('trash',14)}</button>`}
     </div></td></tr>`}).join('')}</tbody></table></div>`;
 }
 function vInv(sub){
@@ -6137,7 +6093,7 @@ function openProjDlg(p,preset={}){
   f.addEventListener('input',e=>{const k=e.target.dataset.p;if(!k)return;projEdit[k]=e.target.value;if(k==='zal')$$('[data-pz]').forEach(b=>b.classList.toggle('on',+b.dataset.pz===+e.target.value));upd();});
   f.addEventListener('change',e=>{const k=e.target.dataset.p;if(!k)return;projEdit[k]=e.target.value;if(k==='c'&&e.target.value){const c=clientById(e.target.value);if(c?.svc){projEdit.svc=c.svc;$('[data-p=svc]').value=c.svc;}}});
   upd();setTimeout(()=>$('[data-p=n]')?.focus(),60);
-  PDRIVE=null;if(p&&p.gdf&&GD.connected&&GD.v>=2)pdriveLoad(p);
+  PDRIVE=null;if(p&&p.gdf&&GD.connected)pdriveLoad(p);
 }
 function saveProj(){
   const x=projEdit;$$('#projForm [data-p]').forEach(el=>x[el.dataset.p]=el.value);
@@ -6590,7 +6546,7 @@ document.addEventListener('click',async e=>{
   if(el=Q('[data-ipaid]')){const i=inv(el.dataset.ipaid);if(!i)return;setStatus(i,'paid');refreshView();toast('Platba zapsána',`${i.number} · ${kc(invTotal(i))}`,'wallet','#34d399');return}
   if(el=Q('[data-iunpaid]')){const i=inv(el.dataset.iunpaid);if(!i)return;setStatus(i,'sent');refreshView();return}
   if(el=Q('[data-ipdf]')){const i=inv(el.dataset.ipdf);if(i&&downloadPDF(i))toast('PDF staženo',pdfName(i),'dl','#22d3ee');return}
-  if(el=Q('[data-idel]')){const i=inv(el.dataset.idel);if(i&&await ask('Smazat fakturu?',`Faktura ${i.number} (${i.client?.name||''}) zmizí ze seznamu. Tohle nejde vrátit.`,'Smazat',true)){IS.invoices=IS.invoices.filter(x=>x.id!==i.id);persist();buildNav();refreshView();}return}
+  if(el=Q('[data-idel]')){if(!SYNC.own){toast('Mazat faktury může jen '+SYNC.ownName,'','alert','#fbbf24');return}const i=inv(el.dataset.idel);if(i&&await ask('Smazat fakturu?',`Faktura ${i.number} (${i.client?.name||''}) zmizí ze seznamu. Tohle nejde vrátit.`,'Smazat',true)){IS.invoices=IS.invoices.filter(x=>x.id!==i.id);persist();buildNav();refreshView();}return}
   if(el=Q('[data-remind]')){const i=inv(el.dataset.remind);if(i){mailTo(i,'reminder');toast('Upomínka připravená',`${i.number} · otevírám e-mail`,'send','#fbbf24');}return}
   if(Q('[data-hmore]')){hLimit+=30;renderHistory();return}
   if(Q('[data-csv]')){exportCSV();return}
@@ -6632,13 +6588,14 @@ document.addEventListener('click',async e=>{
     else if(a==='hide'){try{localStorage.setItem('as-push-hide','1')}catch(_){}renderPush();toast('Skryto','Upozornění můžeš kdykoliv zapnout v Nastavení.','bell','#a1a1aa');}
     return}
   if(el=Q('[data-gd]')){const a=el.dataset.gd;
+    if(['open','upd','check','connect','off'].includes(a)&&!GD.own){toast('Tohle nastavuje '+SYNC.ownName,'','alert','#fbbf24');return}
     if(a==='open')gdOpen();else if(a==='upd')gdUpdOpen();else if(a==='check')gdCheck();else if(a==='connect')gdConnect();else if(a==='sync'){GD.errAt=0;gdSweep(true);}else if(a==='off')gdOff();
     else if(a==='copy'){const t=$('#gdCode');try{await navigator.clipboard.writeText(t.value);}catch(_){t.select();document.execCommand('copy');}toast('Kód zkopírovaný','Vlož ho do editoru skriptu (Ctrl+V).','copy','#22d3ee');}
     return}
   if(el=Q('[data-pdrive]')){pdriveAct(el.dataset.pdrive);return}
-  if(Q('[data-bklist]')){openBackups();return}
+  if(Q('[data-bklist]')){if(SYNC.own)openBackups();return}
   if(el=Q('[data-bk]')){previewBackup(el.dataset.bk);return}
-  if(Q('[data-bkdo]')){restoreBackup();return}
+  if(Q('[data-bkdo]')){if(SYNC.own)restoreBackup();return}
   if(Q('[data-backup]')){exportBackup();return}
   if(Q('[data-cleardemo]')){clearDemo();return}
   if(Q('[data-resetdash]')){if(await ask('Vymazat projekty, poptávky a kalendář?','Smaže se všechno z těchto tří sekcí pro celý tým. Faktury, klienti a poznámky zůstanou. Nejdřív si stáhni zálohu.','Vymazat',true)){try{localStorage.removeItem(DKEY)}catch(_){}P=[];LEADS=[];EV=[];saveDash();buildNav();route();}return}

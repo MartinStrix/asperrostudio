@@ -40,6 +40,8 @@ import { Resend } from 'resend';
  *  KV_REST_API_URL + KV_REST_API_TOKEN   (nebo UPSTASH_REDIS_REST_URL + UPSTASH_REDIS_REST_TOKEN)
  *                   databáze Upstash Redis z Vercel Storage – hlídá kódy, pokusy a společná data
  *  ADMIN_READONLY   (nepovinné) e-maily oddělené čárkou, které mají jen čtení
+ *  ADMIN_OWNER      (nepovinné) e-mail správce. Jen správce smí obnovit zálohu, nastavit Google Disk
+ *                   a mazat faktury. Když chybí, správcem je PRVNÍ člověk v ADMIN_USERS.
  *                   např. "vaclav@email.cz, eva@email.cz" – ostatní jsou správci
  *
  * Hesla nikde v kódu nejsou – v proměnné jsou jen jejich otisky (PBKDF2-SHA256 se solí).
@@ -95,6 +97,22 @@ function isReadOnly(u: User): boolean {
     .filter(Boolean);
   return list.includes(emailOf(u));
 }
+
+/** Správce dashboardu (obnova záloh, Google Disk, mazání faktur). */
+function isOwner(u: User): boolean {
+  if (isReadOnly(u)) return false;
+  const env = (process.env.ADMIN_OWNER || '').split(/[,;\s]+/).map((x) => x.trim().toLowerCase()).filter(Boolean);
+  if (env.length) return env.includes(emailOf(u));
+  const list = users();
+  return !!list && list.length > 0 && list[0].u === u.u;
+}
+function ownerName(): string {
+  const list = users() || [];
+  const env = (process.env.ADMIN_OWNER || '').split(/[,;\s]+/).map((x) => x.trim().toLowerCase()).filter(Boolean);
+  const o = env.length ? list.find((x) => env.includes(emailOf(x))) : list[0];
+  return o ? o.n : '';
+}
+const OWNER_ONLY = () => `Tohle smí jen správce dashboardu${ownerName() ? ` (${ownerName()})` : ''}.`;
 
 /** Přesný důvod, proč přihlášení není nastavené (bez prozrazení hodnot). */
 function configProblem(): string | null {
@@ -364,6 +382,7 @@ async function gdCall(url: string, body: Record<string, unknown>, ms = 25000): P
 const CZ_MONTHS = ['leden', 'únor', 'březen', 'duben', 'květen', 'červen', 'červenec', 'srpen', 'září', 'říjen', 'listopad', 'prosinec'];
 /** „2027“, 1 → ['2027', '01 – leden 2027'] (čísla na začátku, ať se měsíce řadí správně) */
 const gdMonthPath = (year: string, month: number) => [year, `${String(month).padStart(2, '0')} – ${CZ_MONTHS[month - 1]} ${year}`];
+const GD_SCRIPT_V = 3; // verze skriptu, kterou dashboard očekává (v3 = starší verze faktur se nemažou, složky jen v projektech)
 const GD_URL_RE = /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,}\/exec$/;
 
 // ---------------------------------------------------------------------------
@@ -615,6 +634,19 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const payload = JSON.stringify(data);
       if (Buffer.byteLength(payload) > DATA_MAX_BYTES)
         return json(res, 413, { ok: false, error: 'Data jsou příliš velká. Ozvi se prosím Martinovi.' });
+      // faktury smí mazat jen správce (obnova zálohy nebo import, který by faktury ubral, taky)
+      if (!isOwner(me)) {
+        const curRaw = (await redis(['GET', DATA_KEY])) as string | null;
+        if (curRaw) {
+          const ids = (d: unknown) => {
+            const inv = (d as { is?: { invoices?: unknown } })?.is?.invoices;
+            return new Set(Array.isArray(inv) ? inv.map((x) => String((x as { id?: unknown })?.id ?? '')).filter(Boolean) : []);
+          };
+          const now = ids(data);
+          const gone = [...ids(JSON.parse(curRaw))].filter((id) => !now.has(id));
+          if (gone.length) return json(res, 403, { ok: false, owner: true, error: `Fakturu smí smazat jen správce dashboardu${ownerName() ? ` (${ownerName()})` : ''}. Změna se neuložila.` });
+        }
+      }
 
       // uloží jen tehdy, když nikdo mezitím neuložil novější verzi (atomicky v Redis)
       const script =
@@ -651,6 +683,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (action === 'backups' || action === 'backup') {
     const me = currentUser(req);
     if (!me) return json(res, 401, { ok: false, auth: false, error: 'Přihlášení vypršelo. Přihlas se prosím znovu.' });
+    if (!isOwner(me)) return json(res, 403, { ok: false, error: OWNER_ONLY() });
     if (!kv()) return json(res, 503, { ok: false, error: 'Chybí databáze (Upstash Redis).' });
     try {
       if (action === 'backups') {
@@ -687,10 +720,16 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (!kv()) return json(res, 503, { ok: false, error: 'Chybí databáze (Upstash Redis).' });
     try {
       const gd = await gdGet(redis);
-      if (action === 'gdrive-status') return json(res, 200, { ok: true, connected: !!gd.url, v: gd.v || 1, root: gd.root || '', at: gd.at || 0, by: gd.by || '', secret: gd.secret || '' });
+      const own = isOwner(me);
+      if (action === 'gdrive-status') {
+        // tajný klíč jen správci a jen když ho potřebuje (připojení nebo aktualizace skriptu)
+        const needKey = own && (!gd.url || (gd.v || 1) < GD_SCRIPT_V);
+        return json(res, 200, { ok: true, connected: !!gd.url, v: gd.v || 1, need: GD_SCRIPT_V, own, root: own ? gd.root || '' : '', secret: needKey ? gd.secret || '' : '' });
+      }
       if (req.method !== 'POST') return json(res, 405, { ok: false, error: 'Použijte POST.' });
       if (!sameOrigin(req)) return json(res, 403, { ok: false, error: 'Neplatný původ požadavku.' });
       if (isReadOnly(me)) return json(res, 403, { ok: false, readonly: true, error: 'Máš přístup jen pro čtení.' });
+      if (['gdrive-setup', 'gdrive-connect', 'gdrive-disconnect', 'gdrive-check'].includes(action) && !own) return json(res, 403, { ok: false, error: OWNER_ONLY() });
       const body = await readBody(req);
       if (action === 'gdrive-setup') {
         const next: GDrive = { ...gd, secret: gd.secret && !body.fresh ? gd.secret : randomBytes(24).toString('base64url') };
@@ -718,15 +757,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (action === 'gdrive-folder') {
         if (!gd.url || !gd.secret) return json(res, 409, { ok: false, off: true, error: 'Google Disk není připojený.' });
         let v = gd.v || 1;
-        if (v < 2) {
+        if (v < GD_SCRIPT_V) {
           const ping = await gdCall(gd.url, { secret: gd.secret, ping: true });
           v = Number(ping.v) || 1;
-          if (v >= 2) await redis(['SET', GD_KEY, JSON.stringify({ ...gd, v })]);
+          if (v >= GD_SCRIPT_V) await redis(['SET', GD_KEY, JSON.stringify({ ...gd, v })]);
         }
-        if (v < 2) return json(res, 409, { ok: false, update: true, error: 'Na Disku je starší verze skriptu. V Nastavení → Google Disk klikni na „Aktualizovat skript“.' });
+        if (v < GD_SCRIPT_V) return json(res, 409, { ok: false, update: true, error: `Na Disku je starší verze skriptu. ${own ? 'V Nastavení → Google Disk' : 'Správce musí v Nastavení → Google Disk'} klikni na „Aktualizovat skript“.` });
         const clean = (x: unknown, def: string) => String(x ?? '').replace(/[\\/\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || def;
         const id = /^[\w-]{10,100}$/.test(String(body.id ?? '')) ? String(body.id) : '';
-        const r = await gdCall(gd.url, { secret: gd.secret, op: 'folder', root: 'AsperroStudio – projekty', path: [clean(body.client, 'Bez klienta'), clean(body.project, 'Projekt'), 'Hotová videa'], id, share: body.share === true });
+        const r = await gdCall(gd.url, { secret: gd.secret, op: 'folder', path: [clean(body.client, 'Bez klienta'), clean(body.project, 'Projekt'), 'Hotová videa'], id, share: body.share === true });
         if (!r.ok) return json(res, 502, { ok: false, error: String(r.error || 'Složku se nepodařilo připravit.') });
         return json(res, 200, { ok: true, id: r.id, url: r.url, shared: !!r.shared, files: Array.isArray(r.files) ? r.files.slice(0, 50) : [] });
       }
@@ -809,7 +848,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   if (!me) return redirect(res, '/admin/login');
 
-  const who = JSON.stringify({ u: me.u, n: me.n, v: me.v || '', r: isReadOnly(me) ? 'view' : 'admin' }).replace(/</g, '\\u003c');
+  const who = JSON.stringify({ u: me.u, n: me.n, v: me.v || '', r: isReadOnly(me) ? 'view' : 'admin', o: isOwner(me) ? 1 : 0, on: ownerName() }).replace(/</g, '\\u003c');
   const doc = page('dashboard.html').replace('</head>', () => `<script>window.ASPERRO_USER=${who};window.ASPERRO_BUILD=${JSON.stringify(buildId())}</script></head>`);
   return html(res, doc);
 }
