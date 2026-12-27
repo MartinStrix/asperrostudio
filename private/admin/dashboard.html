@@ -451,7 +451,9 @@ body.ro #content .btn-primary,body.ro .btn-new,body.ro [data-act="new"]{display:
 .tile .ts{font-size:12px;color:var(--fg-mute);margin-top:8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 
 /* kalendář */
-.calhead{display:flex;align-items:center;gap:10px}
+.calhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
+.calhead .seg{flex-wrap:nowrap}
+@media(max-width:700px){.calhead h3{flex:1 0 100%;min-width:0;font-size:16.5px}.calhead .seg{margin-left:auto!important}}
 .calhead h3{font-size:18px;min-width:170px;text-transform:capitalize}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .cal .dh{font:500 10.5px var(--mono);letter-spacing:.12em;color:var(--fg-mute);text-transform:uppercase;padding:0 8px 4px}
@@ -1010,6 +1012,84 @@ span.lg{display:grid;place-items:center;font:700 13px var(--display);color:#fff;
 
 .qfit{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;margin-right:auto}.qfit.ok{color:var(--good)}.qfit.warn{color:var(--warn)}.qfit.low{color:var(--cyan)}
 #qFit{margin-right:auto}.warn-t{color:var(--warn);font-size:11.5px}.qtbl small{font-size:11.5px}
+
+/* ---------- finanční cíl ---------- */
+.goal-top{display:flex;gap:24px;align-items:flex-end;flex-wrap:wrap;margin:4px 0 14px}
+.goal-big b{display:block;font:700 clamp(26px,3.4vw,38px)/1.1 var(--display);background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.goal-big span{font-size:13px;color:var(--fg-dim)}
+.goal-stats{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;min-width:280px}
+.goal-stats>div{border:1px solid var(--line-soft);border-radius:12px;padding:10px 12px;background:rgba(255,255,255,.015)}
+.goal-stats span{display:block;font-size:11.5px;color:var(--fg-mute)}.goal-stats b{font-size:15px}
+.goal-bar{position:relative;height:10px;border-radius:6px;background:rgba(255,255,255,.06);margin:6px 0 14px}
+.goal-bar>i{position:absolute;inset:0 auto 0 0;width:var(--w);border-radius:6px;background:var(--grad);transition:width 1s var(--ease)}
+.goal-bar>em{position:absolute;top:-4px;bottom:-4px;width:2px;background:#fff;opacity:.7;border-radius:2px;transform:translateX(-1px)}
+.goal-bar.sm{height:7px;margin:6px 0 8px}
+@media(max-width:760px){.goal-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* ---------- kalendář: týden ---------- */
+.seg-sm button{height:24px;padding:0 9px;font-size:11.5px}
+.cal.calw{grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.wd{border:1px solid var(--line-soft);border-radius:14px;background:rgba(255,255,255,.012);display:flex;flex-direction:column;min-height:360px;min-width:0;animation:rise .5s var(--ease) both;animation-delay:calc(var(--i,0)*25ms)}
+.wd.today{border-color:rgba(34,211,238,.5);background:rgba(34,211,238,.04)}
+.wd.wk{background:rgba(255,255,255,.006)}
+.wd-h{display:flex;align-items:baseline;gap:6px;padding:10px 10px 8px;border-bottom:1px solid var(--line-soft);cursor:pointer;position:relative}
+.wd-h span{font:500 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--fg-mute)}
+.wd-h b{font-size:16px}.wd-h em{font-style:normal;font-size:11.5px;color:var(--fg-mute)}
+.wd.today .wd-h b{color:var(--cyan)}
+.wd-h .cd-add{margin-left:auto;opacity:.5}
+@media(min-width:901px){.wd-h em{display:none}}
+.wd-b{display:flex;flex-direction:column;gap:6px;padding:8px}
+.wev{border-radius:9px;padding:7px 8px;background:color-mix(in oklab,var(--c) 16%,transparent);border-left:3px solid var(--c);cursor:pointer;min-width:0}
+.wev:hover{background:color-mix(in oklab,var(--c) 26%,transparent)}
+.wev.st{background:transparent;border:1px dashed color-mix(in oklab,var(--c) 70%,transparent);border-left-width:3px;border-left-style:solid}
+.wev b{display:block;font-size:12.5px;font-weight:600;line-height:1.3;word-break:break-word}
+.wev span{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--fg-dim);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wev span svg{color:var(--c);flex:none}
+.wd-empty{font-size:11.5px;color:var(--fg-mute);padding:6px 4px;cursor:pointer;opacity:.6}
+@media(max-width:900px){.cal.calw{grid-template-columns:1fr;gap:8px}.wd{min-height:0;animation:none}.wd-b{padding:8px 10px 10px}.wd-empty{display:none}.wd:not(.today) .wd-b:has(.wd-empty){padding:0}}
+/* ---------- chat ---------- */
+.chat-card{display:flex;flex-direction:column;padding:0;overflow:hidden;height:calc(100vh - 260px);min-height:420px}
+.chat-list{flex:1;overflow-y:auto;padding:18px 18px 8px;display:flex;flex-direction:column;gap:2px;overscroll-behavior:contain}
+.chat-day{text-align:center;margin:14px 0 8px}.chat-day span{font:500 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--fg-mute);padding:4px 10px;border:1px solid var(--line-soft);border-radius:999px}
+.msg{display:flex;gap:10px;align-items:flex-end;max-width:78%;margin-top:10px}
+.msg.grp{margin-top:2px}
+.msg.me{align-self:flex-end;flex-direction:row-reverse}
+.msg-av{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;color:#07070a;background:var(--ac)}
+.msg.grp .msg-av{background:transparent}
+.msg-b{position:relative;padding:8px 12px 6px;border-radius:16px 16px 16px 5px;background:rgba(255,255,255,.055);border:1px solid var(--line-soft);min-width:0}
+.msg.me .msg-b{border-radius:16px 16px 5px 16px;background:linear-gradient(135deg,rgba(12,224,255,.18),rgba(178,86,246,.18));border-color:rgba(91,149,254,.3)}
+.msg-b>b{display:block;font-size:11.5px;color:var(--fg-dim);margin-bottom:2px}
+.msg-t{font-size:14px;line-height:1.45;word-break:break-word}.msg-t a{color:var(--cyan);text-decoration:underline}
+.msg-tm{display:flex;align-items:center;justify-content:flex-end;gap:6px;font-size:10.5px;color:var(--fg-mute);margin-top:2px}
+.msg-del{opacity:0;color:var(--fg-mute);display:inline-grid;transition:opacity .2s}.msg:hover .msg-del,.msg-del:focus{opacity:1}
+.chat-in{display:flex;gap:10px;align-items:flex-end;padding:12px;border-top:1px solid var(--line-soft);background:rgba(10,10,12,.6)}
+.chat-in textarea{flex:1;resize:none;min-height:42px;max-height:160px;padding:11px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--fg);font:inherit;font-size:14px;line-height:1.4}
+.chat-in textarea:focus{outline:none;border-color:rgba(34,211,238,.5)}
+.chat-in .btn{height:42px}
+@media(max-width:700px){.chat-card{height:calc(100dvh - 200px);min-height:360px;border-radius:16px}.msg{max-width:88%}.msg-del{opacity:.6}.chat-list{padding:12px 10px 6px}}
+/* ---------- profil a rutina ---------- */
+.me[data-merut]{cursor:pointer;border-radius:14px;transition:background .2s}.me[data-merut]:hover{background:rgba(255,255,255,.04)}
+.me-link{display:block;font-style:normal;font-size:11px;color:var(--cyan);margin-top:1px;opacity:.85}
+.hab-head,.hab{display:grid;grid-template-columns:minmax(0,1fr) repeat(7,38px) 48px;gap:6px;align-items:center}
+.hab-head{margin-bottom:6px}.hab-head span{text-align:center;font:500 10px var(--mono);color:var(--fg-mute);text-transform:uppercase}.hab-head span b{display:block;font-size:12px;color:var(--fg-dim)}.hab-head span.on b{color:var(--cyan)}
+.hab{padding:8px 0;border-top:1px solid var(--line-soft)}
+.hab-t{text-align:left;min-width:0}.hab-t b{display:block;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hab-t span{font-size:11.5px;color:var(--fg-mute)}
+.hab-t b::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:7px;vertical-align:1px}
+.hab-d{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);display:grid;place-items:center;color:#07070a;transition:background .2s,transform .15s}
+.hab-d:hover{border-color:var(--c)}.hab-d.today{border-color:rgba(255,255,255,.35)}
+.hab-d.on{background:var(--c);border-color:transparent}.hab-d:active{transform:scale(.92)}
+.hab-s{display:flex;align-items:center;justify-content:center;gap:3px;font-size:12.5px;font-weight:600;color:var(--warn)}
+.heat{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;gap:4px;justify-content:start}
+.heat i{width:14px;height:14px;border-radius:4px;background:rgba(255,255,255,.05);position:relative;overflow:hidden}
+.heat i::after{content:"";position:absolute;inset:0;background:var(--grad);opacity:var(--o)}
+.rgoals{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.rgoal{border:1px solid var(--line-soft);border-radius:14px;padding:14px;background:rgba(255,255,255,.015);border-top:3px solid var(--c);display:flex;flex-direction:column;gap:6px}
+.rgoal.done{background:color-mix(in oklab,var(--c) 7%,transparent)}
+.rg-t{text-align:left}.rg-t b{display:block;font-size:14.5px}.rg-t span{font-size:12px;color:var(--fg-mute)}
+.rg-v{font-size:13px;color:var(--fg-dim)}.rg-v b{font-size:18px;color:var(--fg)}
+.rg-a{display:flex;align-items:center;gap:6px}.rg-a .mute{margin-left:auto;font-size:12px}
+.rg-chk{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;padding:8px 10px;border-radius:10px;border:1px dashed var(--line);color:var(--fg-dim);width:100%}
+.rg-chk.on{border-style:solid;border-color:transparent;background:var(--c);color:#07070a}
+@media(max-width:700px){.hab-head,.hab{grid-template-columns:repeat(7,minmax(0,1fr)) 36px;gap:5px}.hab-head>:first-child{display:none}.hab-t{grid-column:1/-1;margin-bottom:4px}.hab-d{width:100%;height:36px;border-radius:10px}.heat{gap:3px}.heat i{width:min(11px,calc((100vw - 110px)/12 - 3px));height:min(11px,calc((100vw - 110px)/12 - 3px))}}
 /* ================= MOBIL + TABLET: rozložení ================= */
 @media (max-width:1020px){
   .qtbl{display:block}.qtbl thead{display:none}.qtbl tbody{display:block}
@@ -1136,9 +1216,9 @@ if('serviceWorker' in navigator){addEventListener('load',function(){navigator.se
     </div>
     <div class="sync" id="syncBadge" data-s="wait" title="Načítám…" role="status" aria-live="polite"><i></i><span>Načítám…</span></div>
     <button class="eco" data-act="eco" aria-label="Přepnout úsporný režim"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg>Bez animací<span class="sw" id="ecoSw"></span></button>
-    <div class="me">
+    <div class="me" data-merut role="button" tabindex="0" title="Můj profil · moje rutina a roční cíle">
       <div class="ring" id="meRing"></div>
-      <div><b>Martin Poláček</b><small>Founder · Admin</small></div>
+      <div><b>Martin Poláček</b><small>Founder · Admin</small><em class="me-link">Moje rutina →</em></div>
       <button class="ibtn" data-toast="Odhlášení je v demu vypnuté|Tohle je ukázka bez napojení na server." aria-label="Odhlásit"></button>
     </div>
   </div>
@@ -1180,6 +1260,8 @@ if('serviceWorker' in navigator){addEventListener('load',function(){navigator.se
 <div class="overlay" id="expDlg" data-close><div class="dialog lg" role="dialog" aria-label="Výdaj"></div></div>
 <div class="overlay" id="leadDlg" data-close><div class="dialog lg" role="dialog" aria-label="Poptávka"></div></div>
 <div class="overlay" id="bkDlg" data-close><div class="dialog" role="dialog" aria-label="Obnovit ze zálohy"></div></div>
+<div class="overlay" id="goalDlg" data-close><div class="dialog" role="dialog" aria-label="Finanční cíl"></div></div>
+<div class="overlay" id="rutDlg" data-close><div class="dialog" role="dialog" aria-label="Rutina"></div></div>
 <div class="overlay" id="gdDlg" data-close><div class="dialog lg" role="dialog" aria-label="Připojit Google Disk"></div></div>
 <div class="overlay" id="dayDlg" data-close><div class="dialog lg" role="dialog" aria-label="Den v kalendáři"></div></div>
 <div class="overlay" id="askDlg" data-close>
@@ -3877,6 +3959,8 @@ const FONT_R="AAEAAAAOAIAAAwBgR0RFRgQ6BLQAAFw8AAAALkdQT1Oe3VDlAABcbAAASxRHU1VC/N
 "use strict";
 /* ================= ikony ================= */
 const IC={
+chat:"M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12zM8.5 12h.01M12 12h.01M15.5 12h.01",
+flame:"M12 3c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2.2 1.2-3.6 2.5-4.5C9.7 10.5 11 9 12 3z",
 globe:"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3.6 9h16.8M3.6 15h16.8M12 3c2.4 2.5 3.6 5.5 3.6 9s-1.2 6.5-3.6 9c-2.4-2.5-3.6-5.5-3.6-9S9.6 5.5 12 3z",
 minus:"M5 12h14",
 phone:"M5 3h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 12l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2",
@@ -4125,7 +4209,7 @@ function userBusy(){
   const a=document.activeElement;
   if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return true;
   if(document.querySelector('[id$="Dlg"].open,.dlg.open,.modal.open'))return true;
-  return /^#(faktury|nabidky)\/./.test(location.hash||'');
+  return /^#(faktury|nabidky)\/./.test(location.hash||'')||/^#(chat|rutina)$/.test(location.hash||'');
 }
 function redraw(){const k=CUR;CUR='';route();buildNav();}
 function syncSoon(){
@@ -4250,6 +4334,7 @@ async function initSync(){
     syncBadge('ok',SYNC.ro?'Jen čtení · aktuální':'Uloženo · aktuální');
   }catch(e){syncBadge('err','Offline – data se načtou po připojení');SYNC.ready=true}
   bootDone();
+  if(SYNC.online){setTimeout(()=>{chatFetch();chatLoop();},1200);}  // týmový chat: počet nepřečtených v menu
   setTimeout(gdStatus,2500);  // archiv na Google Disku: dorovná faktury, které tam ještě nejsou
   setInterval(()=>pull(false),15000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull(false)});
@@ -4750,7 +4835,7 @@ function expByCat(Y){const m={};EXP.forEach(e=>{const v=expOcc(e,`${Y}-01-01`,`$
 const revYear=Y=>IS.invoices.filter(i=>isCZK(i)&&yearOf(i)===Y).reduce((s,i)=>s+invTotal(i),0);
 const paidYear=Y=>IS.invoices.filter(i=>isCZK(i)&&statusOf(i).k==='paid'&&String(i.paidDate||i.issueDate||'').startsWith(String(Y))).reduce((s,i)=>s+invTotal(i),0);
 /* pravidla OSVČ – ověřeno pro rok 2026 (ČSSZ, Finanční správa); další roky přebírají poslední známé hodnoty */
-const TAXR={2026:{rozh:117521,socMinY:235044,zdrMinY:3306*12,sleva:30840,dph:2000000,dph2:2536500,paus:.6,pausMax:1200000},2027:{rozh:123991}};
+const TAXR={2026:{rozh:117521,socMinY:205668 /* po novele: min. záloha 5 005 Kč/měs. (35 % prům. mzdy) */,zdrMinY:3306*12,sleva:30840,dph:2000000,dph2:2536500,paus:.6,pausMax:1200000},2027:{rozh:123991}};
 function taxRules(Y){const r={};Object.keys(TAXR).map(Number).sort((a,b)=>a-b).forEach(y=>{if(y<=Math.max(Y,2026))Object.assign(r,TAXR[y])});r.year=Y;return r}
 function taxEstimate(Y){
   const S=IS.settings, R=taxRules(Y), main=S.taxMain==='hlavni';
@@ -5382,7 +5467,7 @@ function vCal(){
   const up=events().filter(e=>e.d>=T0).sort((a,b)=>a.d-b.d||String(a.time||'').localeCompare(String(b.time||''))).slice(0,10);
   return`${phd('03 / Studio','Kalendář','Klikni na den a přidej, uprav nebo smaž událost. Termíny projektů a splatnosti faktur se doplňují samy.',`<button class="btn btn-primary" data-day="${todayISO()}">${ic('plus',16)}Nová událost</button>`)}
   <div class="grid"><div class="card s8 rv" style="--i:1">
-    <div class="ch"><div class="calhead"><h3 id="calT"></h3><button class="ibtn" data-cal="-1" aria-label="Předchozí měsíc" style="width:34px;height:34px">${ic('chl',16)}</button><button class="ibtn" data-cal="1" aria-label="Další měsíc" style="width:34px;height:34px">${ic('chr',16)}</button><button class="btn btn-ghost btn-sm" data-cal="0">Dnes</button></div>
+    <div class="ch"><div class="calhead"><h3 id="calT"></h3><button class="ibtn" data-cal="-1" aria-label="Předchozí měsíc" style="width:34px;height:34px">${ic('chl',16)}</button><button class="ibtn" data-cal="1" aria-label="Další měsíc" style="width:34px;height:34px">${ic('chr',16)}</button><button class="btn btn-ghost btn-sm" data-cal="0">Dnes</button><div class="seg seg-sm" style="margin-left:6px"><button data-calmode="m" class="${calMode==='m'?'on':''}">Měsíc</button><button data-calmode="w" class="${calMode==='w'?'on':''}">Týden</button></div></div>
     <div class="legend" style="margin:0">${Object.values(EVT).map(t=>`<span><i style="--c:${t.c};height:8px;width:8px;border-radius:2px"></i>${t.n}</span>`).join('')}<span><i style="--c:transparent;border:1px solid #9aa2b1;height:8px;width:8px;border-radius:2px"></i>Automaticky</span></div></div>
     <div class="cal" id="cal"></div></div>
   <div class="card s4 rv" style="--i:2"><div class="ch"><div><h3>${ic('clock',17)}Nadcházející</h3><div class="sub">Co tě čeká</div></div></div>
@@ -5402,7 +5487,7 @@ function renderCal(){
   }
   el.innerHTML=h;
 }
-function mCal(){renderCal()}
+function mCal(){calRender()}
 
 /* ================= pohled: KLIENTI ================= */
 let cQ='';
@@ -5486,8 +5571,9 @@ function vAnalytics(){
   const srcL=Object.entries(src).sort((a,b)=>b[1]-a[1]);
   const fun=[['Všechny poptávky',LEADS.length],['Kontaktováno',LEADS.filter(l=>l.st!=='new').length],['Nabídka',LEADS.filter(l=>['offer','won'].includes(l.st)).length],['Vyhráno',LEADS.filter(l=>l.st==='won').length]];
   const t=[['Tržby '+Y,Math.round(tot),'Kč','wallet','#22d3ee',`<span>${yr.length} ${pl(yr.length,'faktura','faktury','faktur')}</span>`],['Průměrná faktura',Math.round(avg),'Kč','receipt','#c084fc','<span>z letošních faktur</span>'],['Opakovaní klienti',rep,'%','repeat','#f472b6','<span>2 a více faktur</span>'],['Zakázky dodané',P.filter(p=>p.ph===5).length,'','check','#34d399',`<span>${zz(P.length)} ${P.length} ${pl(P.length,'projektu','projektů','projektů')}</span>`]];
-  return`${phd('11 / Data','Analytika','Tržby, nejlepší klienti a odkud chodí poptávky — všechno spočítané z tvých faktur, projektů a poptávek.','')}
+  return`${phd('12 / Data','Analytika','Tržby, nejlepší klienti a odkud chodí poptávky — všechno spočítané z tvých faktur, projektů a poptávek.',SYNC.ro?'':`<button class="btn btn-ghost" data-goal="${GOAL()?'edit':'new'}">${ic('target',16)}${GOAL()?'Upravit cíl':'Finanční cíl'}</button>`)}
   <div class="grid">${t.map((x,i)=>`<div class="card tile s3 rv" style="--i:${i+1};--k:${x[4]}"><div class="tl">${ic(x[3],16)}${x[0]}</div><div class="tv"><span data-count="${x[1]}">0</span><small>${x[2]}</small></div><div class="ts">${x[5]}</div></div>`).join('')}
+  ${goalCardHTML()}
   <div class="card s8 rv" style="--i:5"><div class="ch"><div><h3>${ic('chart',17)}Tržby po měsících</h3><div class="sub">${Y} vs. ${Y-1} · z faktur · tis. Kč</div></div><div class="seg" data-seg="rev2"><button class="on" data-v="12">12M</button><button data-v="6">6M</button><button data-v="t">Tabulka</button></div></div>
   <div class="legend"><span><i style="--c:#22d3ee"></i>${Y}</span><span><i class="dash"></i>${Y-1}</span></div><div class="chart" id="rev2"></div></div>
   <div class="card s4 rv" style="--i:6"><div class="ch"><div><h3>${ic('target',17)}Mix služeb</h3><div class="sub">Podíl na tržbách ${Y}</div></div></div><div id="donut2"></div></div>
@@ -5500,8 +5586,272 @@ function vAnalytics(){
 }
 function mAnalytics(){
   const src={};LEADS.forEach(l=>{const k=leadChan(l);src[k]=(src[k]||0)+1});const data=Object.entries(src).sort((a,b)=>b[1]-a[1]);
-  drawRevenue($('#rev2'),'12');drawDonut($('#donut2'));if(data.length)drawBars($('#srcBars'),data,'#a855f7','Poptávky');
-  REDRAW=()=>{const s=$('[data-seg="rev2"] .on');drawRevenue($('#rev2'),s?s.dataset.v:'12',false);if(data.length)drawBars($('#srcBars'),data,'#a855f7','Poptávky',false)};
+  drawRevenue($('#rev2'),'12');drawDonut($('#donut2'));if(data.length)drawBars($('#srcBars'),data,'#a855f7','Poptávky');drawGoal($('#goalChart'));
+  REDRAW=()=>{const s=$('[data-seg="rev2"] .on');drawRevenue($('#rev2'),s?s.dataset.v:'12',false);drawGoal($('#goalChart'));if(data.length)drawBars($('#srcBars'),data,'#a855f7','Poptávky',false)};
+}
+
+/* ================= FINANČNÍ CÍL (Analytika) ================= */
+// cíl je společný pro tým – leží v nastavení (IS.settings.goal) a synchronizuje se s ostatními daty
+const GOAL=()=>{const g=IS.settings.goal;return g&&num(g.amt)>0&&g.to?g:null};
+function goalCalc(g){
+  const from=g.from||(String(NOW.getFullYear())+'-01-01'),to=g.to,t=todayISO();
+  const inv=IS.invoices.filter(i=>isCZK(i)&&i.issueDate&&i.issueDate>=from&&i.issueDate<=to&&(g.basis!=='paid'||statusOf(i).k==='paid'))
+    .sort((a,b)=>a.issueDate.localeCompare(b.issueDate));
+  const sum=inv.reduce((s,i)=>s+invTotal(i),0),amt=num(g.amt);
+  const totalDays=Math.max(1,diffDays(from,to)),passed=Math.min(totalDays,Math.max(0,diffDays(from,t))),left=Math.max(0,diffDays(t,to));
+  const plan=amt*passed/totalDays;                      // kde bych měl dnes být podle rovnoměrného tempa
+  const pace=passed>0?sum/passed:0;                     // Kč za den zatím
+  const proj=sum+pace*left;                             // odhad k termínu při stejném tempu
+  const needM=left>0?Math.max(0,amt-sum)/(left/30.44):0;  // potřebné tempo za měsíc
+  return{from,to,inv,sum,amt,pct:Math.min(100,sum/amt*100),totalDays,passed,left,plan,proj,needM,done:sum>=amt,ended:t>to};
+}
+function goalCardHTML(){
+  const g=GOAL();if(!g)return'';
+  const c=goalCalc(g),ahead=c.sum-c.plan;
+  const st=c.done?['Cíl splněn 🎉','good']:c.ended?['Termín vypršel','warn']:ahead>=0?['Na dobré cestě','good']:['Pod plánem','warn'];
+  return`<div class="card s12 rv goal-card" style="--i:5"><div class="ch"><div><h3>${ic('target',17)}${esc(g.label||'Finanční cíl')}</h3><div class="sub">${kc(c.amt)} do ${fmtDate(c.to)} · ${g.basis==='paid'?'zaplacené':'vyfakturované'} faktury od ${fmtDate(c.from)}</div></div>
+    <div class="acts-row"><span class="chip ${st[1]}">${st[0]}</span>${SYNC.ro?'':`<button class="btn btn-ghost btn-sm" data-goal="edit">${ic('edit',14)}Upravit</button>`}</div></div>
+   <div class="goal-top"><div class="goal-big"><b>${kc(Math.round(c.sum))}</b><span>z ${kc(c.amt)} · ${Math.floor(c.pct)} %</span></div>
+    <div class="goal-stats">
+     <div><span>Zbývá vydělat</span><b>${kc(Math.max(0,Math.round(c.amt-c.sum)))}</b></div>
+     <div><span>Zbývá dní</span><b>${c.left}</b></div>
+     <div><span>Potřebné tempo</span><b>${c.done||c.ended?'—':kc(Math.round(c.needM))+' / měs.'}</b></div>
+     <div><span>${ahead>=0?'Náskok před plánem':'Skluz za plánem'}</span><b style="color:${ahead>=0?'var(--good)':'var(--warn)'}">${kc(Math.abs(Math.round(ahead)))}</b></div>
+    </div></div>
+   <div class="goal-bar"><i style="--w:${Math.max(1.5,c.pct)}%"></i><em style="left:${Math.min(100,c.passed/c.totalDays*100)}%" data-tip="Dnes by podle plánu mělo být ${kc(Math.round(c.plan))}"></em></div>
+   <div class="legend"><span><i style="--c:#22d3ee"></i>Skutečnost</span><span><i class="dash"></i>Plán (rovnoměrně k cíli)</span><span><i style="--c:#f472b6"></i>Cíl</span>${!c.done&&!c.ended&&c.passed>0?`<span><i class="dash" style="border-color:#67e8f9"></i>Odhad při stejném tempu: ${kc(Math.round(c.proj))}</span>`:''}</div>
+   <div class="chart" id="goalChart"></div></div>`;
+}
+function drawGoal(el){
+  const g=GOAL();if(!el||!g)return;
+  const c=goalCalc(g),W=Math.max(300,el.clientWidth),H=W>700?260:220,m={l:58,r:18,t:22,b:28},iw=W-m.l-m.r,ih=H-m.t-m.b;
+  const t0=dOf(c.from).getTime(),t1=dOf(c.to).getTime(),span=Math.max(1,t1-t0);
+  const x=iso=>m.l+Math.min(1,Math.max(0,(dOf(iso).getTime()-t0)/span))*iw;
+  const max=niceStep(Math.max(c.amt,c.proj,c.sum)*1.06)*4,y=v=>m.t+ih-v/max*ih;
+  let cum=0;const pts=[[x(c.from),y(0)]];
+  c.inv.forEach(i=>{const xx=x(i.issueDate);pts.push([xx,y(cum)]);cum+=invTotal(i);pts.push([xx,y(cum)]);});
+  const today=c.ended?c.to:todayISO();pts.push([x(today),y(cum)]);
+  const line=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+  let ax='';
+  for(let k=0;k<=4;k++){const v=max/4*k,yy=y(v);ax+=`<line class="gridl" x1="${m.l}" x2="${W-m.r}" y1="${yy}" y2="${yy}"/><text x="${m.l-10}" y="${yy+3.5}" text-anchor="end">${v>=1e6?nf(1).format(v/1e6)+' mil.':nf().format(Math.round(v/1000))+' tis.'}</text>`}
+  // popisky měsíců
+  const d0=dOf(c.from),d1=dOf(c.to),months=[];for(let d=new Date(d0.getFullYear(),d0.getMonth()+1,1);d<=d1;d=new Date(d.getFullYear(),d.getMonth()+1,1))months.push(d);
+  const every=Math.ceil(months.length/(W>700?12:6));
+  months.forEach((d,i)=>{if(i%every)return;const iso=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-01`;ax+=`<text x="${x(iso)}" y="${H-8}" text-anchor="middle">${MONS[d.getMonth()]}</text>`});
+  const tx=x(todayISO());
+  el.innerHTML=`<svg width="${W}" height="${H}" role="img" aria-label="Postup k finančnímu cíli">
+   <defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22d3ee" stop-opacity=".22"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/></linearGradient></defs>
+   <g class="axis">${ax}</g>
+   <line x1="${m.l}" x2="${W-m.r}" y1="${y(c.amt)}" y2="${y(c.amt)}" stroke="#f472b6" stroke-width="1.6"/>
+   <text x="${W-m.r}" y="${y(c.amt)-7}" text-anchor="end" fill="#f472b6" style="font:600 11px var(--mono)">CÍL ${kc(c.amt)}</text>
+   <path d="M${x(c.from)},${y(0)} L${x(c.to)},${y(c.amt)}" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="5 5" fill="none"/>
+   ${!c.done&&!c.ended&&c.passed>0?`<path d="M${tx},${y(c.sum)} L${x(c.to)},${y(c.proj)}" stroke="#67e8f9" stroke-width="1.5" stroke-dasharray="2 5" fill="none" opacity=".8"/>`:''}
+   <path d="${line} L${x(today)},${y(0)} Z" fill="url(#ga)"/>
+   <path d="${line}" fill="none" stroke="#22d3ee" stroke-width="2.4" stroke-linejoin="round"/>
+   ${!c.ended?`<line x1="${tx}" x2="${tx}" y1="${m.t}" y2="${m.t+ih}" stroke="rgba(255,255,255,.22)" stroke-dasharray="3 3"/><text x="${tx}" y="${m.t-8}" text-anchor="middle" style="font:500 10.5px var(--mono);fill:var(--fg-mute)">DNES</text>`:''}
+   <circle cx="${x(today)}" cy="${y(c.sum)}" r="4.5" fill="#22d3ee" stroke="#131418" stroke-width="2.5"/>
+  </svg>`;
+}
+function openGoalDlg(){
+  const g=IS.settings.goal||{},Y=NOW.getFullYear();
+  dlg('goalDlg',`${dlgHead('Finanční cíl','Kolik chceš vydělat a do kdy. V Analytice pak uvidíš čáru cíle, plán a jestli jsi na cestě.')}
+  <div class="dlg-b"><div class="fgrid g2">
+    <div class="field span2"><label>Název <span class="mute">(nepovinné)</span></label><input id="gLabel" value="${esc(g.label||'')}" placeholder="např. Obrat ${Y+(NOW.getMonth()>=10?1:0)}"></div>
+    <div class="field"><label>Cílová částka (Kč)</label><input id="gAmt" inputmode="numeric" value="${esc(g.amt||'')}" placeholder="např. 500000"></div>
+    <div class="field"><label>Počítat</label><select id="gBasis"><option value="inv" ${g.basis!=='paid'?'selected':''}>Vyfakturované faktury</option><option value="paid" ${g.basis==='paid'?'selected':''}>Jen zaplacené faktury</option></select></div>
+    <div class="field"><label>Od</label><input type="date" id="gFrom" value="${esc(g.from||Y+'-01-01')}"></div>
+    <div class="field"><label>Do</label><input type="date" id="gTo" value="${esc(g.to||Y+'-12-31')}"></div>
+  </div><div class="chips-row" style="margin-top:12px"><span class="mute" style="font-size:12px">Rychle:</span>
+    <button class="pill" data-gq="y">Celý rok ${Y}</button><button class="pill" data-gq="y1">Celý rok ${Y+1}</button><button class="pill" data-gq="q">Toto čtvrtletí</button><button class="pill" data-gq="m">Tento měsíc</button></div></div>
+  <div class="dlg-f">${IS.settings.goal?`<button class="btn btn-ghost danger" data-goal="del" style="margin-right:auto">${ic('trash',14)}Smazat cíl</button>`:''}<button class="btn btn-ghost" data-close>Zrušit</button><button class="btn btn-primary" data-goal="save">${ic('check',15)}Uložit cíl</button></div>`);
+}
+function goalQuick(k){
+  const Y=NOW.getFullYear(),M=NOW.getMonth(),p=n=>String(n).padStart(2,'0'),last=(y,m)=>new Date(y,m+1,0).getDate();
+  let f,t;if(k==='y'){f=`${Y}-01-01`;t=`${Y}-12-31`}else if(k==='y1'){f=`${Y+1}-01-01`;t=`${Y+1}-12-31`}
+  else if(k==='q'){const q=Math.floor(M/3)*3;f=`${Y}-${p(q+1)}-01`;t=`${Y}-${p(q+3)}-${last(Y,q+2)}`}else{f=`${Y}-${p(M+1)}-01`;t=`${Y}-${p(M+1)}-${last(Y,M)}`}
+  $('#gFrom').value=f;$('#gTo').value=t;
+}
+async function goalAct(a){
+  if(SYNC.ro)return;
+  if(a==='edit'||a==='new'){openGoalDlg();return}
+  if(a==='del'){if(!(await ask('Smazat finanční cíl?','Graf cíle z Analytiky zmizí. Faktury se nemění.','Smazat',true)))return;delete IS.settings.goal;persist(true);closeAll();redraw();toast('Cíl smazán','','trash','#a1a1aa');return}
+  if(a==='save'){
+    const amt=Math.round(num($('#gAmt').value)),from=$('#gFrom').value,to=$('#gTo').value;
+    if(!(amt>0)){toast('Zadej cílovou částku','','alert','#fbbf24');return}
+    if(!from||!to||to<=from){toast('Zkontroluj datum','„Do“ musí být po „Od“.','alert','#fbbf24');return}
+    IS.settings.goal={amt,from,to,label:$('#gLabel').value.trim().slice(0,60),basis:$('#gBasis').value,by:ME.n,at:Date.now()};
+    persist(true);closeAll();redraw();toast('Cíl uložený','Čáru cíle najdeš nahoře v Analytice.','target','#f472b6');
+  }
+}
+
+/* ================= KALENDÁŘ: týdenní pohled ================= */
+let calMode=(()=>{try{return localStorage.getItem('as-calmode')==='w'?'w':'m'}catch(_){return'm'}})();
+let calW=(()=>{const d=new Date(NOW.getFullYear(),NOW.getMonth(),NOW.getDate());d.setDate(d.getDate()-((d.getDay()+6)%7));return d})();
+function weekNo(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const day=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-day);const y0=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y0)/864e5+1)/7)}
+function renderWeek(){
+  const el=$('#cal');if(!el)return;
+  const ev=events(),end=new Date(calW.getFullYear(),calW.getMonth(),calW.getDate()+6);
+  $('#calT').textContent=`${calW.getDate()}.${calW.getMonth()!==end.getMonth()?' '+MONG[calW.getMonth()]:''} – ${end.getDate()}. ${MONG[end.getMonth()]} ${end.getFullYear()} · týden ${weekNo(calW)}`;
+  let h='';
+  for(let i=0;i<7;i++){
+    const d=new Date(calW.getFullYear(),calW.getMonth(),calW.getDate()+i),iso=isoD(d),today=iso===todayISO();
+    const es=ev.filter(e=>e.iso===iso).sort((a,b)=>(a.auto?1:0)-(b.auto?1:0)||String(a.time||'99').localeCompare(String(b.time||'99')));
+    h+=`<div class="wd ${today?'today':''} ${d.getDay()%6===0?'wk':''}" style="--i:${i}"><div class="wd-h" data-day="${iso}" role="button" tabindex="0"><span>${['Ne','Po','Út','St','Čt','Pá','So'][d.getDay()]}</span><b>${d.getDate()}.</b><em>${MONS[d.getMonth()]}</em><span class="cd-add">${ic('plus',13)}</span></div>
+    <div class="wd-b">${es.map(e=>`<div class="wev ${e.st?'st':''}" style="--c:${e.c}" data-day="${iso}" ${e.id?`data-ev="${e.id}"`:''}><b>${e.time?`<span class="mono">${esc(e.time)}</span> `:''}${esc(e.t)}</b><span>${ic(e.ic,11)}${esc(e.type)}${e.sub?' · '+esc(e.sub):''}</span></div>`).join('')||`<div class="wd-empty" data-day="${iso}">volno</div>`}</div></div>`;
+  }
+  el.innerHTML=h;
+}
+function calRender(){const el=$('#cal');if(!el)return;el.classList.toggle('calw',calMode==='w');$$('[data-calmode]').forEach(b=>b.classList.toggle('on',b.dataset.calmode===calMode));if(calMode==='w')renderWeek();else renderCal();}
+
+/* ================= TÝMOVÝ CHAT ================= */
+const CHAT={list:[],since:0,me:'',busy:false,t:null,loaded:false,err:''};
+const chatSeen=()=>{try{return+localStorage.getItem('as-chat-seen')||0}catch(_){return 0}};
+const chatUnread=()=>CHAT.list.filter(m=>!m.del&&m.u!==CHAT.me&&m.at>chatSeen()).length;
+const chatColor=n=>{const t=Object.values(TEAM).find(x=>x.n===n);return t?t.c:'#9aa2b1'};
+const chatIni=n=>{const p=String(n||'?').trim().split(/\s+/);return(p[0][0]+(p.length>1?p[p.length-1][0]:'')).toUpperCase()};
+const linkify=s=>esc(s).replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)\]])/g,'<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/\n/g,'<br>');
+async function chatFetch(){
+  if(!SYNC.online||CHAT.busy)return;CHAT.busy=true;
+  try{
+    const r=await fetch('/api/admin?action=chat&since='+CHAT.since,{credentials:'same-origin',cache:'no-store'});
+    if(r.status===401){location.replace('/admin/login');return}
+    const d=await r.json();if(!d.ok)throw new Error(d.error||'');
+    CHAT.me=d.me;CHAT.err='';
+    let ch=false;
+    d.list.forEach(m=>{const i=CHAT.list.findIndex(x=>x.id===m.id);if(i>-1){CHAT.list[i]={...CHAT.list[i],...m,at:CHAT.list[i].at};ch=true}else{CHAT.list.push(m);ch=true}if(m.at>CHAT.since)CHAT.since=m.at;});
+    if(ch){CHAT.list.sort((a,b)=>a.at-b.at);if(CHAT.list.length>500)CHAT.list=CHAT.list.slice(-500);}
+    const first=!CHAT.loaded;CHAT.loaded=true;
+    if(CUR==='chat'){if(ch||first)renderChat(!first);chatMarkSeen();}
+    chatBadge();
+  }catch(e){CHAT.err=e.message||'Chat teď neodpovídá.';if(CUR==='chat'&&!CHAT.loaded)renderChat();}
+  finally{CHAT.busy=false;}
+}
+function chatBadge(){const a=$('#nav a[data-v="chat"]');if(!a)return;const n=chatUnread();let b=a.querySelector('.cnt');if(n){if(!b){b=document.createElement('span');b.className='cnt n';a.appendChild(b)}b.textContent=n}else if(b)b.remove();}
+function chatMarkSeen(){const last=CHAT.list.length?CHAT.list[CHAT.list.length-1].at:0;try{if(last>chatSeen())localStorage.setItem('as-chat-seen',String(last))}catch(_){}chatBadge();}
+function chatLoop(){clearTimeout(CHAT.t);CHAT.t=setTimeout(async()=>{if(!document.hidden)await chatFetch();chatLoop();},CUR==='chat'?3500:20000);}
+function vChat(){
+  return`${phd('11 / Tým','Týmový chat','Zprávy jen pro tým AsperroStudia. Když máš zapnutá upozornění, telefon ti pípne i u nové zprávy.','')}
+  <div class="card chat-card rv" style="--i:1"><div class="chat-list" id="chatList"><div class="mute" style="padding:20px">Načítám zprávy…</div></div>
+  <form class="chat-in" id="chatForm" autocomplete="off"><textarea id="chatTxt" rows="1" placeholder="Napiš zprávu… (Enter odešle, Shift+Enter nový řádek)" maxlength="2000" aria-label="Zpráva"></textarea><button class="btn btn-primary" type="submit" aria-label="Odeslat">${ic('send',16)}<span class="hide-s">Odeslat</span></button></form></div>`;
+}
+function renderChat(keepScroll){
+  const el=$('#chatList');if(!el)return;
+  if(!CHAT.loaded){el.innerHTML=`<div class="mute" style="padding:20px">${CHAT.err?esc(CHAT.err):'Načítám zprávy…'}</div>`;return}
+  const nearBottom=el.scrollHeight-el.scrollTop-el.clientHeight<120;
+  const msgs=CHAT.list;
+  if(!msgs.length){el.innerHTML=`<div class="empty">${ic('chat',22)}<b>Zatím tu nic není</b><span>Napiš první zprávu — uvidí ji celý tým.</span></div>`;return}
+  let h='',lastDay='',prev=null;
+  msgs.forEach(m=>{
+    const d=new Date(m.at),day=isoD(d);
+    if(day!==lastDay){lastDay=day;prev=null;h+=`<div class="chat-day"><span>${day===todayISO()?'Dnes':day===isoOff(-1)?'Včera':fmtDate(day)}</span></div>`}
+    const mine=m.u===CHAT.me,grouped=prev&&prev.u===m.u&&m.at-prev.at<5*60e3;prev=m;
+    const tm=d.toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit'});
+    h+=`<div class="msg ${mine?'me':''} ${grouped?'grp':''}" data-mid="${esc(m.id)}">${mine?'':`<span class="msg-av" style="--ac:${chatColor(m.n)}">${grouped?'':esc(chatIni(m.n))}</span>`}
+      <div class="msg-b">${!grouped&&!mine?`<b>${esc(m.n)}</b>`:''}${m.del?'<i class="mute">Zpráva smazána</i>':`<div class="msg-t">${linkify(m.t)}</div>`}<span class="msg-tm">${tm}${!m.del&&(mine||SYNC.own)?`<button class="msg-del" data-chatdel="${esc(m.id)}" aria-label="Smazat zprávu">${ic('trash',11)}</button>`:''}</span></div></div>`;
+  });
+  el.innerHTML=h;
+  if(!keepScroll||nearBottom)el.scrollTop=el.scrollHeight;
+}
+function mChat(){
+  renderChat();chatMarkSeen();chatFetch();chatLoop();
+  const f=$('#chatForm'),ta=$('#chatTxt');
+  const grow=()=>{ta.style.height='auto';ta.style.height=Math.min(160,ta.scrollHeight)+'px'};
+  ta.addEventListener('input',grow);
+  ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!MOB){e.preventDefault();f.requestSubmit()}});
+  f.addEventListener('submit',async e=>{e.preventDefault();const t=ta.value.trim();if(!t)return;
+    const tmp={id:'tmp'+uid(),u:CHAT.me,n:ME.n,t,at:Date.now(),pending:1};CHAT.list.push(tmp);ta.value='';grow();renderChat();
+    try{const r=await fetch('/api/admin?action=chat-send',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({t})});
+      const d=await r.json();if(!d.ok)throw new Error(d.error||'Nepodařilo se odeslat.');
+      const i=CHAT.list.indexOf(tmp);if(i>-1)CHAT.list[i]=d.msg;if(d.msg.at>CHAT.since)CHAT.since=d.msg.at;renderChat();chatMarkSeen();}
+    catch(err){CHAT.list=CHAT.list.filter(x=>x!==tmp);renderChat();ta.value=t;grow();toast('Zpráva se neodeslala',err.message||'','alert','#f87171');}
+    ta.focus();});
+  if(!MOB)setTimeout(()=>ta.focus(),80);
+}
+async function chatDel(id){
+  if(!(await ask('Smazat zprávu?','U ostatních se zobrazí „Zpráva smazána“.','Smazat',true)))return;
+  try{const r=await fetch('/api/admin?action=chat-del',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});const d=await r.json();if(!d.ok)throw new Error(d.error||'');
+    const m=CHAT.list.find(x=>x.id===id);if(m){m.del=1;m.t='';}renderChat(true);}catch(e){toast('Nepodařilo se smazat',e.message||'','alert','#f87171');}
+}
+
+/* ================= MOJE RUTINA (soukromé – vidí jen přihlášený) ================= */
+const RUT={d:null,loaded:false,t:null,err:'',year:NOW.getFullYear()};
+const rutBlank=()=>({v:1,goals:[],habits:[]});
+async function rutLoad(){
+  if(RUT.loaded)return;
+  if(!SYNC.online){try{RUT.d=JSON.parse(localStorage.getItem('as-rutina')||'null')||rutBlank()}catch(_){RUT.d=rutBlank()}RUT.loaded=true;return}
+  try{const r=await fetch('/api/admin?action=me',{credentials:'same-origin',cache:'no-store'});const d=await r.json();if(!d.ok)throw new Error(d.error||'');RUT.d=d.data&&typeof d.data==='object'?{...rutBlank(),...d.data}:rutBlank();RUT.loaded=true;RUT.err='';}
+  catch(e){RUT.err=e.message||'Nepodařilo se načíst.';}
+}
+function rutSave(){
+  clearTimeout(RUT.t);const el=$('#rutSaved');if(el)el.textContent='Ukládám…';
+  RUT.t=setTimeout(async()=>{
+    if(!SYNC.online){try{localStorage.setItem('as-rutina',JSON.stringify(RUT.d))}catch(_){}if($('#rutSaved'))$('#rutSaved').textContent='Uloženo';return}
+    try{const r=await fetch('/api/admin?action=me-save',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({data:RUT.d})});const d=await r.json();if(!d.ok)throw new Error(d.error||'');if($('#rutSaved'))$('#rutSaved').textContent='Uloženo · vidíš jen ty';}
+    catch(e){if($('#rutSaved'))$('#rutSaved').textContent='Neuloženo – zkusím znovu';toast('Rutina se neuložila',e.message||'','alert','#f87171');RUT.t=setTimeout(rutSave,5000);}
+  },700);
+}
+const HAB_C=['#22d3ee','#a855f7','#f472b6','#34d399','#fbbf24','#5b95fe'];
+function habStreak(h){let n=0;const d=new Date(NOW.getFullYear(),NOW.getMonth(),NOW.getDate());if(!h.days[isoD(d)])d.setDate(d.getDate()-1);while(h.days[isoD(d)]){n++;d.setDate(d.getDate()-1)}return n}
+function habPct(h,days=30){let n=0;const d=new Date(NOW.getFullYear(),NOW.getMonth(),NOW.getDate());for(let i=0;i<days;i++){if(h.days[isoD(d)])n++;d.setDate(d.getDate()-1)}return Math.round(n/days*100)}
+function vRutina(){
+  return`${phd('Profil · '+esc(ME.n),'Moje rutina',`Ahoj ${esc(ME.v||'')}! Tvoje roční cíle a návyky. Jsou soukromé — nevidí je nikdo z týmu, ani správce.`,`<button class="btn btn-ghost" data-rut="habit">${ic('repeat',16)}Nový návyk</button><button class="btn btn-primary" data-rut="goal">${ic('target',16)}Nový roční cíl</button>`)}
+  <div id="rutBody"><div class="card mute">Načítám…</div></div>`;
+}
+function renderRutina(){
+  const el=$('#rutBody');if(!el)return;
+  if(!RUT.loaded){el.innerHTML=`<div class="card mute">${RUT.err?esc(RUT.err):'Načítám…'}</div>`;return}
+  const R=RUT.d,Y=RUT.year,t=todayISO();
+  const goals=R.goals.filter(g=>(g.year||Y)===Y),years=[...new Set([NOW.getFullYear(),NOW.getFullYear()+1,...R.goals.map(g=>g.year)])].sort();
+  const doneG=goals.filter(g=>g.target?num(g.cur)>=num(g.target):g.done).length;
+  const todayDone=R.habits.filter(h=>h.days[t]).length;
+  const days7=[...Array(7)].map((_,i)=>{const d=new Date(NOW.getFullYear(),NOW.getMonth(),NOW.getDate()-6+i);return d});
+  // 12 týdnů – kolik návyků splněno za den
+  const heat=[];const start=new Date(NOW.getFullYear(),NOW.getMonth(),NOW.getDate()-83);start.setDate(start.getDate()-((start.getDay()+6)%7));
+  for(let d=new Date(start);d<=NOW;d.setDate(d.getDate()+1)){const iso=isoD(d);heat.push([iso,R.habits.filter(h=>h.days[iso]).length])}
+  const hmax=Math.max(1,R.habits.length);
+  el.innerHTML=`<div class="grid">
+   <div class="card tile s4 rv" style="--i:1;--k:#22d3ee"><div class="tl">${ic('check',16)}Dnes splněno</div><div class="tv">${todayDone}<small>/ ${R.habits.length}</small></div><div class="ts">${R.habits.length?(todayDone===R.habits.length?'Všechno hotovo 💪':'návyků'):'přidej si první návyk'}</div></div>
+   <div class="card tile s4 rv" style="--i:2;--k:#f472b6"><div class="tl">${ic('target',16)}Roční cíle ${Y}</div><div class="tv">${doneG}<small>/ ${goals.length}</small></div><div class="ts">${goals.length?'splněno':'zatím žádný cíl'}</div></div>
+   <div class="card tile s4 rv" style="--i:3;--k:#fbbf24"><div class="tl">${ic('flame',16)}Nejdelší série</div><div class="tv">${Math.max(0,...R.habits.map(habStreak))}<small>dní</small></div><div class="ts">${R.habits.length?esc((R.habits.slice().sort((a,b)=>habStreak(b)-habStreak(a))[0]||{}).t||''):'—'}</div></div>
+   <div class="card s7 rv" style="--i:4"><div class="ch"><div><h3>${ic('repeat',17)}Návyky</h3><div class="sub">Klikni na den a odškrtni · posledních 7 dní</div></div><span class="mute" id="rutSaved" style="font-size:11.5px">Uloženo · vidíš jen ty</span></div>
+    ${R.habits.length?`<div class="hab-head"><span></span>${days7.map(d=>`<span class="${isoD(d)===t?'on':''}">${['Ne','Po','Út','St','Čt','Pá','So'][d.getDay()]}<b>${d.getDate()}</b></span>`).join('')}<span>Série</span></div>
+    ${R.habits.map(h=>`<div class="hab" style="--c:${h.c||'#22d3ee'}"><button class="hab-t" data-rutedit="h:${h.id}"><b>${esc(h.t)}</b><span>${habPct(h)} % za 30 dní</span></button>${days7.map(d=>{const iso=isoD(d);return`<button class="hab-d ${h.days[iso]?'on':''} ${iso===t?'today':''}" data-hab="${h.id}" data-d="${iso}" aria-label="${esc(h.t)} ${fmtDate(iso)}">${h.days[iso]?ic('check',14):''}</button>`}).join('')}<span class="hab-s">${habStreak(h)?`${ic('flame',13)}${habStreak(h)}`:'–'}</span></div>`).join('')}`
+    :`<div class="empty">${ic('repeat',22)}<b>Zatím žádný návyk</b><span>Třeba „30 minut střihu na vlastním projektu“, „Natočit 1 reel“, „Trénink“ nebo „Čtení 20 minut“.</span><button class="btn btn-primary" data-rut="habit" style="margin-top:10px">${ic('plus',15)}Přidat návyk</button></div>`}</div>
+   <div class="card s5 rv" style="--i:5"><div class="ch"><div><h3>${ic('chart',17)}Posledních 12 týdnů</h3><div class="sub">Čím tmavší, tím víc návyků ten den</div></div></div>
+    <div class="heat">${heat.map(([iso,n])=>`<i style="--o:${n?(.25+.75*n/hmax).toFixed(2):0}" data-tip="${fmtDate(iso)}: ${n} z ${R.habits.length}"></i>`).join('')}</div></div>
+   <div class="card s12 rv" style="--i:6"><div class="ch"><div><h3>${ic('target',17)}Roční cíle</h3><div class="sub">Co chceš za rok dokázat — osobně i pracovně</div></div>
+    <div class="seg" data-seg="rutyear">${years.map(y=>`<button data-v="${y}" class="${y===Y?'on':''}">${y}</button>`).join('')}</div></div>
+    ${goals.length?`<div class="rgoals">${goals.map(g=>{const has=num(g.target)>0,p=has?Math.min(100,num(g.cur)/num(g.target)*100):(g.done?100:0),done=has?num(g.cur)>=num(g.target):g.done;
+      return`<div class="rgoal ${done?'done':''}" style="--c:${g.c||'#f472b6'}"><button class="rg-t" data-rutedit="g:${g.id}"><b>${esc(g.t)}</b>${g.note?`<span>${esc(g.note)}</span>`:''}</button>
+      ${has?`<div class="rg-v"><b>${nf().format(num(g.cur))}</b> / ${nf().format(num(g.target))} ${esc(g.unit||'')}</div><div class="goal-bar sm"><i style="--w:${Math.max(2,p)}%;background:var(--c)"></i></div>
+      <div class="rg-a"><button class="ibtn sm" data-rg="-" data-gid="${g.id}" aria-label="Ubrat">${ic('minus',14)}</button><button class="ibtn sm" data-rg="+" data-gid="${g.id}" aria-label="Přidat">${ic('plus',14)}</button><span class="mute">${Math.round(p)} %</span></div>`
+      :`<button class="rg-chk ${done?'on':''}" data-rg="x" data-gid="${g.id}">${ic('check',14)}${done?'Splněno':'Označit jako splněné'}</button>`}</div>`}).join('')}</div>`
+    :`<div class="empty">${ic('target',22)}<b>Žádné cíle na rok ${Y}</b><span>Třeba „Vydělat 600 000 Kč“, „30 klientů“, „Koupit gimbal“, „Natočit Comic-Con“ nebo „Uběhnout půlmaraton“.</span><button class="btn btn-primary" data-rut="goal" style="margin-top:10px">${ic('plus',15)}Přidat cíl</button></div>`}</div>
+  </div>`;
+}
+async function mRutina(){await rutLoad();renderRutina();}
+function rutDlg(kind,obj){
+  const isH=kind==='h',o=obj||{};
+  dlg('rutDlg',`${dlgHead(isH?(obj?'Upravit návyk':'Nový návyk'):(obj?'Upravit roční cíl':'Nový roční cíl'),isH?'Něco, co chceš dělat pravidelně. Každý den si ho odškrtneš.':'Cíl na celý rok. Může mít číslo (např. 30 klientů), nebo jen splněno / nesplněno.')}
+  <div class="dlg-b"><div class="fgrid g2">
+   <div class="field span2"><label>${isH?'Návyk':'Cíl'}</label><input id="rtT" value="${esc(o.t||'')}" placeholder="${isH?'např. 30 minut střihu na vlastním projektu':'např. Vydělat 600 000 Kč'}" maxlength="80"></div>
+   ${isH?'':`<div class="field"><label>Cílové číslo <span class="mute">(nepovinné)</span></label><input id="rtTarget" inputmode="decimal" value="${esc(o.target||'')}" placeholder="např. 30"></div>
+   <div class="field"><label>Jednotka <span class="mute">(nepovinné)</span></label><input id="rtUnit" value="${esc(o.unit||'')}" placeholder="klientů, Kč, videí…" maxlength="20"></div>
+   <div class="field"><label>Zatím mám</label><input id="rtCur" inputmode="decimal" value="${esc(o.cur||0)}"></div>
+   <div class="field"><label>Rok</label><input id="rtYear" inputmode="numeric" value="${esc(o.year||RUT.year)}"></div>
+   <div class="field span2"><label>Poznámka <span class="mute">(nepovinné)</span></label><input id="rtNote" value="${esc(o.note||'')}" placeholder="proč to chci, jak na to…" maxlength="140"></div>`}
+   <div class="field span2"><label>Barva</label><div class="chips-row">${HAB_C.map(c=>`<button type="button" class="swatch ${((o.c||HAB_C[isH?0:2])===c)?'on':''}" data-rtc="${c}" style="--c:${c};background:${c}" aria-label="Barva"></button>`).join('')}</div></div>
+  </div></div>
+  <div class="dlg-f">${obj?`<button class="btn btn-ghost danger" data-rutdel="${kind}:${o.id}" style="margin-right:auto">${ic('trash',14)}Smazat</button>`:''}<button class="btn btn-ghost" data-close>Zrušit</button><button class="btn btn-primary" data-rutsave="${kind}:${o.id||''}">${ic('check',15)}Uložit</button></div>`);
+  setTimeout(()=>$('#rtT')?.focus(),60);
+}
+function rutSaveDlg(key){
+  const [k,id]=key.split(':'),R=RUT.d,t=$('#rtT').value.trim();if(!t){toast('Napiš název','','alert','#fbbf24');return}
+  const c=$('#rutDlg .swatch.on')?.dataset.rtc||HAB_C[0];
+  if(k==='h'){const h=id&&R.habits.find(x=>x.id===id);if(h)Object.assign(h,{t,c});else R.habits.push({id:uid(),t,c,days:{},at:Date.now()});}
+  else{const v={t,c,target:num($('#rtTarget').value)||'',unit:$('#rtUnit').value.trim(),cur:num($('#rtCur').value)||0,year:Math.round(num($('#rtYear').value))||RUT.year,note:$('#rtNote').value.trim()};
+    const g=id&&R.goals.find(x=>x.id===id);if(g)Object.assign(g,v);else R.goals.push({id:uid(),done:false,...v});RUT.year=v.year;}
+  rutSave();closeAll();renderRutina();
 }
 
 /* ================= pohled: NASTAVENÍ ================= */
@@ -6191,7 +6541,7 @@ function saveEv(){
   const isNew=!x.id;
   if(x.id){const i=EV.findIndex(e=>e.id===x.id);EV[i]={...EV[i],...x};}else{x.id=uid();EV.push(x);}
   saveDash();dayIso=x.date;evEdit={id:null,date:dayIso,time:'',title:'',type:'shoot',c:null,place:'',note:'',team:['MP']};
-  renderDay();if(CUR==='kalendar')renderCal();else if(CUR==='prehled'||CUR==='tym')refreshView();
+  renderDay();if(CUR==='kalendar')calRender();else if(CUR==='prehled'||CUR==='tym')refreshView();
   toast(isNew?'Událost přidána':'Událost upravena',`${x.title} · ${fmtDate(x.date)}${x.time?' '+x.time:''}`,'cal','#22d3ee');
 }
 
@@ -6356,13 +6706,16 @@ const VIEWS={
  faktury:{t:'Fakturace',ic:'receipt',g:'Obchod',f:vInv,m:mInv,cnt:()=>overInv().length+IS.invoices.filter(i=>statusOf(i).k==='issued').length},
  vydaje:{t:'Výdaje a zisk',ic:'wallet',g:'Obchod',f:vExp,m:mExp},
  tym:{t:'Tým',ic:'team',g:'Tým & data',f:vTeam},
+ chat:{t:'Chat',ic:'chat',g:'Tým & data',f:vChat,m:mChat,cnt:()=>chatUnread(),cn:1},
  analytika:{t:'Analytika',ic:'chart',g:'Tým & data',f:vAnalytics,m:mAnalytics},
- nastaveni:{t:'Nastavení',ic:'sliders',g:'Tým & data',f:vSettings,m:mSettings}
+ nastaveni:{t:'Nastavení',ic:'sliders',g:'Tým & data',f:vSettings,m:mSettings},
+ rutina:{t:'Moje rutina',ic:'target',g:'Tým & data',f:vRutina,m:mRutina,hide:1}
 };
 let CUR='', SUB='', REDRAW=null;
 function buildNav(){
   let h='<div class="nav-ind" id="navInd"></div>', g='';
   for(const [k,v] of Object.entries(VIEWS)){
+    if(v.hide)continue;
     if(v.g!==g){g=v.g;h+=`<h6>${g}</h6>`}
     const c=v.cnt?v.cnt():0;
     h+=`<a href="#${k}" data-v="${k}" class="${k===CUR?'on':''}">${ic(v.ic,18)}${v.t}${c?`<span class="cnt ${v.cn?'n':''}">${c}</span>`:''}</a>`;
@@ -6497,6 +6850,7 @@ document.addEventListener('click',async e=>{
     else if(s==='pmode'){pM=v;renderPW()}
     else if(s==='lead'){lF=v;renderLeads()}
     else if(s==='quote'){qF=v;renderQuotes()}
+    else if(s==='rutyear'){RUT.year=+v;renderRutina()}
     else if(s==='hst'){hStatus=v;hLimit=15;renderHistory()}
     return;
   }
@@ -6582,7 +6936,13 @@ document.addEventListener('click',async e=>{
   if(el=Q('[data-et]')){evEdit.type=el.dataset.et;$$('[data-et]').forEach(b=>b.classList.toggle('on',b===el));return}
   if(el=Q('[data-etm]')){el.classList.toggle('on');return}
   if(el=Q('[data-day]')){const ev=Q('[data-ev]');openDay(el.dataset.day,ev?ev.dataset.ev:null);return}
-  if(el=Q('[data-cal]')){const d=+el.dataset.cal;if(!d){calY=NOW.getFullYear();calM=NOW.getMonth()}else{calM+=d;if(calM<0){calM=11;calY--}if(calM>11){calM=0;calY++}}renderCal();return}
+  if(el=Q('[data-calmode]')){calMode=el.dataset.calmode;try{localStorage.setItem('as-calmode',calMode)}catch(_){}
+    if(calMode==='w'){const b=new Date(calY,calM,calY===NOW.getFullYear()&&calM===NOW.getMonth()?NOW.getDate():1);b.setDate(b.getDate()-((b.getDay()+6)%7));calW=b;}
+    else{calY=calW.getFullYear();calM=calW.getMonth();}
+    calRender();return}
+  if(el=Q('[data-cal]')){const d=+el.dataset.cal;
+    if(calMode==='w'){if(!d){calW=new Date(NOW.getFullYear(),NOW.getMonth(),NOW.getDate());calW.setDate(calW.getDate()-((calW.getDay()+6)%7));}else calW=new Date(calW.getFullYear(),calW.getMonth(),calW.getDate()+7*d);calRender();return}
+    if(!d){calY=NOW.getFullYear();calM=NOW.getMonth()}else{calM+=d;if(calM<0){calM=11;calY--}if(calM>11){calM=0;calY++}}calRender();return}
   // --- nastavení ---
   if(el=Q('[data-accent]')){IS.settings.accent=el.dataset.accent;persist();$$('.swatch').forEach(b=>b.classList.toggle('on',b===el));const c=$('#invSet input[type=color]');if(c)c.value=el.dataset.accent.toLowerCase();toast('Barva faktury změněna','Uvidíš ji v náhledu a PDF','check','#22d3ee');return}
   if(Q('[data-push]')){const a=Q('[data-push]').dataset.push;
@@ -6595,6 +6955,17 @@ document.addEventListener('click',async e=>{
     else if(a==='copy'){const t=$('#gdCode');try{await navigator.clipboard.writeText(t.value);}catch(_){t.select();document.execCommand('copy');}toast('Kód zkopírovaný','Vlož ho do editoru skriptu (Ctrl+V).','copy','#22d3ee');}
     return}
   if(el=Q('[data-pdrive]')){pdriveAct(el.dataset.pdrive);return}
+  if(el=Q('[data-goal]')){goalAct(el.dataset.goal);return}
+  if(el=Q('[data-gq]')){goalQuick(el.dataset.gq);return}
+  if(el=Q('[data-chatdel]')){chatDel(el.dataset.chatdel);return}
+  if(el=Q('[data-hab]')){const h=RUT.d&&RUT.d.habits.find(x=>x.id===el.dataset.hab);if(h){const d=el.dataset.d;if(h.days[d])delete h.days[d];else h.days[d]=1;rutSave();renderRutina();}return}
+  if(el=Q('[data-rg]')){const g=RUT.d&&RUT.d.goals.find(x=>x.id===el.dataset.gid);if(g){const a=el.dataset.rg;if(a==='x')g.done=!g.done;else{const st=num(g.target)>=1000?Math.max(1,Math.round(num(g.target)/100)):1;g.cur=Math.max(0,num(g.cur)+(a==='+'?st:-st));}rutSave();renderRutina();}return}
+  if(el=Q('[data-rut]')){rutDlg(el.dataset.rut==='habit'?'h':'g');return}
+  if(el=Q('[data-rutedit]')){const [k,id]=el.dataset.rutedit.split(':');const o=k==='h'?RUT.d.habits.find(x=>x.id===id):RUT.d.goals.find(x=>x.id===id);if(o)rutDlg(k,o);return}
+  if(el=Q('[data-rtc]')){$$('#rutDlg .swatch').forEach(b=>b.classList.toggle('on',b===el));return}
+  if(el=Q('[data-rutsave]')){rutSaveDlg(el.dataset.rutsave);return}
+  if(el=Q('[data-rutdel]')){const [k,id]=el.dataset.rutdel.split(':');if(await ask(k==='h'?'Smazat návyk?':'Smazat cíl?','Smaže se i celá jeho historie.','Smazat',true)){if(k==='h')RUT.d.habits=RUT.d.habits.filter(x=>x.id!==id);else RUT.d.goals=RUT.d.goals.filter(x=>x.id!==id);rutSave();closeAll();renderRutina();}return}
+  if(Q('[data-merut]')){closeSb();go('rutina');return}
   if(Q('[data-bklist]')){if(SYNC.own)openBackups();return}
   if(el=Q('[data-bk]')){previewBackup(el.dataset.bk);return}
   if(Q('[data-bkdo]')){if(SYNC.own)restoreBackup();return}

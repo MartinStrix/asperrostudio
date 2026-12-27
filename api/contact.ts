@@ -105,7 +105,7 @@ function vapidAuth(endpoint: string, keys: { pub: string; jwk: JsonWebKey }): st
 }
 
 /** Pošle upozornění na všechna zapnutá zařízení. Vrátí počet doručených. Neplatné odběry smaže. */
-async function pushAll(kvc: Kv, msg: { title: string; body: string; url?: string; tag?: string }, only?: string): Promise<number> {
+async function pushAll(kvc: Kv, msg: { title: string; body: string; url?: string; tag?: string }, only?: string, skipUser?: string): Promise<number> {
   const keys = await vapidKeys(kvc, false);
   if (!keys) return 0;
   const flat = ((await kvc(['HGETALL', PUSH_KEY])) as string[] | null) || [];
@@ -116,7 +116,11 @@ async function pushAll(kvc: Kv, msg: { title: string; body: string; url?: string
     const id = flat[i];
     if (only && id !== only) continue;
     let sub: PushSub;
-    try { sub = (JSON.parse(flat[i + 1]) as { sub: PushSub }).sub; } catch { continue; }
+    try {
+      const rec = JSON.parse(flat[i + 1]) as { sub: PushSub; u?: string };
+      if (skipUser && rec.u === skipUser) continue; // odesílateli (např. zprávy v chatu) nepípat
+      sub = rec.sub;
+    } catch { continue; }
     jobs.push((async () => {
       try {
         const r = await fetch(sub.endpoint, {

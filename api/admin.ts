@@ -29,6 +29,11 @@ import { Resend } from 'resend';
  *  POST /api/admin?action=gdrive-check       → ověří skript (po aktualizaci); když už má nový klíč, přepne se na něj
  *  POST /api/admin?action=gdrive-folder { client, project, id?, share? } → složka projektu na hotová videa
  *  POST /api/admin?action=gdrive-disconnect  → odpojí
+ *  GET  /api/admin?action=chat&since=…       → zprávy týmového chatu (novější než since)
+ *  POST /api/admin?action=chat-send { t }    → pošle zprávu (ostatním pípne telefon)
+ *  POST /api/admin?action=chat-del { id }    → smaže vlastní zprávu (správce i cizí)
+ *  GET  /api/admin?action=me                 → moje soukromá data (rutina, roční cíle) – vidí je jen přihlášený sám
+ *  POST /api/admin?action=me-save { data }   → uloží je
  *  GET  /api/admin?action=push-key           → veřejný klíč pro upozornění na telefon
  *  POST /api/admin?action=push-sub   { sub, label } → zapne upozornění na tomto zařízení
  *  POST /api/admin?action=push-unsub { endpoint }   → vypne je
@@ -458,7 +463,7 @@ function vapidAuth(endpoint: string, keys: { pub: string; jwk: JsonWebKey }): st
 }
 
 /** Pošle upozornění na všechna zapnutá zařízení. Vrátí počet doručených. Neplatné odběry smaže. */
-async function pushAll(kvc: Kv, msg: { title: string; body: string; url?: string; tag?: string }, only?: string): Promise<number> {
+async function pushAll(kvc: Kv, msg: { title: string; body: string; url?: string; tag?: string }, only?: string, skipUser?: string): Promise<number> {
   const keys = await vapidKeys(kvc, false);
   if (!keys) return 0;
   const flat = ((await kvc(['HGETALL', PUSH_KEY])) as string[] | null) || [];
@@ -469,7 +474,11 @@ async function pushAll(kvc: Kv, msg: { title: string; body: string; url?: string
     const id = flat[i];
     if (only && id !== only) continue;
     let sub: PushSub;
-    try { sub = (JSON.parse(flat[i + 1]) as { sub: PushSub }).sub; } catch { continue; }
+    try {
+      const rec = JSON.parse(flat[i + 1]) as { sub: PushSub; u?: string };
+      if (skipUser && rec.u === skipUser) continue; // odesílateli (např. zprávy v chatu) nepípat
+      sub = rec.sub;
+    } catch { continue; }
     jobs.push((async () => {
       try {
         const r = await fetch(sub.endpoint, {
@@ -724,6 +733,79 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const raw = (await redis(['GET', (m[1] === 'den' ? 'adm:data:snap:' : 'adm:data:month:') + m[2]])) as string | null;
       if (!raw) return json(res, 404, { ok: false, error: 'Záloha už neexistuje.' });
       return json(res, 200, { ok: true, data: JSON.parse(raw) });
+    } catch {
+      return json(res, 503, { ok: false, error: 'Databáze teď neodpovídá. Zkus to prosím za chvíli.' });
+    }
+  }
+
+  // ---------- týmový chat ----------
+  if (action === 'chat' || action === 'chat-send' || action === 'chat-del') {
+    const me = currentUser(req);
+    if (!me) return json(res, 401, { ok: false, auth: false, error: 'Přihlášení vypršelo. Přihlas se prosím znovu.' });
+    if (!kv()) return json(res, 503, { ok: false, error: 'Chybí databáze (Upstash Redis).' });
+    const CHAT = 'adm:chat';
+    type Msg = { id: string; u: string; n: string; t: string; at: number; del?: 1 };
+    const parse = (x: string): Msg | null => { try { return JSON.parse(x) as Msg; } catch { return null; } };
+    try {
+      if (action === 'chat') {
+        const since = Number(q('since')) || 0;
+        const raw = ((await redis(['LRANGE', CHAT, -300, -1])) as string[] | null) || [];
+        const list = raw.map(parse).filter((m): m is Msg => !!m && (m.at > since));
+        return json(res, 200, { ok: true, me: me.u, list, now: Date.now() });
+      }
+      if (req.method !== 'POST') return json(res, 405, { ok: false, error: 'Použijte POST.' });
+      if (!sameOrigin(req)) return json(res, 403, { ok: false, error: 'Neplatný původ požadavku.' });
+      const body = await readBody(req);
+      if (action === 'chat-send') {
+        const t = String(body.t ?? '').replace(/\r\n/g, '\n').replace(/[\u0000-\u0008\u000b-\u001f]/g, '').trim().slice(0, 2000);
+        if (!t) return json(res, 400, { ok: false, error: 'Prázdná zpráva.' });
+        const msg: Msg = { id: randomBytes(6).toString('base64url'), u: me.u, n: me.n, t, at: Date.now() };
+        await redis(['RPUSH', CHAT, JSON.stringify(msg)]);
+        await redis(['LTRIM', CHAT, -1000, -1]);
+        // ostatním z týmu pípne telefon (jen kdo má zapnutá upozornění); odesílateli ne
+        try {
+          await Promise.race([
+            pushAll(redis, { title: `💬 ${me.n}`, body: t.length > 140 ? t.slice(0, 137) + '…' : t, url: '/admin#chat', tag: 'chat' }, undefined, me.n),
+            sleep(4000),
+          ]);
+        } catch { /* upozornění nejsou nutná */ }
+        return json(res, 200, { ok: true, msg });
+      }
+      // chat-del: vlastní zprávu může smazat autor, cizí jen správce
+      const id = String(body.id ?? '');
+      const raw = ((await redis(['LRANGE', CHAT, -1000, -1])) as string[] | null) || [];
+      const len = raw.length;
+      for (let i = len - 1; i >= 0; i--) {
+        const m = parse(raw[i]);
+        if (!m || m.id !== id) continue;
+        if (m.u !== me.u && !isOwner(me)) return json(res, 403, { ok: false, error: 'Smazat můžeš jen svou zprávu.' });
+        await redis(['LSET', CHAT, i - len, JSON.stringify({ ...m, t: '', del: 1, at: Date.now() })]);
+        return json(res, 200, { ok: true });
+      }
+      return json(res, 404, { ok: false, error: 'Zpráva už neexistuje.' });
+    } catch {
+      return json(res, 503, { ok: false, error: 'Chat teď neodpovídá. Zkus to prosím za chvíli.' });
+    }
+  }
+
+  // ---------- moje rutina (soukromá data každého člověka) ----------
+  if (action === 'me' || action === 'me-save') {
+    const me = currentUser(req);
+    if (!me) return json(res, 401, { ok: false, auth: false, error: 'Přihlášení vypršelo. Přihlas se prosím znovu.' });
+    if (!kv()) return json(res, 503, { ok: false, error: 'Chybí databáze (Upstash Redis).' });
+    const key = 'adm:me:' + createHash('sha256').update(String(me.u).toLowerCase()).digest('base64url').slice(0, 24);
+    try {
+      if (action === 'me') {
+        const raw = (await redis(['GET', key])) as string | null;
+        return json(res, 200, { ok: true, data: raw ? JSON.parse(raw) : null });
+      }
+      if (req.method !== 'POST') return json(res, 405, { ok: false, error: 'Použijte POST.' });
+      if (!sameOrigin(req)) return json(res, 403, { ok: false, error: 'Neplatný původ požadavku.' });
+      const body = await readBody(req);
+      const payload = JSON.stringify(body.data ?? {});
+      if (Buffer.byteLength(payload) > 200_000) return json(res, 413, { ok: false, error: 'Rutina je moc velká.' });
+      await redis(['SET', key, payload]);
+      return json(res, 200, { ok: true });
     } catch {
       return json(res, 503, { ok: false, error: 'Databáze teď neodpovídá. Zkus to prosím za chvíli.' });
     }
