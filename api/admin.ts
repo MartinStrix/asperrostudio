@@ -739,12 +739,18 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   // ---------- týmový chat ----------
-  if (action === 'chat' || action === 'chat-send' || action === 'chat-del') {
+  if (action === 'chat' || action === 'chat-send' || action === 'chat-del' || action === 'chat-photo' || action === 'chat-img') {
     const me = currentUser(req);
     if (!me) return json(res, 401, { ok: false, auth: false, error: 'Přihlášení vypršelo. Přihlas se prosím znovu.' });
     if (!kv()) return json(res, 503, { ok: false, error: 'Chybí databáze (Upstash Redis).' });
     const CHAT = 'adm:chat';
-    type Msg = { id: string; u: string; n: string; t: string; at: number; del?: 1 };
+    type Msg = { id: string; u: string; n: string; t: string; at: number; del?: 1; p?: { w: number; h: number } };
+    // Fotky leží v databázi zvlášť (ne v seznamu zpráv) a samy zmizí po 45 dnech.
+    const IMG = 'adm:chat:img:';
+    const IMG_LIST = 'adm:chat:imgs';
+    const IMG_TTL = 45 * 86400;       // 45 dní
+    const IMG_MAX = 400_000;          // největší fotka po zmenšení (bajty)
+    const IMG_KEEP = 300;             // pojistka místa: víc fotek najednou nedržíme, nejstarší jdou pryč
     const parse = (x: string): Msg | null => { try { return JSON.parse(x) as Msg; } catch { return null; } };
     try {
       if (action === 'chat') {
@@ -753,19 +759,48 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         const list = raw.map(parse).filter((m): m is Msg => !!m && (m.at > since));
         return json(res, 200, { ok: true, me: me.u, list, now: Date.now() });
       }
+      if (action === 'chat-img') {
+        const id = String(q('id') || '');
+        const b64 = /^[\w-]{6,24}$/.test(id) ? ((await redis(['GET', IMG + id])) as string | null) : null;
+        if (!b64) return json(res, 404, { ok: false, error: 'Fotka už je smazaná.' });
+        res.statusCode = 200;
+        res.setHeader('Content-Type', 'image/jpeg');
+        res.setHeader('X-Content-Type-Options', 'nosniff');
+        res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+        res.setHeader('Cache-Control', 'private, max-age=86400, immutable');
+        res.end(Buffer.from(b64, 'base64'));
+        return;
+      }
       if (req.method !== 'POST') return json(res, 405, { ok: false, error: 'Použijte POST.' });
       if (!sameOrigin(req)) return json(res, 403, { ok: false, error: 'Neplatný původ požadavku.' });
       const body = await readBody(req);
-      if (action === 'chat-send') {
+      if (action === 'chat-send' || action === 'chat-photo') {
         const t = String(body.t ?? '').replace(/\r\n/g, '\n').replace(/[\u0000-\u0008\u000b-\u001f]/g, '').trim().slice(0, 2000);
-        if (!t) return json(res, 400, { ok: false, error: 'Prázdná zpráva.' });
+        const photo = action === 'chat-photo';
+        if (!t && !photo) return json(res, 400, { ok: false, error: 'Prázdná zpráva.' });
         const msg: Msg = { id: randomBytes(6).toString('base64url'), u: me.u, n: me.n, t, at: Date.now() };
+        if (photo) {
+          const b64 = String(body.img ?? '');
+          if (b64.length > IMG_MAX * 1.4) return json(res, 413, { ok: false, error: 'Fotka je moc velká.' });
+          const buf = Buffer.from(b64, 'base64');
+          if (buf.length > IMG_MAX) return json(res, 413, { ok: false, error: 'Fotka je moc velká.' });
+          if (buf.length < 100 || buf[0] !== 0xff || buf[1] !== 0xd8 || buf[2] !== 0xff) return json(res, 400, { ok: false, error: 'Tohle není platná fotka.' });
+          const dim = (v: unknown) => Math.min(4000, Math.max(1, Math.round(Number(v)) || 1));
+          msg.p = { w: dim(body.w), h: dim(body.h) };
+          await redis(['SET', IMG + msg.id, buf.toString('base64'), 'EX', IMG_TTL]);
+          let n = Number(await redis(['RPUSH', IMG_LIST, msg.id])) || 0;
+          for (; n > IMG_KEEP; n--) {
+            const old = (await redis(['LPOP', IMG_LIST])) as string | null;
+            if (!old) break;
+            await redis(['DEL', IMG + old]);
+          }
+        }
         await redis(['RPUSH', CHAT, JSON.stringify(msg)]);
         await redis(['LTRIM', CHAT, -1000, -1]);
         // ostatním z týmu pípne telefon (jen kdo má zapnutá upozornění); odesílateli ne
         try {
           await Promise.race([
-            pushAll(redis, { title: `💬 ${me.n}`, body: t.length > 140 ? t.slice(0, 137) + '…' : t, url: '/admin#chat', tag: 'chat' }, undefined, me.n),
+            pushAll(redis, { title: `💬 ${me.n}`, body: (photo ? '📷 ' + (t ? '' : 'Poslal/a fotku') : '') + (t.length > 140 ? t.slice(0, 137) + '…' : t), url: '/admin#chat', tag: 'chat' }, undefined, me.n),
             sleep(4000),
           ]);
         } catch { /* upozornění nejsou nutná */ }
@@ -779,7 +814,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         const m = parse(raw[i]);
         if (!m || m.id !== id) continue;
         if (m.u !== me.u && !isOwner(me)) return json(res, 403, { ok: false, error: 'Smazat můžeš jen svou zprávu.' });
-        await redis(['LSET', CHAT, i - len, JSON.stringify({ ...m, t: '', del: 1, at: Date.now() })]);
+        if (m.p) await redis(['DEL', IMG + m.id]);
+        await redis(['LSET', CHAT, i - len, JSON.stringify({ ...m, p: undefined, t: '', del: 1, at: Date.now() })]);
         return json(res, 200, { ok: true });
       }
       return json(res, 404, { ok: false, error: 'Zpráva už neexistuje.' });

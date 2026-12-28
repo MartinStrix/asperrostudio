@@ -1101,6 +1101,21 @@ span.lg{display:grid;place-items:center;font:700 13px var(--display);color:#fff;
 .chat-in textarea{flex:1;resize:none;min-height:42px;max-height:160px;padding:11px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--fg);font:inherit;font-size:14px;line-height:1.4}
 .chat-in textarea:focus{outline:none;border-color:rgba(34,211,238,.5)}
 .chat-in .btn{height:42px}
+/* fotky v chatu */
+.chat-in{flex-wrap:wrap}.chat-in textarea{flex:1 1 0;min-width:0}
+.chat-in .chat-ph{width:42px;height:42px;border-radius:14px;cursor:pointer}
+.chat-pics{flex:1 0 100%;display:flex;gap:10px;overflow-x:auto;padding:6px 6px 2px 2px}.chat-pics[hidden]{display:none}
+.chat-pics span{position:relative;flex:none}.chat-pics img{width:64px;height:64px;border-radius:12px;object-fit:cover;display:block;border:1px solid var(--line)}
+.chat-pics button{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--surface-3);border:1px solid var(--line);color:var(--fg)}
+.msg-pic{display:block;width:min(300px,62vw,calc(320px*var(--r)));margin:4px -6px 4px;border-radius:12px;overflow:hidden;background:rgba(255,255,255,.05);cursor:zoom-in}
+.msg-pic img{width:100%;height:100%;object-fit:cover;display:block}
+.msg-gone{font-size:13px;font-style:italic;color:var(--fg-mute);padding:8px 0}
+.chat-card.drop{outline:2px dashed var(--cyan);outline-offset:-8px}
+#imgDlg{padding:16px;align-items:center;background:rgba(5,5,7,.9)}
+.img-view{display:flex;flex-direction:column;align-items:center;gap:12px;max-width:100%}
+.img-view>img{max-width:100%;max-height:calc(100dvh - 110px);border-radius:14px;display:block;object-fit:contain}
+.img-bar{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--fg-dim)}
+body.is-mob .chat-in .chat-ph{width:46px;height:46px;border-radius:50%;flex:none}
 /* mobil: chat přes celou obrazovku jako běžná chatovací aplikace, psaní drží nad klávesnicí */
 body.is-mob[data-view=chat]{overflow:hidden}
 body.is-mob[data-view=chat] .main{height:var(--vvh,100dvh);min-height:0;display:flex;flex-direction:column;overflow:hidden}
@@ -1311,6 +1326,7 @@ if('serviceWorker' in navigator){addEventListener('load',function(){navigator.se
 <div class="overlay" id="expDlg" data-close><div class="dialog lg" role="dialog" aria-label="Výdaj"></div></div>
 <div class="overlay" id="leadDlg" data-close><div class="dialog lg" role="dialog" aria-label="Poptávka"></div></div>
 <div class="overlay" id="bkDlg" data-close><div class="dialog" role="dialog" aria-label="Obnovit ze zálohy"></div></div>
+<div class="overlay" id="imgDlg" data-close><div class="img-view" role="dialog" aria-label="Fotka"></div></div>
 <div class="overlay" id="goalDlg" data-close><div class="dialog" role="dialog" aria-label="Finanční cíl"></div></div>
 <div class="overlay" id="rutDlg" data-close><div class="dialog" role="dialog" aria-label="Rutina"></div></div>
 <div class="overlay" id="gdDlg" data-close><div class="dialog lg" role="dialog" aria-label="Připojit Google Disk"></div></div>
@@ -4009,7 +4025,7 @@ const FONT_R="AAEAAAAOAIAAAwBgR0RFRgQ6BLQAAFw8AAAALkdQT1Oe3VDlAABcbAAASxRHU1VC/N
 (()=>{
 "use strict";
 /* ================= ikony ================= */
-const IC={
+const IC={photo:"M4 8h3l1.6-2.4h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM8.6 13.2a3.4 3.4 0 1 0 6.8 0 3.4 3.4 0 1 0-6.8 0z",
 chat:"M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12zM8.5 12h.01M12 12h.01M15.5 12h.01",
 flame:"M12 3c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2.2 1.2-3.6 2.5-4.5C9.7 10.5 11 9 12 3z",
 globe:"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3.6 9h16.8M3.6 15h16.8M12 3c2.4 2.5 3.6 5.5 3.6 9s-1.2 6.5-3.6 9c-2.4-2.5-3.6-5.5-3.6-9S9.6 5.5 12 3z",
@@ -5755,24 +5771,65 @@ function renderWeek(){
 function calRender(){const el=$('#cal');if(!el)return;el.classList.toggle('calw',calMode==='w');$$('[data-calmode]').forEach(b=>b.classList.toggle('on',b.dataset.calmode===calMode));if(calMode==='w')renderWeek();else renderCal();}
 
 /* ================= TÝMOVÝ CHAT ================= */
-const CHAT={list:[],since:0,me:'',busy:false,t:null,loaded:false,err:''};
+const CHAT={sending:0,pics:[],list:[],since:0,me:'',busy:false,t:null,loaded:false,err:''};
 const chatSeen=()=>{try{return+localStorage.getItem('as-chat-seen')||0}catch(_){return 0}};
 const chatUnread=()=>CHAT.list.filter(m=>!m.del&&m.u!==CHAT.me&&m.at>chatSeen()).length;
 const chatColor=n=>{const t=Object.values(TEAM).find(x=>x.n===n);return t?t.c:'#9aa2b1'};
 const chatIni=n=>{const p=String(n||'?').trim().split(/\s+/);return(p[0][0]+(p.length>1?p[p.length-1][0]:'')).toUpperCase()};
+/* ---- fotky v chatu: zmenší se už v telefonu, na serveru vydrží 45 dní ---- */
+const PIC={max:5,src:25e6,out:340e3,days:45};
+const picGone='<div class="msg-gone">Fotka už je smazaná</div>';
+async function picShrink(file){
+  if(file.size>PIC.src)throw new Error('Fotka má víc než 25 MB.');
+  const url=URL.createObjectURL(file);
+  try{
+    const im=new Image();im.src=url;
+    try{await im.decode()}catch(_){throw new Error('Tenhle formát prohlížeč neotevře. Zkus JPG nebo PNG.')}
+    let side=1600,q=.82,b=null,w=0,h=0;
+    for(let k=0;k<9;k++){
+      const r=Math.min(1,side/Math.max(im.naturalWidth,im.naturalHeight));w=Math.max(1,Math.round(im.naturalWidth*r));h=Math.max(1,Math.round(im.naturalHeight*r));
+      const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.imageSmoothingQuality='high';x.drawImage(im,0,0,w,h);
+      b=await new Promise(z=>c.toBlob(z,'image/jpeg',q));
+      if(!b)throw new Error('Fotku se nepodařilo zpracovat.');
+      if(b.size<=PIC.out)break;
+      if(q>.6)q-=.11;else side=Math.round(side*.8);
+    }
+    if(b.size>PIC.out)throw new Error('Fotku se nepodařilo dost zmenšit.');
+    const src=await new Promise((z,x)=>{const f=new FileReader();f.onload=()=>z(f.result);f.onerror=x;f.readAsDataURL(b)});
+    return{id:uid(),src,w,h};
+  }finally{URL.revokeObjectURL(url)}
+}
+async function picAdd(files){
+  const fs=[...files].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp|heic|heif|gif)$/i.test(f.name||''));
+  if(!fs.length)return;
+  if(CHAT.pics.length+fs.length>PIC.max)toast('Najednou pošleš nejvýš '+PIC.max+' fotek','Zbytek pošli v další zprávě.','alert','#fbbf24');
+  for(const f of fs.slice(0,Math.max(0,PIC.max-CHAT.pics.length))){
+    try{CHAT.pics.push(await picShrink(f))}catch(e){toast('Fotka se nepřidala',e.message||'','alert','#f87171')}
+    picStrip();
+  }
+}
+function picStrip(){const el=$('#chatPics');if(!el)return;el.hidden=!CHAT.pics.length;el.innerHTML=CHAT.pics.map(p=>`<span><img src="${p.src}" alt="Připravená fotka"><button type="button" data-picx="${p.id}" aria-label="Odebrat fotku">${ic('x',12)}</button></span>`).join('')}
+function picHTML(m){
+  if(Date.now()-m.at>PIC.days*864e5)return picGone;
+  return`<button type="button" class="msg-pic" data-pic="${esc(m.id)}" aria-label="Zvětšit fotku" style="aspect-ratio:${+m.p.w}/${+m.p.h};--r:${(+m.p.w/+m.p.h).toFixed(3)}"><img src="${m.src||'/api/admin?action=chat-img&id='+encodeURIComponent(m.id)}" alt="Fotka od ${esc(m.n)}" decoding="async"></button>`;
+}
+function picOpen(id){const m=CHAT.list.find(x=>x.id===id);if(!m||!m.p)return;const src=m.src||'/api/admin?action=chat-img&id='+encodeURIComponent(id);
+  $('#imgDlg .img-view').innerHTML=`<img src="${src}" alt="Fotka od ${esc(m.n)}"><div class="img-bar"><span>${esc(m.n)} · ${fmtDate(isoD(new Date(m.at)))}</span><a class="btn btn-ghost btn-sm" href="${src}" download="chat-${isoD(new Date(m.at))}-${esc(id)}.jpg">${ic('dl',14)}Uložit</a><button type="button" class="ibtn" data-closebtn aria-label="Zavřít">${ic('x',16)}</button></div>`;
+  $('#imgDlg').classList.add('open');}
+document.addEventListener('error',e=>{const b=e.target&&e.target.closest&&e.target.closest('.msg-pic');if(b)b.outerHTML=picGone},true);
 const CHAT_PH={'Martin Poláček':'data:image/jpeg;base64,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'};
 // kolečko odesílatele: fotka (nebo iniciály) + ikonka role v týmu
 const chatAv=n=>{const t=Object.values(TEAM).find(x=>x.n===n),r=t?(/kamera/i.test(t.role)?'video':'film'):'user';return`<span class="msg-av" style="--ac:${chatColor(n)}" title="${esc(n)}${t?' · '+esc(t.role):''}">${CHAT_PH[n]?`<img src="${CHAT_PH[n]}" alt="" width="34" height="34">`:esc(chatIni(n))}<i>${ic(r,10)}</i></span>`};
 const linkify=s=>esc(s).replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)\]])/g,'<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/\n/g,'<br>');
 async function chatFetch(){
-  if(!SYNC.online||CHAT.busy)return;CHAT.busy=true;
+  if(!SYNC.online||CHAT.busy||CHAT.sending)return;CHAT.busy=true;
   try{
     const r=await fetch('/api/admin?action=chat&since='+CHAT.since,{credentials:'same-origin',cache:'no-store'});
     if(r.status===401){location.replace('/admin/login');return}
     const d=await r.json();if(!d.ok)throw new Error(d.error||'');
     CHAT.me=d.me;CHAT.err='';
     let ch=false;
-    d.list.forEach(m=>{const i=CHAT.list.findIndex(x=>x.id===m.id);if(i>-1){CHAT.list[i]={...CHAT.list[i],...m,at:CHAT.list[i].at};ch=true}else{CHAT.list.push(m);ch=true}if(m.at>CHAT.since)CHAT.since=m.at;});
+    d.list.forEach(m=>{const i=CHAT.list.findIndex(x=>x.id===m.id);if(i>-1){if(m.del?!CHAT.list[i].del:false){delete CHAT.list[i].p;delete CHAT.list[i].src;CHAT.list[i]={...CHAT.list[i],...m,at:CHAT.list[i].at};ch=true}}else{CHAT.list.push(m);ch=true}if(m.at>CHAT.since)CHAT.since=m.at;});
     if(ch){CHAT.list.sort((a,b)=>a.at-b.at);if(CHAT.list.length>500)CHAT.list=CHAT.list.slice(-500);}
     const first=!CHAT.loaded;CHAT.loaded=true;
     if(CUR==='chat'){if(ch||first)renderChat(!first);chatMarkSeen();}
@@ -5786,7 +5843,7 @@ function chatLoop(){clearTimeout(CHAT.t);CHAT.t=setTimeout(async()=>{if(!documen
 function vChat(){
   return`${phd('11 / Tým','Týmový chat','Zprávy jen pro tým AsperroStudia. Když máš zapnutá upozornění, telefon ti pípne i u nové zprávy.','')}
   <div class="card chat-card rv" style="--i:1"><div class="chat-list" id="chatList"><div class="mute" style="padding:20px">Načítám zprávy…</div></div>
-  <form class="chat-in" id="chatForm" autocomplete="off"><textarea id="chatTxt" rows="1" placeholder="${MOB?'Napiš zprávu…':'Napiš zprávu… (Enter odešle, Shift+Enter nový řádek)'}" maxlength="2000" aria-label="Zpráva"></textarea><button class="btn btn-primary" type="submit" aria-label="Odeslat">${ic('send',16)}<span class="hide-s">Odeslat</span></button></form></div>`;
+  <form class="chat-in" id="chatForm" autocomplete="off"><div class="chat-pics" id="chatPics" hidden></div><label class="ibtn chat-ph" title="Přidat fotku" aria-label="Přidat fotku" role="button" tabindex="0">${ic('photo',19)}<input type="file" id="chatFile" accept="image/*" multiple hidden></label><textarea id="chatTxt" rows="1" placeholder="${MOB?'Napiš zprávu…':'Napiš zprávu… (Enter odešle, Shift+Enter nový řádek)'}" maxlength="2000" aria-label="Zpráva"></textarea><button class="btn btn-primary" type="submit" aria-label="Odeslat">${ic('send',16)}<span class="hide-s">Odeslat</span></button></form></div>`;
 }
 function renderChat(keepScroll){
   const el=$('#chatList');if(!el)return;
@@ -5801,7 +5858,7 @@ function renderChat(keepScroll){
     const mine=m.u===CHAT.me,grouped=prev&&prev.u===m.u&&m.at-prev.at<5*60e3;prev=m;
     const tm=d.toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit'});
     h+=`<div class="msg ${mine?'me':''} ${grouped?'grp':''} ${m.pending?'pend':''}" data-mid="${esc(m.id)}">${grouped?'<span class="msg-av sp"></span>':chatAv(m.n)}
-      <div class="msg-b">${!grouped?`<b style="--ac:${chatColor(m.n)}">${mine?'Ty':esc(m.n)}</b>`:''}${m.del?'<i class="mute">Zpráva smazána</i>':`<div class="msg-t">${linkify(m.t)}</div>`}<span class="msg-tm">${tm}${!m.del&&(mine||SYNC.own)?`<button class="msg-del" data-chatdel="${esc(m.id)}" aria-label="Smazat zprávu">${ic('trash',11)}</button>`:''}</span></div></div>`;
+      <div class="msg-b">${!grouped?`<b style="--ac:${chatColor(m.n)}">${mine?'Ty':esc(m.n)}</b>`:''}${m.del?'<i class="mute">Zpráva smazána</i>':`${m.p?picHTML(m):''}${m.t?`<div class="msg-t">${linkify(m.t)}</div>`:''}`}<span class="msg-tm">${m.pending?'odesílám… ':''}${tm}${!m.del&&(mine||SYNC.own)?`<button class="msg-del" data-chatdel="${esc(m.id)}" aria-label="Smazat zprávu">${ic('trash',11)}</button>`:''}</span></div></div>`;
   });
   el.innerHTML=h;
   if(!keepScroll||nearBottom)el.scrollTop=el.scrollHeight;
@@ -5812,13 +5869,29 @@ function mChat(){
   const grow=()=>{ta.style.height='auto';ta.style.height=Math.min(160,ta.scrollHeight)+'px'};
   ta.addEventListener('input',grow);
   ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!MOB){e.preventDefault();f.requestSubmit()}});
-  f.addEventListener('submit',async e=>{e.preventDefault();const t=ta.value.trim();if(!t)return;
-    const tmp={id:'tmp'+uid(),u:CHAT.me,n:ME.n,t,at:Date.now(),pending:1};CHAT.list.push(tmp);ta.value='';grow();renderChat();
-    try{const r=await fetch('/api/admin?action=chat-send',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({t})});
-      const d=await r.json();if(!d.ok)throw new Error(d.error||'Nepodařilo se odeslat.');
-      const i=CHAT.list.indexOf(tmp);if(i>-1){if(CHAT.list.some(x=>x.id===d.msg.id))CHAT.list.splice(i,1);else CHAT.list[i]=d.msg;}if(d.msg.at>CHAT.since)CHAT.since=d.msg.at;renderChat();chatMarkSeen();}
-    catch(err){CHAT.list=CHAT.list.filter(x=>x!==tmp);renderChat();ta.value=t;grow();toast('Zpráva se neodeslala',err.message||'','alert','#f87171');}
-    ta.focus();});
+  const post=async(t,pic)=>{
+    const tmp={id:'tmp'+uid(),u:CHAT.me,n:ME.n,t,at:Date.now(),pending:1};if(pic){tmp.p={w:pic.w,h:pic.h};tmp.src=pic.src}
+    CHAT.list.push(tmp);renderChat();CHAT.sending++;
+    try{const r=await fetch('/api/admin?action='+(pic?'chat-photo':'chat-send'),{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(pic?{t,img:pic.src.split(',')[1],w:pic.w,h:pic.h}:{t})});
+      const d=await r.json().catch(()=>({}));if(!d.ok)throw new Error(d.error||'Nepodařilo se odeslat.');
+      const i=CHAT.list.indexOf(tmp);if(i>-1){if(CHAT.list.some(x=>x.id===d.msg.id))CHAT.list.splice(i,1);else CHAT.list[i]={...d.msg,...(pic?{src:pic.src}:{})};}
+      renderChat(true);chatMarkSeen();return true;}
+    catch(err){CHAT.list=CHAT.list.filter(x=>x!==tmp);renderChat();toast(pic?'Fotka se neodeslala':'Zpráva se neodeslala',err.message||'','alert','#f87171');return false;}
+    finally{CHAT.sending--}
+  };
+  f.addEventListener('submit',async e=>{e.preventDefault();const t=ta.value.trim(),pics=CHAT.pics.slice();if(!t&&!pics.length)return;
+    CHAT.pics=[];picStrip();ta.value='';grow();ta.focus();
+    if(!pics.length){if(!(await post(t))&&!ta.value){ta.value=t;grow()}return}
+    for(let i=0;i<pics.length;i++)if(!(await post(i?'':t,pics[i]))){CHAT.pics=pics.slice(i).concat(CHAT.pics);picStrip();if(!i&&!ta.value){ta.value=t;grow()}return}
+  });
+  picStrip();
+  $('#chatFile').addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';picAdd(fs)});
+  f.querySelector('.chat-ph').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#chatFile').click()}});
+  ta.addEventListener('paste',e=>{const fs=[...(e.clipboardData?.files||[])];if(fs.length){e.preventDefault();picAdd(fs)}});
+  const card=f.closest('.chat-card');
+  card.addEventListener('dragover',e=>{if([...(e.dataTransfer?.types||[])].includes('Files')){e.preventDefault();card.classList.add('drop')}});
+  card.addEventListener('dragleave',e=>{if(!card.contains(e.relatedTarget))card.classList.remove('drop')});
+  card.addEventListener('drop',e=>{card.classList.remove('drop');if(e.dataTransfer?.files?.length){e.preventDefault();picAdd(e.dataTransfer.files)}});
   // ťuknutí na Odeslat nesmí schovat klávesnici
   f.querySelector('[type=submit]').addEventListener('mousedown',e=>e.preventDefault());
   ta.addEventListener('focus',()=>{if(MOB)setTimeout(()=>{const l=$('#chatList');if(l)l.scrollTop=l.scrollHeight},280)});
@@ -5827,7 +5900,7 @@ function mChat(){
 async function chatDel(id){
   if(!(await ask('Smazat zprávu?','U ostatních se zobrazí „Zpráva smazána“.','Smazat',true)))return;
   try{const r=await fetch('/api/admin?action=chat-del',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});const d=await r.json();if(!d.ok)throw new Error(d.error||'');
-    const m=CHAT.list.find(x=>x.id===id);if(m){m.del=1;m.t='';}renderChat(true);}catch(e){toast('Nepodařilo se smazat',e.message||'','alert','#f87171');}
+    const m=CHAT.list.find(x=>x.id===id);if(m){m.del=1;m.t='';delete m.p;delete m.src;}renderChat(true);}catch(e){toast('Nepodařilo se smazat',e.message||'','alert','#f87171');}
 }
 
 /* ================= MOJE RUTINA (soukromé – vidí jen přihlášený) ================= */
@@ -7024,6 +7097,8 @@ document.addEventListener('click',async e=>{
   if(el=Q('[data-pdrive]')){pdriveAct(el.dataset.pdrive);return}
   if(el=Q('[data-goal]')){goalAct(el.dataset.goal);return}
   if(el=Q('[data-gq]')){goalQuick(el.dataset.gq);return}
+  if(el=Q('[data-picx]')){CHAT.pics=CHAT.pics.filter(p=>p.id!==el.dataset.picx);picStrip();return}
+  if(el=Q('[data-pic]')){picOpen(el.dataset.pic);return}
   if(el=Q('[data-chatdel]')){chatDel(el.dataset.chatdel);return}
   if(el=Q('[data-hab]')){const h=RUT.d&&RUT.d.habits.find(x=>x.id===el.dataset.hab);if(h){const d=el.dataset.d;if(h.days[d])delete h.days[d];else h.days[d]=1;rutSave();renderRutina();}return}
   if(el=Q('[data-rg]')){const g=RUT.d&&RUT.d.goals.find(x=>x.id===el.dataset.gid);if(g){const a=el.dataset.rg;if(a==='x')g.done=!g.done;else{const st=num(g.target)>=1000?Math.max(1,Math.round(num(g.target)/100)):1;g.cur=Math.max(0,num(g.cur)+(a==='+'?st:-st));}rutSave();renderRutina();}return}
