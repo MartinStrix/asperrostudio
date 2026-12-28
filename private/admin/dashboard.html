@@ -2,7 +2,7 @@
 <html lang="cs">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <title>AsperroStudio · Admin Dashboard</title>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="/favicon.png">
@@ -451,10 +451,12 @@ body.ro #content .btn-primary,body.ro .btn-new,body.ro [data-act="new"]{display:
 .tile .ts{font-size:12px;color:var(--fg-mute);margin-top:8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 
 /* kalendář */
-.calhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
-.calhead .seg{flex-wrap:nowrap}
-@media(max-width:700px){.calhead h3{flex:1 0 100%;min-width:0;font-size:16.5px}.calhead .seg{margin-left:auto!important}}
-.calhead h3{font-size:18px;min-width:170px;text-transform:capitalize}
+.calhead{display:flex;align-items:center;gap:10px;min-width:0;margin-bottom:12px}
+.calhead .seg{flex:none;flex-wrap:nowrap}
+.calhead h3{flex:1 1 auto;min-width:0;font-size:18px;line-height:34px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.calhead h3::first-letter{text-transform:uppercase}
+.cal-leg{margin:0 0 14px!important}
+@media(max-width:700px){.calhead{flex-wrap:wrap}.calhead h3{flex:1 0 100%;font-size:16.5px;line-height:26px}.calhead .seg{order:9;margin-left:auto}}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .cal .dh{font:500 10.5px var(--mono);letter-spacing:.12em;color:var(--fg-mute);text-transform:uppercase;padding:0 8px 4px}
 .cd{min-height:112px;border:1px solid var(--line-soft);border-radius:12px;padding:8px;background:rgba(255,255,255,.012);transition:background .2s,border-color .2s;display:flex;flex-direction:column;gap:4px;min-width:0;animation:rise .5s var(--ease) both;animation-delay:calc(var(--i,0)*10ms)}
@@ -687,6 +689,36 @@ body.is-mob .eco,body.is-mob .eco-row{display:none!important}
 body.eco-mode *,body.eco-mode *::before,body.eco-mode *::after{animation:none!important;transition:none!important}
 body.eco-mode .rv{opacity:1}
 body.eco-mode .bgfx .grain{display:none}
+
+/* MOBIL: nic drahého na vykreslení (rozostření, masky, záře) a jen krátké přechody přes transform/opacity, které počítá grafika */
+body.is-mob{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+body.is-mob .bgfx{background:radial-gradient(90vw 60vw at 0 0,rgba(34,211,238,.10),transparent 70%),radial-gradient(90vw 70vw at 100% 100%,rgba(244,114,182,.08),transparent 70%);transform:translateZ(0)}
+body.is-mob .bgfx>*{display:none}
+body.is-mob .top,body.is-mob .sb,body.is-mob .scrim,body.is-mob .overlay,body.is-mob .notif,body.is-mob .toast{-webkit-backdrop-filter:none;backdrop-filter:none}
+body.is-mob .top{background:#0c0d10;padding-top:calc(10px + env(safe-area-inset-top,0px))}
+body.is-mob .sb{background:#0d0e12;padding-top:calc(18px + env(safe-area-inset-top,0px));padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));will-change:transform}
+body.is-mob .sb:not(.open){box-shadow:none}
+body.is-mob .nav{overscroll-behavior:contain}
+body.is-mob .scrim{background:rgba(0,0,0,.62)}
+body.is-mob .overlay{background:rgba(5,5,7,.78);overscroll-behavior:contain}
+body.is-mob .overlay:not(.open),body.is-mob .notif:not(.open){visibility:hidden}
+body.is-mob .card::before,body.is-mob .card::after{display:none}
+body.is-mob .kc:hover{transform:none;box-shadow:none}
+body.is-mob .kanban{overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+@media (prefers-reduced-motion:no-preference){
+  body.eco-mode.is-mob .sb{transition:transform .26s cubic-bezier(.22,.8,.3,1)!important}
+  body.eco-mode.is-mob .scrim{transition:opacity .22s ease!important}
+  body.eco-mode.is-mob .overlay,body.eco-mode.is-mob .notif{transition:opacity .18s ease,transform .22s cubic-bezier(.22,.8,.3,1),visibility 0s linear .22s!important}
+  body.eco-mode.is-mob .overlay.open,body.eco-mode.is-mob .notif.open{transition:opacity .18s ease,transform .22s cubic-bezier(.22,.8,.3,1),visibility 0s!important}
+  body.eco-mode.is-mob .dialog{transition:transform .24s cubic-bezier(.22,.8,.3,1)!important}
+  body.eco-mode.is-mob .toast{animation:mobIn .22s ease both!important}
+  body.eco-mode.is-mob .toast.out{opacity:0;transition:opacity .2s!important;animation:none!important}
+  body.eco-mode.is-mob .sw,body.eco-mode.is-mob .sw::after,body.eco-mode.is-mob .seg button,body.eco-mode.is-mob .hab-d{transition:background-color .18s,color .18s,transform .18s!important}
+  body.eco-mode.is-mob .btn,body.eco-mode.is-mob .ibtn,body.eco-mode.is-mob .nav a,body.eco-mode.is-mob .kc,body.eco-mode.is-mob .li.click{transition:transform .12s ease,opacity .12s ease!important}
+  body.is-mob .btn:active,body.is-mob .ibtn:active{transform:scale(.96);opacity:.85}
+  body.is-mob .nav a:active,body.is-mob .kc:active,body.is-mob .li.click:active{opacity:.65}
+}
+@keyframes mobIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 
 /* responzivita */
 @media (max-width:1320px){.kpi{grid-column:span 6}.s3{grid-column:span 6}.s4{grid-column:span 6}.s5,.s7,.s8{grid-column:span 12}.hero{grid-template-columns:1fr}}
@@ -1041,7 +1073,7 @@ span.lg{display:grid;place-items:center;font:700 13px var(--display);color:#fff;
 .wev{border-radius:9px;padding:7px 8px;background:color-mix(in oklab,var(--c) 16%,transparent);border-left:3px solid var(--c);cursor:pointer;min-width:0}
 .wev:hover{background:color-mix(in oklab,var(--c) 26%,transparent)}
 .wev.st{background:transparent;border:1px dashed color-mix(in oklab,var(--c) 70%,transparent);border-left-width:3px;border-left-style:solid}
-.wev b{display:block;font-size:12.5px;font-weight:600;line-height:1.3;word-break:break-word}
+.wev b{display:block;font-size:12.5px;font-weight:600;line-height:1.3;overflow-wrap:anywhere;hyphens:auto}
 .wev span{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--fg-dim);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wev span svg{color:var(--c);flex:none}
 .wd-empty{font-size:11.5px;color:var(--fg-mute);padding:6px 4px;cursor:pointer;opacity:.6}
@@ -1050,14 +1082,18 @@ span.lg{display:grid;place-items:center;font:700 13px var(--display);color:#fff;
 .chat-card{display:flex;flex-direction:column;padding:0;overflow:hidden;height:calc(100vh - 260px);min-height:420px}
 .chat-list{flex:1;overflow-y:auto;padding:18px 18px 8px;display:flex;flex-direction:column;gap:2px;overscroll-behavior:contain}
 .chat-day{text-align:center;margin:14px 0 8px}.chat-day span{font:500 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--fg-mute);padding:4px 10px;border:1px solid var(--line-soft);border-radius:999px}
-.msg{display:flex;gap:10px;align-items:flex-end;max-width:78%;margin-top:10px}
-.msg.grp{margin-top:2px}
-.msg.me{align-self:flex-end;flex-direction:row-reverse}
-.msg-av{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;color:#07070a;background:var(--ac)}
-.msg.grp .msg-av{background:transparent}
-.msg-b{position:relative;padding:8px 12px 6px;border-radius:16px 16px 16px 5px;background:rgba(255,255,255,.055);border:1px solid var(--line-soft);min-width:0}
-.msg.me .msg-b{border-radius:16px 16px 5px 16px;background:linear-gradient(135deg,rgba(12,224,255,.18),rgba(178,86,246,.18));border-color:rgba(91,149,254,.3)}
-.msg-b>b{display:block;font-size:11.5px;color:var(--fg-dim);margin-bottom:2px}
+.msg{display:flex;gap:10px;align-items:flex-start;max-width:78%;margin-top:14px}
+.msg.grp{margin-top:3px}
+.msg.pend{opacity:.6}
+.msg.me{padding:0;align-self:flex-end;flex-direction:row-reverse}
+.msg-av{position:relative;flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;color:#07070a;background:var(--ac);box-shadow:0 0 0 2px color-mix(in oklab,var(--ac) 35%,transparent)}
+.msg-av.sp{height:1px;background:none;box-shadow:none}
+.msg-av img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.msg-av i{position:absolute;right:-5px;bottom:-5px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:var(--surface-3);border:2px solid var(--surface);color:var(--ac)}
+.msg-b{position:relative;padding:8px 12px 6px;border-radius:5px 16px 16px 16px;background:rgba(255,255,255,.055);border:1px solid var(--line-soft);min-width:0}
+.msg.me .msg-b{border-radius:16px 5px 16px 16px;background:linear-gradient(135deg,rgba(12,224,255,.18),rgba(178,86,246,.18));border-color:rgba(91,149,254,.3)}
+.msg.grp .msg-b,.msg.me.grp .msg-b{border-radius:16px}
+.msg-b>b{display:block;font-size:12px;color:var(--ac,var(--fg-dim));margin-bottom:2px}
 .msg-t{font-size:14px;line-height:1.45;word-break:break-word}.msg-t a{color:var(--cyan);text-decoration:underline}
 .msg-tm{display:flex;align-items:center;justify-content:flex-end;gap:6px;font-size:10.5px;color:var(--fg-mute);margin-top:2px}
 .msg-del{opacity:0;color:var(--fg-mute);display:inline-grid;transition:opacity .2s}.msg:hover .msg-del,.msg-del:focus{opacity:1}
@@ -1065,7 +1101,22 @@ span.lg{display:grid;place-items:center;font:700 13px var(--display);color:#fff;
 .chat-in textarea{flex:1;resize:none;min-height:42px;max-height:160px;padding:11px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--fg);font:inherit;font-size:14px;line-height:1.4}
 .chat-in textarea:focus{outline:none;border-color:rgba(34,211,238,.5)}
 .chat-in .btn{height:42px}
-@media(max-width:700px){.chat-card{height:calc(100dvh - 200px);min-height:360px;border-radius:16px}.msg{max-width:88%}.msg-del{opacity:.6}.chat-list{padding:12px 10px 6px}}
+/* mobil: chat přes celou obrazovku jako běžná chatovací aplikace, psaní drží nad klávesnicí */
+body.is-mob[data-view=chat]{overflow:hidden}
+body.is-mob[data-view=chat] .main{height:var(--vvh,100dvh);min-height:0;display:flex;flex-direction:column;overflow:hidden}
+body.is-mob[data-view=chat] .top{flex:none;position:relative}
+body.is-mob[data-view=chat] .content{flex:1;min-height:0;width:100%;padding:0;display:flex;flex-direction:column}
+body.is-mob[data-view=chat] .ph{display:none}
+body.is-mob[data-view=chat] .toasts{bottom:auto;top:calc(72px + env(safe-area-inset-top,0px))}
+body.is-mob .chat-card{padding:0;flex:1;height:auto;min-height:0;border:0;border-radius:0;background:none}
+body.is-mob .chat-list{padding:10px 14px 12px;-webkit-overflow-scrolling:touch}
+body.is-mob .msg{max-width:88%}
+body.is-mob .msg-t{font-size:15px}
+body.is-mob .msg-del{opacity:.7;padding:6px;margin:-6px -6px -6px -2px}
+body.is-mob .chat-in{gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));background:var(--bg-2)}
+body.is-mob .chat-in textarea{min-width:0;font-size:16px;min-height:46px;max-height:120px;border-radius:23px}
+body.is-mob .chat-in .btn{flex:none;width:46px;height:46px;padding:0;border-radius:50%}
+body.is-mob .chat-in .btn span{display:none}
 /* ---------- profil a rutina ---------- */
 .me[data-merut]{cursor:pointer;border-radius:14px;transition:background .2s}.me[data-merut]:hover{background:rgba(255,255,255,.04)}
 .me-link{display:block;font-style:normal;font-size:11px;color:var(--cyan);margin-top:1px;opacity:.85}
@@ -5467,8 +5518,8 @@ function vCal(){
   const up=events().filter(e=>e.d>=T0).sort((a,b)=>a.d-b.d||String(a.time||'').localeCompare(String(b.time||''))).slice(0,10);
   return`${phd('03 / Studio','Kalendář','Klikni na den a přidej, uprav nebo smaž událost. Termíny projektů a splatnosti faktur se doplňují samy.',`<button class="btn btn-primary" data-day="${todayISO()}">${ic('plus',16)}Nová událost</button>`)}
   <div class="grid"><div class="card s8 rv" style="--i:1">
-    <div class="ch"><div class="calhead"><h3 id="calT"></h3><button class="ibtn" data-cal="-1" aria-label="Předchozí měsíc" style="width:34px;height:34px">${ic('chl',16)}</button><button class="ibtn" data-cal="1" aria-label="Další měsíc" style="width:34px;height:34px">${ic('chr',16)}</button><button class="btn btn-ghost btn-sm" data-cal="0">Dnes</button><div class="seg seg-sm" style="margin-left:6px"><button data-calmode="m" class="${calMode==='m'?'on':''}">Měsíc</button><button data-calmode="w" class="${calMode==='w'?'on':''}">Týden</button></div></div>
-    <div class="legend" style="margin:0">${Object.values(EVT).map(t=>`<span><i style="--c:${t.c};height:8px;width:8px;border-radius:2px"></i>${t.n}</span>`).join('')}<span><i style="--c:transparent;border:1px solid #9aa2b1;height:8px;width:8px;border-radius:2px"></i>Automaticky</span></div></div>
+    <div class="calhead"><h3 id="calT"></h3><div class="seg seg-sm" role="group" aria-label="Zobrazení kalendáře"><button data-calmode="m" class="${calMode==='m'?'on':''}">Měsíc</button><button data-calmode="w" class="${calMode==='w'?'on':''}">Týden</button></div><button class="ibtn" data-cal="-1" aria-label="Předchozí" style="width:34px;height:34px">${ic('chl',16)}</button><button class="ibtn" data-cal="1" aria-label="Další" style="width:34px;height:34px">${ic('chr',16)}</button><button class="btn btn-ghost btn-sm" data-cal="0">Dnes</button></div>
+    <div class="legend cal-leg">${Object.values(EVT).map(t=>`<span><i style="--c:${t.c};height:8px;width:8px;border-radius:2px"></i>${t.n}</span>`).join('')}<span><i style="--c:transparent;border:1px solid #9aa2b1;height:8px;width:8px;border-radius:2px"></i>Automaticky</span></div>
     <div class="cal" id="cal"></div></div>
   <div class="card s4 rv" style="--i:2"><div class="ch"><div><h3>${ic('clock',17)}Nadcházející</h3><div class="sub">Co tě čeká</div></div></div>
     <div class="list">${up.map(e=>{const n=Math.round((e.d-T0)/864e5);return`<div class="li click" data-day="${e.iso}" ${e.id?`data-ev="${e.id}"`:''}><div class="date ${n===0?'today':''}"><span>${DAY[e.d.getDay()]}</span><b>${e.d.getDate()}</b></div><div class="li-main"><b>${e.time?`<span class="mono">${esc(e.time)}</span> `:''}${esc(e.t)}</b><span><em style="color:${e.c}">${ic(e.ic,12)}${e.type}</em>${e.sub?`<em>${esc(e.sub)}</em>`:''}</span></div><span class="mute" style="font-size:11.5px;white-space:nowrap">${rel(n)}</span></div>`}).join('')||`<div class="empty sm">${ic('cal',20)}<b>Nic naplánovaného</b></div>`}</div></div></div>`;
@@ -5709,6 +5760,9 @@ const chatSeen=()=>{try{return+localStorage.getItem('as-chat-seen')||0}catch(_){
 const chatUnread=()=>CHAT.list.filter(m=>!m.del&&m.u!==CHAT.me&&m.at>chatSeen()).length;
 const chatColor=n=>{const t=Object.values(TEAM).find(x=>x.n===n);return t?t.c:'#9aa2b1'};
 const chatIni=n=>{const p=String(n||'?').trim().split(/\s+/);return(p[0][0]+(p.length>1?p[p.length-1][0]:'')).toUpperCase()};
+const CHAT_PH={'Martin Poláček':'data:image/jpeg;base64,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'};
+// kolečko odesílatele: fotka (nebo iniciály) + ikonka role v týmu
+const chatAv=n=>{const t=Object.values(TEAM).find(x=>x.n===n),r=t?(/kamera/i.test(t.role)?'video':'film'):'user';return`<span class="msg-av" style="--ac:${chatColor(n)}" title="${esc(n)}${t?' · '+esc(t.role):''}">${CHAT_PH[n]?`<img src="${CHAT_PH[n]}" alt="" width="34" height="34">`:esc(chatIni(n))}<i>${ic(r,10)}</i></span>`};
 const linkify=s=>esc(s).replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)\]])/g,'<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/\n/g,'<br>');
 async function chatFetch(){
   if(!SYNC.online||CHAT.busy)return;CHAT.busy=true;
@@ -5732,7 +5786,7 @@ function chatLoop(){clearTimeout(CHAT.t);CHAT.t=setTimeout(async()=>{if(!documen
 function vChat(){
   return`${phd('11 / Tým','Týmový chat','Zprávy jen pro tým AsperroStudia. Když máš zapnutá upozornění, telefon ti pípne i u nové zprávy.','')}
   <div class="card chat-card rv" style="--i:1"><div class="chat-list" id="chatList"><div class="mute" style="padding:20px">Načítám zprávy…</div></div>
-  <form class="chat-in" id="chatForm" autocomplete="off"><textarea id="chatTxt" rows="1" placeholder="Napiš zprávu… (Enter odešle, Shift+Enter nový řádek)" maxlength="2000" aria-label="Zpráva"></textarea><button class="btn btn-primary" type="submit" aria-label="Odeslat">${ic('send',16)}<span class="hide-s">Odeslat</span></button></form></div>`;
+  <form class="chat-in" id="chatForm" autocomplete="off"><textarea id="chatTxt" rows="1" placeholder="${MOB?'Napiš zprávu…':'Napiš zprávu… (Enter odešle, Shift+Enter nový řádek)'}" maxlength="2000" aria-label="Zpráva"></textarea><button class="btn btn-primary" type="submit" aria-label="Odeslat">${ic('send',16)}<span class="hide-s">Odeslat</span></button></form></div>`;
 }
 function renderChat(keepScroll){
   const el=$('#chatList');if(!el)return;
@@ -5746,8 +5800,8 @@ function renderChat(keepScroll){
     if(day!==lastDay){lastDay=day;prev=null;h+=`<div class="chat-day"><span>${day===todayISO()?'Dnes':day===isoOff(-1)?'Včera':fmtDate(day)}</span></div>`}
     const mine=m.u===CHAT.me,grouped=prev&&prev.u===m.u&&m.at-prev.at<5*60e3;prev=m;
     const tm=d.toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit'});
-    h+=`<div class="msg ${mine?'me':''} ${grouped?'grp':''}" data-mid="${esc(m.id)}">${mine?'':`<span class="msg-av" style="--ac:${chatColor(m.n)}">${grouped?'':esc(chatIni(m.n))}</span>`}
-      <div class="msg-b">${!grouped&&!mine?`<b>${esc(m.n)}</b>`:''}${m.del?'<i class="mute">Zpráva smazána</i>':`<div class="msg-t">${linkify(m.t)}</div>`}<span class="msg-tm">${tm}${!m.del&&(mine||SYNC.own)?`<button class="msg-del" data-chatdel="${esc(m.id)}" aria-label="Smazat zprávu">${ic('trash',11)}</button>`:''}</span></div></div>`;
+    h+=`<div class="msg ${mine?'me':''} ${grouped?'grp':''} ${m.pending?'pend':''}" data-mid="${esc(m.id)}">${grouped?'<span class="msg-av sp"></span>':chatAv(m.n)}
+      <div class="msg-b">${!grouped?`<b style="--ac:${chatColor(m.n)}">${mine?'Ty':esc(m.n)}</b>`:''}${m.del?'<i class="mute">Zpráva smazána</i>':`<div class="msg-t">${linkify(m.t)}</div>`}<span class="msg-tm">${tm}${!m.del&&(mine||SYNC.own)?`<button class="msg-del" data-chatdel="${esc(m.id)}" aria-label="Smazat zprávu">${ic('trash',11)}</button>`:''}</span></div></div>`;
   });
   el.innerHTML=h;
   if(!keepScroll||nearBottom)el.scrollTop=el.scrollHeight;
@@ -5762,9 +5816,12 @@ function mChat(){
     const tmp={id:'tmp'+uid(),u:CHAT.me,n:ME.n,t,at:Date.now(),pending:1};CHAT.list.push(tmp);ta.value='';grow();renderChat();
     try{const r=await fetch('/api/admin?action=chat-send',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({t})});
       const d=await r.json();if(!d.ok)throw new Error(d.error||'Nepodařilo se odeslat.');
-      const i=CHAT.list.indexOf(tmp);if(i>-1)CHAT.list[i]=d.msg;if(d.msg.at>CHAT.since)CHAT.since=d.msg.at;renderChat();chatMarkSeen();}
+      const i=CHAT.list.indexOf(tmp);if(i>-1){if(CHAT.list.some(x=>x.id===d.msg.id))CHAT.list.splice(i,1);else CHAT.list[i]=d.msg;}if(d.msg.at>CHAT.since)CHAT.since=d.msg.at;renderChat();chatMarkSeen();}
     catch(err){CHAT.list=CHAT.list.filter(x=>x!==tmp);renderChat();ta.value=t;grow();toast('Zpráva se neodeslala',err.message||'','alert','#f87171');}
     ta.focus();});
+  // ťuknutí na Odeslat nesmí schovat klávesnici
+  f.querySelector('[type=submit]').addEventListener('mousedown',e=>e.preventDefault());
+  ta.addEventListener('focus',()=>{if(MOB)setTimeout(()=>{const l=$('#chatList');if(l)l.scrollTop=l.scrollHeight},280)});
   if(!MOB)setTimeout(()=>ta.focus(),80);
 }
 async function chatDel(id){
@@ -6728,10 +6785,19 @@ function moveInd(anim=true){
   ind.style.transform=`translateY(${a.offsetTop}px)`; ind.style.opacity=1;
   if(!anim)requestAnimationFrame(()=>ind.style.transition='');
 }
+/* mobil: krátký nájezd nové sekce (běží na grafice, nezdržuje) */
+const CALM=matchMedia('(prefers-reduced-motion: reduce)');
+function mobEnter(v){const el=$('#content');if(CALM.matches||!el.animate)return;el.animate(v==='chat'?[{opacity:0},{opacity:1}]:[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:200,easing:'cubic-bezier(.22,.8,.3,1)'});}
+/* mobil: nejdřív se rozjede zavírání menu a sekce se vykreslí až pod ním, takže se menu nezasekne */
+function onHash(){if(MOB&&$('#sb').classList.contains('open')){const v=(location.hash||'#prehled').slice(1).split('/')[0];$$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));closeSb();requestAnimationFrame(()=>requestAnimationFrame(route));}else route();}
+/* skutečná výška okna bez klávesnice – podle ní drží chat pole pro psaní nad klávesnicí */
+function vvSet(){if(!window.visualViewport)return;const h=Math.round(visualViewport.height);if(vvSet.h===h)return;const l=$('#chatList'),end=l&&l.scrollHeight-l.scrollTop-l.clientHeight<120;vvSet.h=h;document.documentElement.style.setProperty('--vvh',h+'px');if(CUR==='chat'&&MOB){window.scrollTo(0,0);if(end)l.scrollTop=l.scrollHeight;}}
+if(window.visualViewport){visualViewport.addEventListener('resize',vvSet);vvSet();}
 function route(){
   let [v,sub]=(location.hash||'#prehled').slice(1).split('/'); if(!VIEWS[v])v='prehled'; sub=sub||'';
   const first=!CUR, same=CUR===v&&SUB===sub; CUR=v; SUB=sub; REDRAW=null; hideTip(); refreshDash();
   const V=VIEWS[v];
+  document.body.dataset.view=v;
   $('#content').innerHTML=V.f(sub);
   let crumb=V.t;
   if(v==='faktury'&&sub)crumb+=sub==='nova'?' · Nová faktura':' · '+(IS.draft.number||'');
@@ -6743,6 +6809,7 @@ function route(){
   const L=$('#loader'); L.classList.remove('run'); void L.offsetWidth; if(!ECO&&!same)L.classList.add('run');
   V.m&&V.m(sub); countUps();
   if(!first&&!same)window.scrollTo({top:0,behavior:ECO?'auto':'smooth'});
+  if(MOB&&!first&&!same)mobEnter(v);
   closeSb();
 }
 const refreshView=()=>route();
@@ -6755,7 +6822,7 @@ function toast(t,s='',i='check',c='#34d399',act){
   const life=act?8000:4000; el.style.setProperty('--life',life+'ms');
   if(act){const b=document.createElement('button');b.className='btn btn-primary btn-sm';b.textContent=act.label;b.onclick=()=>{el.remove();act.fn()};el.appendChild(b)}
   $('#toasts').appendChild(el);
-  setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),ECO?0:350)},life);
+  setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),MOB?220:ECO?0:350)},life);
   while($('#toasts').children.length>4)$('#toasts').firstChild.remove();
 }
 let askRes=null;
@@ -6806,7 +6873,7 @@ palIn.addEventListener('keydown',e=>{
   else if(e.key==='Enter'){e.preventDefault();runPal(palAct)}
 });
 function toggleEco(){
-  if(MOB){toast('Na mobilu bez animací','Na telefonu a tabletu je dashboard vždy bez animací – je rychlejší a šetří baterii.','bolt','#fbbf24');return}
+  if(MOB){toast('Na mobilu je úsporný režim pořád','Zůstávají jen krátké přechody, ať je dashboard plynulý a šetří baterii.','bolt','#fbbf24');return}
   ECO=!ECO; try{localStorage.setItem('as-eco',ECO?'1':'0')}catch(e){}
   applyEco(); toast(ECO?'Úsporný režim zapnut':'Animace zapnuty',ECO?'Animace jsou vypnuté, vše se zobrazí staticky.':'Dashboard zase ožil.','bolt','#fbbf24');
   route();
@@ -7015,6 +7082,7 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='n'&&!e.ctrlKey&&!e.metaKey&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&!$('.overlay.open')){e.preventDefault();openProjDlg(null)}
 });
 document.addEventListener('pointermove',e=>{
+  if(MOB)return; // na dotyku jen zdržovalo posouvání
   const c=e.target.closest&&e.target.closest('.card'); if(!c)return;
   const r=c.getBoundingClientRect(); c.style.setProperty('--mx',(e.clientX-r.left)+'px'); c.style.setProperty('--my',(e.clientY-r.top)+'px');
 },{passive:true});
@@ -7027,8 +7095,8 @@ document.addEventListener('dragstart',e=>{const k=e.target.closest&&e.target.clo
 document.addEventListener('dragend',()=>{$$('.kc.drag').forEach(k=>k.classList.remove('drag'));$$('.col.over').forEach(c=>c.classList.remove('over'));setTimeout(()=>justDragged=false,50)});
 document.addEventListener('dragover',e=>{const c=e.target.closest&&e.target.closest('.col');if(!c||dragId==null)return;e.preventDefault();$$('.col.over').forEach(x=>x!==c&&x.classList.remove('over'));c.classList.add('over')});
 document.addEventListener('drop',e=>{const c=e.target.closest&&e.target.closest('.col'); if(!c||dragId==null)return; e.preventDefault();const p=P.find(x=>x.id===dragId); dragId=null; moveProject(p,+c.dataset.col);});
-let rT; addEventListener('resize',()=>{clearTimeout(rT);rT=setTimeout(()=>{REDRAW&&REDRAW();moveInd(false);fitPaper()},150)});
-addEventListener('hashchange',route);
+let rT,rW=innerWidth; addEventListener('resize',()=>{if(MOB&&innerWidth===rW)return;rW=innerWidth; /* klávesnice a lišta prohlížeče mění jen výšku */clearTimeout(rT);rT=setTimeout(()=>{REDRAW&&REDRAW();moveInd(false);fitPaper()},150)});
+addEventListener('hashchange',onHash);
 
 /* ================= záloha dat ================= */
 function exportBackup(){
