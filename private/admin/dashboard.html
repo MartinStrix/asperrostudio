@@ -5779,15 +5779,22 @@ const chatIni=n=>{const p=String(n||'?').trim().split(/\s+/);return(p[0][0]+(p.l
 /* ---- fotky v chatu: zmenší se už v telefonu, na serveru vydrží 45 dní ---- */
 const PIC={max:5,src:25e6,out:340e3,days:45};
 const picGone='<div class="msg-gone">Fotka už je smazaná</div>';
+const readURL=f=>new Promise((z,x)=>{const r=new FileReader();r.onload=()=>z(r.result);r.onerror=()=>x(new Error('Fotku se nepodařilo načíst z telefonu. Zkus ji vybrat znovu.'));r.readAsDataURL(f)});
+/* Pozor: adresy blob: bezpečnostní pravidla webu (CSP img-src) nepouští, proto přímé dekódování a jako záloha data: */
+async function picOpenFile(file){
+  if(window.createImageBitmap){try{return await createImageBitmap(file)}catch(_){}}
+  const u=await readURL(file);
+  try{const im=new Image();im.src=u;await im.decode();if(im.naturalWidth)return im}catch(_){}
+  const heic=/hei[cf]/i.test(file.type+' '+(file.name||''));
+  throw new Error(heic?'Fotka je ve formátu HEIC, který tenhle prohlížeč neumí. Ve foťáku zapni ukládání do JPG.':'Tenhle soubor prohlížeč neotevře jako fotku. Zkus JPG nebo PNG.');
+}
 async function picShrink(file){
   if(file.size>PIC.src)throw new Error('Fotka má víc než 25 MB.');
-  const url=URL.createObjectURL(file);
+  const im=await picOpenFile(file),W=im.naturalWidth||im.width,H=im.naturalHeight||im.height;
   try{
-    const im=new Image();im.src=url;
-    try{await im.decode()}catch(_){throw new Error('Tenhle formát prohlížeč neotevře. Zkus JPG nebo PNG.')}
     let side=1600,q=.82,b=null,w=0,h=0;
     for(let k=0;k<9;k++){
-      const r=Math.min(1,side/Math.max(im.naturalWidth,im.naturalHeight));w=Math.max(1,Math.round(im.naturalWidth*r));h=Math.max(1,Math.round(im.naturalHeight*r));
+      const r=Math.min(1,side/Math.max(W,H));w=Math.max(1,Math.round(W*r));h=Math.max(1,Math.round(H*r));
       const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.imageSmoothingQuality='high';x.drawImage(im,0,0,w,h);
       b=await new Promise(z=>c.toBlob(z,'image/jpeg',q));
       if(!b)throw new Error('Fotku se nepodařilo zpracovat.');
@@ -5795,9 +5802,9 @@ async function picShrink(file){
       if(q>.6)q-=.11;else side=Math.round(side*.8);
     }
     if(b.size>PIC.out)throw new Error('Fotku se nepodařilo dost zmenšit.');
-    const src=await new Promise((z,x)=>{const f=new FileReader();f.onload=()=>z(f.result);f.onerror=x;f.readAsDataURL(b)});
+    const src=await readURL(b);
     return{id:uid(),src,w,h};
-  }finally{URL.revokeObjectURL(url)}
+  }finally{im.close&&im.close()}
 }
 async function picAdd(files){
   const fs=[...files].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp|heic|heif|gif)$/i.test(f.name||''));
