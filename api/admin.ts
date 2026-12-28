@@ -757,7 +757,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         const since = Number(q('since')) || 0;
         const raw = ((await redis(['LRANGE', CHAT, -300, -1])) as string[] | null) || [];
         const list = raw.map(parse).filter((m): m is Msg => !!m && (m.at > since));
-        return json(res, 200, { ok: true, me: me.u, list, now: Date.now() });
+        return json(res, 200, { ok: true, me: me.u, list, now: Date.now(), b: buildId() });
       }
       if (action === 'chat-img') {
         const id = String(q('id') || '');
@@ -978,7 +978,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       }
       if (action === 'push-test') {
         if (!endpoint) return json(res, 400, { ok: false, error: 'Chybí zařízení.' });
-        const n = await pushAll(redis, { title: 'Upozornění fungují ✓', body: 'Takhle ti pípne každá nová poptávka z webu.', url: '/admin#poptavky', tag: 'test' }, pushId(endpoint));
+        const n = await pushAll(redis, { title: 'Upozornění fungují ✓', body: 'Takhle ti pípne nová poptávka z webu i zpráva v týmovém chatu.', url: '/admin#poptavky', tag: 'test' }, pushId(endpoint));
         return json(res, n ? 200 : 502, n ? { ok: true } : { ok: false, error: 'Upozornění se nepodařilo doručit. Zkus je vypnout a znovu zapnout.' });
       }
       return json(res, 400, { ok: false, error: 'Neznámá akce.' });

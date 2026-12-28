@@ -1101,6 +1101,8 @@ span.lg{display:grid;place-items:center;font:700 13px var(--display);color:#fff;
 .chat-in textarea{flex:1;resize:none;min-height:42px;max-height:160px;padding:11px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--fg);font:inherit;font-size:14px;line-height:1.4}
 .chat-in textarea:focus{outline:none;border-color:rgba(34,211,238,.5)}
 .chat-in .btn{height:42px}
+body.is-mob .chat-hint{margin:10px 12px 0;padding:10px 12px;flex-wrap:nowrap}body.is-mob .chat-hint>div{flex:1 1 0}body.is-mob .chat-hint .btn{order:0;flex:none}body.is-mob .chat-hint .ibtn{flex:none}
+body.is-mob[data-view=chat] .updbar{bottom:auto;top:calc(76px + env(safe-area-inset-top,0px))}
 /* fotky v chatu */
 .chat-in{flex-wrap:wrap}.chat-in textarea{flex:1 1 0;min-width:0}
 .chat-in .chat-ph{width:42px;height:42px;border-radius:14px;cursor:pointer}
@@ -4401,7 +4403,7 @@ async function initSync(){
     syncBadge('ok',SYNC.ro?'Jen čtení · aktuální':'Uloženo · aktuální');
   }catch(e){syncBadge('err','Offline – data se načtou po připojení');SYNC.ready=true}
   bootDone();
-  if(SYNC.online){setTimeout(()=>{chatFetch();chatLoop();},1200);}  // týmový chat: počet nepřečtených v menu
+  if(SYNC.online){setTimeout(()=>{chatFetch();chatLoop();if(!PUSH.known)pushCheck();},1200);}  // týmový chat: počet nepřečtených v menu
   setTimeout(gdStatus,2500);  // archiv na Google Disku: dorovná faktury, které tam ještě nejsou
   setInterval(()=>pull(false),15000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull(false)});
@@ -5834,6 +5836,7 @@ async function chatFetch(){
     const r=await fetch('/api/admin?action=chat&since='+CHAT.since,{credentials:'same-origin',cache:'no-store'});
     if(r.status===401){location.replace('/admin/login');return}
     const d=await r.json();if(!d.ok)throw new Error(d.error||'');
+    checkBuild(d.b);
     CHAT.me=d.me;CHAT.err='';
     let ch=false;
     d.list.forEach(m=>{const i=CHAT.list.findIndex(x=>x.id===m.id);if(i>-1){if(m.del?!CHAT.list[i].del:false){delete CHAT.list[i].p;delete CHAT.list[i].src;CHAT.list[i]={...CHAT.list[i],...m,at:CHAT.list[i].at};ch=true}}else{CHAT.list.push(m);ch=true}if(m.at>CHAT.since)CHAT.since=m.at;});
@@ -5849,6 +5852,7 @@ function chatMarkSeen(){const last=CHAT.list.length?CHAT.list[CHAT.list.length-1
 function chatLoop(){clearTimeout(CHAT.t);CHAT.t=setTimeout(async()=>{if(!document.hidden)await chatFetch();chatLoop();},CUR==='chat'?3500:20000);}
 function vChat(){
   return`${phd('11 / Tým','Týmový chat','Zprávy jen pro tým AsperroStudia. Když máš zapnutá upozornění, telefon ti pípne i u nové zprávy.','')}
+  <div id="chatPush"></div>
   <div class="card chat-card rv" style="--i:1"><div class="chat-list" id="chatList"><div class="mute" style="padding:20px">Načítám zprávy…</div></div>
   <form class="chat-in" id="chatForm" autocomplete="off"><div class="chat-pics" id="chatPics" hidden></div><label class="ibtn chat-ph" title="Přidat fotku" aria-label="Přidat fotku" role="button" tabindex="0">${ic('photo',19)}<input type="file" id="chatFile" accept="image/*" multiple hidden></label><textarea id="chatTxt" rows="1" placeholder="${MOB?'Napiš zprávu…':'Napiš zprávu… (Enter odešle, Shift+Enter nový řádek)'}" maxlength="2000" aria-label="Zpráva"></textarea><button class="btn btn-primary" type="submit" aria-label="Odeslat">${ic('send',16)}<span class="hide-s">Odeslat</span></button></form></div>`;
 }
@@ -5872,6 +5876,7 @@ function renderChat(keepScroll){
 }
 function mChat(){
   renderChat();chatMarkSeen();chatFetch();chatLoop();
+  if(PUSH.known)renderPush();else pushCheck();
   const f=$('#chatForm'),ta=$('#chatTxt');
   const grow=()=>{ta.style.height='auto';ta.style.height=Math.min(160,ta.scrollHeight)+'px'};
   ta.addEventListener('input',grow);
@@ -6026,7 +6031,7 @@ async function pushOn(){
     if(!sub)sub=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8key(key)});
     const d=await pushApi('push-sub',{sub:sub.toJSON(),label:pushLabel()});
     PUSH.on=true;try{localStorage.removeItem('as-push-hide')}catch(_){}
-    toast('Upozornění zapnutá','Nová poptávka z webu ti teď pípne na tomhle zařízení'+(d.devices>1?` (zapnuto na ${d.devices} zařízeních).`:'.'),'bell');
+    toast('Upozornění zapnutá','Nová poptávka i zpráva v chatu ti teď pípne na tomhle zařízení'+(d.devices>1?` (zapnuto na ${d.devices} zařízeních).`:'.'),'bell');
   }catch(e){toast('Upozornění se nepodařilo zapnout',e&&e.message||'','alert','#f87171');}
   finally{PUSH.busy=false;renderPush();}
 }
@@ -6047,15 +6052,18 @@ async function pushTest(){
   finally{PUSH.busy=false;renderPush();}
 }
 function pushRowHTML(){
-  if(!PUSH.sup)return`<div class="tg"><div><b>Upozornění na nové poptávky</b><span>${pushIOS&&!pushStandalone?'Na iPhonu fungují jen z aplikace na ploše: v Safari Sdílet → Přidat na plochu, otevři dashboard z ikony a zapni je tady.':'Tenhle prohlížeč upozornění neumí. Otevři dashboard v Chromu nebo v aplikaci na telefonu.'}</span></div></div>`;
+  if(!PUSH.sup)return`<div class="tg"><div><b>Upozornění na poptávky a chat</b><span>${pushIOS&&!pushStandalone?'Na iPhonu fungují jen z aplikace na ploše: v Safari Sdílet → Přidat na plochu, otevři dashboard z ikony a zapni je tady.':'Tenhle prohlížeč upozornění neumí. Otevři dashboard v Chromu nebo v aplikaci na telefonu.'}</span></div></div>`;
   const den=Notification.permission==='denied';
-  const st=!PUSH.known?'Zjišťuju stav…':PUSH.on?'<i class="pdot on"></i>Zapnuto na tomhle zařízení — nová poptávka z webu ti hned pípne':den?'Prohlížeč je zablokoval — povol oznámení v nastavení webu (zámek vedle adresy) a zkus to znovu':'<i class="pdot"></i>Vypnuto — zapni na telefonu, ať ti nic neuteče';
+  const st=!PUSH.known?'Zjišťuju stav…':PUSH.on?'<i class="pdot on"></i>Zapnuto na tomhle zařízení — pípne ti nová poptávka z webu i zpráva od kolegů v chatu':den?'Prohlížeč je zablokoval — povol oznámení v nastavení webu (zámek vedle adresy) a zkus to znovu':'<i class="pdot"></i>Vypnuto — zapni na telefonu, ať ti nic neuteče';
   const b=PUSH.busy?' disabled':'';
   const acts=PUSH.on?`<button class="btn btn-ghost btn-sm" data-push="test"${b}>${ic('send',14)}Vyzkoušet</button><button class="btn btn-ghost btn-sm" data-push="off"${b}>Vypnout</button>`:`<button class="btn btn-primary btn-sm" data-push="on"${b||(den?' disabled':'')}>${ic('bell',14)}Zapnout</button>`;
-  return`<div class="tg"><div><b>Upozornění na nové poptávky</b><span>${st}</span></div><div class="acts-row">${acts}</div></div>`;
+  return`<div class="tg"><div><b>Upozornění na poptávky a chat</b><span>${st}</span></div><div class="acts-row">${acts}</div></div>`;
 }
 function renderPush(){
   const el=$('#pushRow');if(el)el.innerHTML=pushRowHTML();
+  const cp=$('#chatPush');if(cp){let hide=false;try{hide=localStorage.getItem('as-push-hide-chat')==='1'}catch(_){}
+    const den=PUSH.sup&&Notification.permission==='denied',show=PUSH.sup&&PUSH.known&&!PUSH.on&&!hide;
+    cp.innerHTML=show?`<div class="push-hint chat-hint">${ic('bell',18)}<div><b>${den?'Upozornění jsou zablokovaná':'Ať ti nová zpráva cinkne'}</b><span>${den?'Povol je v nastavení telefonu: Aplikace → Dashboard → Oznámení.':'Na tomhle zařízení máš upozornění vypnutá.'}</span></div>${den?'':`<button class="btn btn-primary btn-sm" data-push="on"${PUSH.busy?' disabled':''}>Zapnout</button>`}<button class="ibtn" data-push="hidechat" aria-label="Skrýt">${ic('x',14)}</button></div>`:'';}
   const h=$('#pushHint');if(h){let hide=false;try{hide=localStorage.getItem('as-push-hide')==='1'}catch(_){}
     const show=PUSH.sup&&PUSH.known&&!PUSH.on&&Notification.permission!=='denied'&&!hide&&!SYNC.ro;
     h.innerHTML=show?`<div class="push-hint rv">${ic('bell',18)}<div><b>Ať ti žádná poptávka neuteče</b><span>Zapni si upozornění — telefon pípne hned, jak někdo odešle formulář na webu.</span></div><button class="btn btn-primary btn-sm" data-push="on"${PUSH.busy?' disabled':''}>Zapnout</button><button class="ibtn" data-push="hide" aria-label="Skrýt">${ic('x',16)}</button></div>`:'';}
@@ -7092,6 +7100,7 @@ document.addEventListener('click',async e=>{
     if(!d){calY=NOW.getFullYear();calM=NOW.getMonth()}else{calM+=d;if(calM<0){calM=11;calY--}if(calM>11){calM=0;calY++}}calRender();return}
   // --- nastavení ---
   if(el=Q('[data-accent]')){IS.settings.accent=el.dataset.accent;persist();$$('.swatch').forEach(b=>b.classList.toggle('on',b===el));const c=$('#invSet input[type=color]');if(c)c.value=el.dataset.accent.toLowerCase();toast('Barva faktury změněna','Uvidíš ji v náhledu a PDF','check','#22d3ee');return}
+  if(Q('[data-push="hidechat"]')){try{localStorage.setItem('as-push-hide-chat','1')}catch(_){}$('#chatPush').innerHTML='';return}
   if(Q('[data-push]')){const a=Q('[data-push]').dataset.push;
     if(a==='on')pushOn();else if(a==='off')pushOff();else if(a==='test')pushTest();
     else if(a==='hide'){try{localStorage.setItem('as-push-hide','1')}catch(_){}renderPush();toast('Skryto','Upozornění můžeš kdykoliv zapnout v Nastavení.','bell','#a1a1aa');}
