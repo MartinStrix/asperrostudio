@@ -88,7 +88,7 @@ const NEW_NAME = 'Evča Havrdová';
 const nameNow = (n?: string) => (n === OLD_NAME ? NEW_NAME : n);
 /** Autor u nabídek, poznámek a cíle ve společných datech (klientů a faktur se netýká). */
 const authorsNow = (raw: string) =>
-  raw.replaceAll(`"by":"${OLD_NAME}"`, `"by":"${NEW_NAME}"`).replaceAll(`"by":{"n":"${OLD_NAME}"`, `"by":{"n":"${NEW_NAME}"`);
+  raw.split(`"by":"${OLD_NAME}"`).join(`"by":"${NEW_NAME}"`).split(`"by":{"n":"${OLD_NAME}"`).join(`"by":{"n":"${NEW_NAME}"`);
 
 function users(): User[] | null {
   const raw = process.env.ADMIN_USERS;
