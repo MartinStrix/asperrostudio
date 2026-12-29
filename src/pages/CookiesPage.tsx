@@ -74,14 +74,13 @@ export const CookiesPage = () => {
             <Section title="Jaké cookies používáme">
               <p>
                 <strong className="text-white">Nezbytné:</strong> Ukládáme
-                pouze jedinou položku — vaši volbu souhlasu s cookies (v
+                pouze vaši volbu souhlasu s cookies (v
                 localStorage pod klíčem{' '}
                 <code className="text-sm bg-white/10 px-1.5 py-0.5 rounded">
                   asperro-cookie-consent
                 </code>
-                ) a případně technické volby: že jste už zavřeli uvítací
-                nabídku a zda preferujete verzi webu bez animací. Obojí zůstává
-                uložené, dokud je nesmažete v prohlížeči. Žádné vlastní
+                ) a případně technickou volbu, zda preferujete verzi webu bez animací.
+                Obojí zůstává uložené, dokud to nesmažete v prohlížeči. Žádné vlastní
                 analytické ani marketingové cookies nepoužíváme.
               </p>
               <p>
@@ -135,7 +134,7 @@ export const CookiesPage = () => {
             </Section>
 
             <p className="text-sm text-gray-500 mt-12">
-              Poslední aktualizace: srpen 2026
+              Poslední aktualizace: 30. prosince 2026
             </p>
           </motion.div>
         </Container>

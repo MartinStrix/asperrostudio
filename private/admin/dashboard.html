@@ -4157,7 +4157,7 @@ const svcOpts=(...keep)=>Object.entries(SVC).filter(([k,v])=>!v.old||keep.flat()
 const TEAM={
   MP:{n:'Martin Poláček',s:'Martin',role:'Founder · Kamera & střih',c:'#22d3ee'},
   VI:{n:'Václav Ivančo',s:'Václav',role:'Editor',c:'#c084fc'},
-  EH:{n:'Eva Havrdová',s:'Eva',role:'Editorka',c:'#f472b6'}
+  EH:{n:'Evča Havrdová',s:'Evča',role:'Editorka',c:'#f472b6'}
 };
 /* přihlášený uživatel – na webu ho do stránky vloží server (window.ASPERRO_USER) */
 const ME=(()=>{const u=(typeof window!=='undefined'&&window.ASPERRO_USER)||null;
@@ -4258,7 +4258,10 @@ function applyRemote(d){
 }
 /* nová verze dashboardu (po nahrání na GitHub a nasazení na Vercel) */
 const BUILD=window.ASPERRO_BUILD||'';
+/* appka zůstává na telefonu otevřená i přes půlnoc: s novým dnem (a rokem) se sama načte znovu, jakmile v ní nikdo nic nepíše */
+function dayRoll(){if(new Date().toDateString()===NOW.toDateString()||userBusy()||SYNC.dirty||SYNC.pushing||document.querySelector('.overlay.open'))return;location.reload();}
 function checkBuild(b){
+  dayRoll();
   if(!b||!BUILD||b===BUILD||SYNC.newBuild)return;
   SYNC.newBuild=b;
   if(document.getElementById('updBar'))return;
@@ -4903,8 +4906,8 @@ function expMonths(Y){const a=Array(12).fill(0);EXP.forEach(e=>expOcc(e,`${Y}-01
 function expByCat(Y){const m={};EXP.forEach(e=>{const v=expOcc(e,`${Y}-01-01`,`${Y}-12-31`).reduce((x,o)=>x+o[1],0);if(v)m[e.cat||'other']=(m[e.cat||'other']||0)+v});return Object.entries(m).sort((a,b)=>b[1]-a[1])}
 const revYear=Y=>IS.invoices.filter(i=>isCZK(i)&&yearOf(i)===Y).reduce((s,i)=>s+invTotal(i),0);
 const paidYear=Y=>IS.invoices.filter(i=>isCZK(i)&&statusOf(i).k==='paid'&&String(i.paidDate||i.issueDate||'').startsWith(String(Y))).reduce((s,i)=>s+invTotal(i),0);
-/* pravidla OSVČ – ověřeno pro rok 2026 (ČSSZ, Finanční správa); další roky přebírají poslední známé hodnoty */
-const TAXR={2026:{rozh:117521,socMinY:205668 /* po novele: min. záloha 5 005 Kč/měs. (35 % prům. mzdy) */,zdrMinY:3306*12,sleva:30840,dph:2000000,dph2:2536500,paus:.6,pausMax:1200000},2027:{rozh:123991}};
+/* pravidla OSVČ – ověřeno pro roky 2026 a 2027 (ČSSZ, Finanční správa); další roky přebírají poslední známé hodnoty */
+const TAXR={2026:{rozh:117521,socMinY:205668 /* po novele: min. záloha 5 005 Kč/měs. (35 % prům. mzdy) */,zdrMinY:3306*12,sleva:30840,dph:2000000,dph2:2536500,paus:.6,pausMax:1200000},2027:{rozh:123991,socMinY:18083*12 /* min. záloha 5 281 Kč/měs. */,zdrMinY:3488*12}};
 function taxRules(Y){const r={};Object.keys(TAXR).map(Number).sort((a,b)=>a-b).forEach(y=>{if(y<=Math.max(Y,2026))Object.assign(r,TAXR[y])});r.year=Y;return r}
 function taxEstimate(Y){
   const S=IS.settings, R=taxRules(Y), main=S.taxMain==='hlavni';
@@ -4984,7 +4987,7 @@ function vExp(){
       ${t.main?'':bar('Rozhodná částka (vedlejší činnost)',t.use.base,t.R.rozh,80,t.use.base>=t.R.rozh?`Překročeno — ze zisku nad ${kc(t.R.rozh)} se platí sociální pojištění (z celého zisku, ne jen z rozdílu).`:`Do ${kc(t.R.rozh)} zisku se z vedlejší činnosti neplatí sociální pojištění. Zbývá ${kc(t.R.rozh-t.use.base)}.`)}
       ${bar('Limit pro DPH',t.turnover,t.R.dph,75,`Obrat nad ${kc(t.R.dph)} za rok = plátce DPH od 1. ledna; nad ${kc(t.R.dph2)} hned následující den.`)}
     </div>
-    <p class="tx-note">Orientační odhad podle pravidel pro rok ${Math.min(Y,2027)>2026?Y:2026} (sazby 15 %, 29,2 % z 55 % zisku, 13,5 % z 50 % zisku). ${t.main?'U hlavní činnosti se počítá s ročním minimem odvodů (začínající OSVČ mají minimum nižší). ':''}Nezahrnuje paušální daň ani další slevy — přesné částky ověř s účetní.</p>
+    <p class="tx-note">Orientační odhad podle pravidel pro rok ${Math.min(2027,Math.max(2026,Y))} (sazby 15 %, 29,2 % z 55 % zisku, 13,5 % z 50 % zisku). ${t.main?'U hlavní činnosti se počítá s ročním minimem odvodů (začínající OSVČ mají minimum nižší). ':''}Nezahrnuje paušální daň ani další slevy — přesné částky ověř s účetní.</p>
   </div>
   <div class="card s5 rv" style="--i:6">
     <div class="ch"><div><h3>${ic('target',17)}Kam jdou peníze</h3><div class="sub">Náklady ${Y} podle kategorie</div></div></div>
@@ -5054,7 +5057,7 @@ function openFinHelp(){
       <li>Průběžně zadávej výdaje – výplaty týmu, předplatné jako „opakovat každý měsíc“.</li>
       <li>Každý měsíc si odlož částku z dlaždice <b>Rezerva na daně</b>.</li>
       <li>Na konci roku pošli účetní <b>Export CSV</b> výdajů a export faktur.</li></ol>`)}
-    <p class="tx-note">Sazby a limity platí pro rok 2026 (ČSSZ, Finanční správa). Je to orientační odhad – nezahrnuje paušální daň, slevy na děti, nemocenské pojištění ani zálohy zaplacené během roku. Přesné částky do přiznání vždy ověř s účetní.</p>
+    <p class="tx-note">Sazby a limity platí pro rok ${Math.min(2027,Math.max(2026,R.year))} (ČSSZ, Finanční správa). Je to orientační odhad – nezahrnuje paušální daň, slevy na děti, nemocenské pojištění ani zálohy zaplacené během roku. Přesné částky do přiznání vždy ověř s účetní.</p>
   </div>
   <div class="dlg-f"><span style="flex:1"></span><button type="button" class="btn btn-primary" data-closebtn>Rozumím</button></div>`);
 }
@@ -5066,7 +5069,7 @@ function openExpDlg(e){
   dlg('expDlg',`${dlgHead(e?'Výdaj':'Nový výdaj',e?esc(x.note||''):'Výplata, software, licence, pronájem…')}
   <div class="dlg-b scroll form" id="expForm">
     <div class="fgrid g2">
-      <div class="field span2"><label>Za co</label><input data-x="note" value="${esc(x.note||'')}" placeholder="např. Adobe Creative Cloud, výplata Eva – listopad" ${ro?'readonly':''}></div>
+      <div class="field span2"><label>Za co</label><input data-x="note" value="${esc(x.note||'')}" placeholder="např. Adobe Creative Cloud, výplata Evča – listopad" ${ro?'readonly':''}></div>
       <div class="field"><label>Částka (Kč)</label><input data-x="amt" inputmode="decimal" value="${esc(x.amt)}" placeholder="0" ${ro?'readonly':''}></div>
       <div class="field"><label>Datum</label><input type="date" data-x="date" value="${esc(x.date)}" ${ro?'readonly':''}></div>
     </div>
@@ -7188,6 +7191,10 @@ document.addEventListener('dragover',e=>{const c=e.target.closest&&e.target.clos
 document.addEventListener('drop',e=>{const c=e.target.closest&&e.target.closest('.col'); if(!c||dragId==null)return; e.preventDefault();const p=P.find(x=>x.id===dragId); dragId=null; moveProject(p,+c.dataset.col);});
 let rT,rW=innerWidth; addEventListener('resize',()=>{if(MOB&&innerWidth===rW)return;rW=innerWidth; /* klávesnice a lišta prohlížeče mění jen výšku */clearTimeout(rT);rT=setTimeout(()=>{REDRAW&&REDRAW();moveInd(false);fitPaper()},150)});
 addEventListener('hashchange',onHash);
+/* Android: tlačítko Zpět nejdřív zavře otevřené okno nebo menu, místo aby odešlo ze stránky a zahodilo rozepsané údaje */
+if(MOB&&'CloseWatcher' in window){let w=null;const upd=()=>{const o=!!document.querySelector('.overlay.open,#sb.open,.notif.open');
+    if(o&&!w){try{w=new CloseWatcher();w.onclose=()=>{w=null;closeSb();closeAll();}}catch(_){w=null}}else if(!o&&w){w.onclose=null;w.destroy();w=null}};
+  const mo=new MutationObserver(upd);$$('.overlay,#sb,.notif').forEach(e=>mo.observe(e,{attributes:true,attributeFilter:['class']}));}
 
 /* ================= záloha dat ================= */
 function exportBackup(){

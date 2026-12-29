@@ -5,6 +5,16 @@
       "source": "/admin/",
       "destination": "/admin",
       "permanent": false
+    },
+    {
+      "source": "/tym/eva-havrdova",
+      "destination": "/tym/evca-havrdova",
+      "permanent": true
+    },
+    {
+      "source": "/portfolio/eva-havrdova",
+      "destination": "/portfolio/evca-havrdova",
+      "permanent": true
     }
   ],
   "rewrites": [

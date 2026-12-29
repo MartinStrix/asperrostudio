@@ -8,6 +8,7 @@ export const NotFoundPage = () => {
     <>
       <SEO
         title="Stránka nenalezena"
+        noindex
         description="Omlouváme se, ale stránka, kterou hledáte, neexistuje nebo byla přesunuta."
       />
       <div className="min-h-screen bg-dark text-white flex items-center justify-center">

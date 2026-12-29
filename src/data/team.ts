@@ -63,10 +63,10 @@ export const teamMembers: TeamMember[] = [
     ],
   },
   {
-    id: 'eva-havrdova',
-    name: 'Eva Havrdová',
+    id: 'evca-havrdova',
+    name: 'Evča Havrdová',
     role: 'Editorka',
-    bio: 'Jsem Eva, editorka v AsperroStudiu v Plzni. Specializuji se na videa, která udrží pozornost — od YouTube přes krátké formáty pro TikTok a Instagram až po delší videa a podcasty.',
+    bio: 'Jsem Evča, editorka v AsperroStudiu v Plzni. Specializuji se na videa, která udrží pozornost — od YouTube přes krátké formáty pro TikTok a Instagram až po delší videa a podcasty.',
     photo: null,
     accent: 'pink',
     story: [
@@ -79,7 +79,7 @@ export const teamMembers: TeamMember[] = [
         text: 'Mám ráda aktivní životní styl a cestování. Nová místa a kultury jsou pro mě největším zdrojem inspirace, kterou si pak beru zpátky do práce.',
       },
     ],
-    instagram: 'https://www.instagram.com/asperro.studio', // ← nahraď Eviným IG
+    instagram: 'https://www.instagram.com/asperro.studio', // ← nahraď Evčiným IG
     ico: '29561876',
     videos: [
       { title: 'Ukázka – krátký formát', url: 'https://www.youtube.com/watch?v=uTmfflJWOvM', category: 'short' },

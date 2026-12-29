@@ -48,7 +48,7 @@ import { Resend } from 'resend';
  *  ADMIN_READONLY   (nepovinné) e-maily oddělené čárkou, které mají jen čtení
  *  ADMIN_OWNER      (nepovinné) e-mail správce. Jen správce smí obnovit zálohu, nastavit Google Disk
  *                   a mazat faktury. Když chybí, správcem je PRVNÍ člověk v ADMIN_USERS.
- *                   např. "vaclav@email.cz, eva@email.cz" – ostatní jsou správci
+ *                   např. "vaclav@email.cz, evca@email.cz" – ostatní jsou správci
  *
  * Hesla nikde v kódu nejsou – v proměnné jsou jen jejich otisky (PBKDF2-SHA256 se solí).
  * Kódy se ukládají jen jako otisk (HMAC), nikdy v čitelné podobě.
@@ -82,15 +82,23 @@ const emailOf = (x: User) => (x.e || x.u).trim().toLowerCase();
 // ---------------------------------------------------------------------------
 // Konfigurace
 // ---------------------------------------------------------------------------
+// Evča: ve Vercelu (ADMIN_USERS) i ve starších datech může být ještě jako Eva – zobrazujeme všude Evča.
+const OLD_NAME = 'Eva Havrdová';
+const NEW_NAME = 'Evča Havrdová';
+const nameNow = (n?: string) => (n === OLD_NAME ? NEW_NAME : n);
+/** Autor u nabídek, poznámek a cíle ve společných datech (klientů a faktur se netýká). */
+const authorsNow = (raw: string) =>
+  raw.replaceAll(`"by":"${OLD_NAME}"`, `"by":"${NEW_NAME}"`).replaceAll(`"by":{"n":"${OLD_NAME}"`, `"by":{"n":"${NEW_NAME}"`);
+
 function users(): User[] | null {
   const raw = process.env.ADMIN_USERS;
   if (!raw) return null;
   try {
     const list = JSON.parse(raw);
     if (!Array.isArray(list)) return null;
-    return list.filter(
-      (x): x is User => x && typeof x.u === 'string' && typeof x.h === 'string' && typeof x.n === 'string',
-    );
+    return list
+      .filter((x): x is User => x && typeof x.u === 'string' && typeof x.h === 'string' && typeof x.n === 'string')
+      .map((x) => (x.n === OLD_NAME ? { ...x, n: NEW_NAME, v: 'Evčo' } : x));
   } catch {
     return null;
   }
@@ -476,7 +484,7 @@ async function pushAll(kvc: Kv, msg: { title: string; body: string; url?: string
     let sub: PushSub;
     try {
       const rec = JSON.parse(flat[i + 1]) as { sub: PushSub; u?: string };
-      if (skipUser && rec.u === skipUser) continue; // odesílateli (např. zprávy v chatu) nepípat
+      if (skipUser && nameNow(rec.u) === skipUser) continue; // odesílateli (např. zprávy v chatu) nepípat
       sub = rec.sub;
     } catch { continue; }
     jobs.push((async () => {
@@ -645,7 +653,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         const since = q('since');
         if (since !== '' && Number(since) === v) return json(res, 200, { ok: true, same: true, v, b: buildId() });
         const raw = (await redis(['GET', DATA_KEY])) as string | null;
-        return json(res, 200, { ok: true, v, b: buildId(), data: raw ? JSON.parse(raw) : null });
+        return json(res, 200, { ok: true, v, b: buildId(), data: raw ? JSON.parse(authorsNow(raw)) : null });
       }
 
       // save
@@ -756,7 +764,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (action === 'chat') {
         const since = Number(q('since')) || 0;
         const raw = ((await redis(['LRANGE', CHAT, -300, -1])) as string[] | null) || [];
-        const list = raw.map(parse).filter((m): m is Msg => !!m && (m.at > since));
+        const list = raw.map(parse).filter((m): m is Msg => !!m && (m.at > since)).map((m) => ({ ...m, n: nameNow(m.n) || m.n }));
         return json(res, 200, { ok: true, me: me.u, list, now: Date.now(), b: buildId() });
       }
       if (action === 'chat-img') {
