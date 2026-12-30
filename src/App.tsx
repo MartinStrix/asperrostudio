@@ -21,6 +21,7 @@ const AboutPage = lazy(() => import('./pages/AboutPage').then(m => ({ default: m
 const TeamMemberPage = lazy(() => import('./pages/TeamMemberPage').then(m => ({ default: m.TeamMemberPage })));
 const CookiesPage = lazy(() => import('./pages/CookiesPage').then(m => ({ default: m.CookiesPage })));
 const PrivacyPage = lazy(() => import('./pages/PrivacyPage').then(m => ({ default: m.PrivacyPage })));
+const OdkazyPage = lazy(() => import('./pages/OdkazyPage').then(m => ({ default: m.OdkazyPage })));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then(m => ({ default: m.NotFoundPage })));
 
 // Loading fallback component
@@ -69,6 +70,8 @@ const PageWrapper = ({ children }: { children: React.ReactNode }) => {
 const AnimatedRoutes = () => {
   const location = useLocation();
   const lowPerf = useLowPerf();
+  // stránka do bia (jako Linktree) je samostatná – bez menu, patičky a lišt
+  const bare = /^\/(odkazy|links)\/?$/.test(location.pathname);
   const mainRef = useRef<HTMLElement>(null);
   const previousPath = useRef(location.pathname);
 
@@ -88,7 +91,7 @@ const AnimatedRoutes = () => {
   return (
     <>
       <SkipLink />
-      <PageHeader />
+      {!bare && <PageHeader />}
       <main
         ref={mainRef}
         id="main-content"
@@ -111,14 +114,20 @@ const AnimatedRoutes = () => {
               <Route path="/cookies" element={<PageWrapper><CookiesPage /></PageWrapper>} />
               <Route path="/ochrana-osobnich-udaju" element={<PageWrapper><PrivacyPage /></PageWrapper>} />
               <Route path="/gdpr" element={<Navigate to="/ochrana-osobnich-udaju" replace />} />
+              <Route path="/odkazy" element={<PageWrapper><OdkazyPage /></PageWrapper>} />
+              <Route path="/links" element={<Navigate to="/odkazy" replace />} />
               <Route path="*" element={<PageWrapper><NotFoundPage /></PageWrapper>} />
             </Routes>
           </AnimatePresence>
         </Suspense>
-        <Footer />
-        <SiteProgress />
-        <CookieBanner />
-        <PerformanceToggle />
+        {!bare && (
+          <>
+            <Footer />
+            <SiteProgress />
+            <CookieBanner />
+            <PerformanceToggle />
+          </>
+        )}
       </main>
     </>
   );
