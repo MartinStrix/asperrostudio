@@ -1161,6 +1161,7 @@ body.is-mob .chat-in .btn span{display:none}
 .heat{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;gap:4px;justify-content:start}
 .heat i{width:14px;height:14px;border-radius:4px;background:rgba(255,255,255,.05);position:relative;overflow:hidden}
 .heat i::after{content:"";position:absolute;inset:0;background:var(--grad);opacity:var(--o)}
+.rg-l{font-size:12px;color:var(--fg-mute);margin-top:-3px}.field[hidden],#rtOpt[hidden]{display:none}
 .rgoals{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
 .rgoal{border:1px solid var(--line-soft);border-radius:14px;padding:14px;background:rgba(255,255,255,.015);border-top:3px solid var(--c);display:flex;flex-direction:column;gap:6px}
 .rgoal.done{background:color-mix(in oklab,var(--c) 7%,transparent)}
@@ -5932,6 +5933,13 @@ async function chatDel(id){
 
 /* ================= MOJE RUTINA (soukromé – vidí jen přihlášený) ================= */
 const RUT={d:null,loaded:false,t:null,err:'',year:NOW.getFullYear()};
+/* roční cíl s číslem: nahoru (0 → cíl), nebo dolů (g.dir==='down': začátek → cíl, třeba 110 → 100 kg nebo 500 000 → 0 Kč) */
+const gDown=g=>g.dir==='down';
+const gHas=g=>gDown(g)?num(g.start)>num(g.target):num(g.target)>0;
+const gDone=g=>!gHas(g)?!!g.done:gDown(g)?num(g.cur)<=num(g.target):num(g.cur)>=num(g.target);
+const gPct=g=>!gHas(g)?(g.done?100:0):gDone(g)?100:Math.max(0,Math.min(99,Math.floor((gDown(g)?(num(g.start)-num(g.cur))/(num(g.start)-num(g.target)):num(g.cur)/num(g.target))*100+1e-6)));
+const gStep=g=>{const r=gDown(g)?num(g.start)-num(g.target):num(g.target);return r>=1000?Math.max(1,Math.round(r/100)):1};
+const gFmt=v=>new Intl.NumberFormat('cs-CZ',{maximumFractionDigits:2}).format(num(v));
 const rutBlank=()=>({v:1,goals:[],habits:[]});
 async function rutLoad(){
   if(RUT.loaded)return;
@@ -5959,7 +5967,7 @@ function renderRutina(){
   if(!RUT.loaded){el.innerHTML=`<div class="card mute">${RUT.err?esc(RUT.err):'Načítám…'}</div>`;return}
   const R=RUT.d,Y=RUT.year,t=todayISO();
   const goals=R.goals.filter(g=>(g.year||Y)===Y),years=[...new Set([NOW.getFullYear(),NOW.getFullYear()+1,...R.goals.map(g=>g.year)])].sort();
-  const doneG=goals.filter(g=>g.target?num(g.cur)>=num(g.target):g.done).length;
+  const doneG=goals.filter(gDone).length;
   const todayDone=R.habits.filter(h=>h.days[t]).length;
   const days7=[...Array(7)].map((_,i)=>{const d=new Date(NOW.getFullYear(),NOW.getMonth(),NOW.getDate()-6+i);return d});
   // 12 týdnů – kolik návyků splněno za den
@@ -5978,10 +5986,10 @@ function renderRutina(){
     <div class="heat">${heat.map(([iso,n])=>`<i style="--o:${n?(.25+.75*n/hmax).toFixed(2):0}" data-tip="${fmtDate(iso)}: ${n} z ${R.habits.length}"></i>`).join('')}</div></div>
    <div class="card s12 rv" style="--i:6"><div class="ch"><div><h3>${ic('target',17)}Roční cíle</h3><div class="sub">Co chceš za rok dokázat — osobně i pracovně</div></div>
     <div class="seg" data-seg="rutyear">${years.map(y=>`<button data-v="${y}" class="${y===Y?'on':''}">${y}</button>`).join('')}</div></div>
-    ${goals.length?`<div class="rgoals">${goals.map(g=>{const has=num(g.target)>0,p=has?Math.min(100,num(g.cur)/num(g.target)*100):(g.done?100:0),done=has?num(g.cur)>=num(g.target):g.done;
+    ${goals.length?`<div class="rgoals">${goals.map(g=>{const has=gHas(g),p=gPct(g),done=gDone(g),down=gDown(g),left=Math.abs(num(g.cur)-num(g.target)),u=esc(g.unit||'');
       return`<div class="rgoal ${done?'done':''}" style="--c:${g.c||'#f472b6'}"><button class="rg-t" data-rutedit="g:${g.id}"><b>${esc(g.t)}</b>${g.note?`<span>${esc(g.note)}</span>`:''}</button>
-      ${has?`<div class="rg-v"><b>${nf().format(num(g.cur))}</b> / ${nf().format(num(g.target))} ${esc(g.unit||'')}</div><div class="goal-bar sm"><i style="--w:${Math.max(2,p)}%;background:var(--c)"></i></div>
-      <div class="rg-a"><button class="ibtn sm" data-rg="-" data-gid="${g.id}" aria-label="Ubrat">${ic('minus',14)}</button><button class="ibtn sm" data-rg="+" data-gid="${g.id}" aria-label="Přidat">${ic('plus',14)}</button><span class="mute">${Math.round(p)} %</span></div>`
+      ${has?`<div class="rg-v"><b>${gFmt(g.cur)}</b> ${down?`→ ${gFmt(g.target)} ${u}`:`/ ${gFmt(g.target)} ${u}`}</div>${down?`<div class="rg-l">Začátek ${gFmt(g.start)} ${u} · ${done?'splněno':`zbývá ${gFmt(left)} ${u}`}</div>`:''}<div class="goal-bar sm"><i style="--w:${Math.max(2,p)}%;background:var(--c)"></i></div>
+      <div class="rg-a"><button class="ibtn sm" data-rg="-" data-gid="${g.id}" aria-label="Ubrat">${ic('minus',14)}</button><button class="ibtn sm" data-rg="+" data-gid="${g.id}" aria-label="Přidat">${ic('plus',14)}</button><span class="mute">${p} %</span></div>`
       :`<button class="rg-chk ${done?'on':''}" data-rg="x" data-gid="${g.id}">${ic('check',14)}${done?'Splněno':'Označit jako splněné'}</button>`}</div>`}).join('')}</div>`
     :`<div class="empty">${ic('target',22)}<b>Žádné cíle na rok ${Y}</b><span>Třeba „Vydělat 600 000 Kč“, „30 klientů“, „Koupit gimbal“, „Natočit Comic-Con“ nebo „Uběhnout půlmaraton“.</span><button class="btn btn-primary" data-rut="goal" style="margin-top:10px">${ic('plus',15)}Přidat cíl</button></div>`}</div>
   </div>`;
@@ -5989,12 +5997,14 @@ function renderRutina(){
 async function mRutina(){await rutLoad();renderRutina();}
 function rutDlg(kind,obj){
   const isH=kind==='h',o=obj||{};
-  dlg('rutDlg',`${dlgHead(isH?(obj?'Upravit návyk':'Nový návyk'):(obj?'Upravit roční cíl':'Nový roční cíl'),isH?'Něco, co chceš dělat pravidelně. Každý den si ho odškrtneš.':'Cíl na celý rok. Může mít číslo (např. 30 klientů), nebo jen splněno / nesplněno.')}
+  dlg('rutDlg',`${dlgHead(isH?(obj?'Upravit návyk':'Nový návyk'):(obj?'Upravit roční cíl':'Nový roční cíl'),isH?'Něco, co chceš dělat pravidelně. Každý den si ho odškrtneš.':'Cíl na celý rok. S číslem může jít nahoru i dolů, bez čísla je jen splněno / nesplněno.')}
   <div class="dlg-b"><div class="fgrid g2">
    <div class="field span2"><label>${isH?'Návyk':'Cíl'}</label><input id="rtT" value="${esc(o.t||'')}" placeholder="${isH?'např. 30 minut střihu na vlastním projektu':'např. Vydělat 600 000 Kč'}" maxlength="80"></div>
-   ${isH?'':`<div class="field"><label>Cílové číslo <span class="mute">(nepovinné)</span></label><input id="rtTarget" inputmode="decimal" value="${esc(o.target||'')}" placeholder="např. 30"></div>
+   ${isH?'':`<div class="field span2"><label>Směr</label><div class="seg wide" id="rtDir" style="margin:0"><button type="button" data-rgdir="up" class="${gDown(o)?'':'on'}">Nahoru (0 → 30)</button><button type="button" data-rgdir="down" class="${gDown(o)?'on':''}">Dolů (110 → 100)</button></div></div>
+   <div class="field" id="rtStartF"${gDown(o)?'':' hidden'}><label>Začínám na</label><input id="rtStart" inputmode="decimal" value="${esc(o.start??'')}" placeholder="např. 110"></div>
+   <div class="field"><label>Cílové číslo <span class="mute" id="rtOpt"${gDown(o)?' hidden':''}>(nepovinné)</span></label><input id="rtTarget" inputmode="decimal" value="${esc(gDown(o)?(o.target??0):(o.target||''))}" placeholder="${gDown(o)?'např. 100 nebo 0':'např. 30'}"></div>
    <div class="field"><label>Jednotka <span class="mute">(nepovinné)</span></label><input id="rtUnit" value="${esc(o.unit||'')}" placeholder="klientů, Kč, videí…" maxlength="20"></div>
-   <div class="field"><label>Zatím mám</label><input id="rtCur" inputmode="decimal" value="${esc(o.cur||0)}"></div>
+   <div class="field"><label id="rtCurL">${gDown(o)?'Teď jsem na':'Zatím mám'}</label><input id="rtCur" inputmode="decimal" value="${esc(o.cur||0)}" placeholder="stejně jako začátek"></div>
    <div class="field"><label>Rok</label><input id="rtYear" inputmode="numeric" value="${esc(o.year||RUT.year)}"></div>
    <div class="field span2"><label>Poznámka <span class="mute">(nepovinné)</span></label><input id="rtNote" value="${esc(o.note||'')}" placeholder="proč to chci, jak na to…" maxlength="140"></div>`}
    <div class="field span2"><label>Barva</label><div class="chips-row">${HAB_C.map(c=>`<button type="button" class="swatch ${((o.c||HAB_C[isH?0:2])===c)?'on':''}" data-rtc="${c}" style="--c:${c};background:${c}" aria-label="Barva"></button>`).join('')}</div></div>
@@ -6002,11 +6012,15 @@ function rutDlg(kind,obj){
   <div class="dlg-f">${obj?`<button class="btn btn-ghost danger" data-rutdel="${kind}:${o.id}" style="margin-right:auto">${ic('trash',14)}Smazat</button>`:''}<button class="btn btn-ghost" data-close>Zrušit</button><button class="btn btn-primary" data-rutsave="${kind}:${o.id||''}">${ic('check',15)}Uložit</button></div>`);
   setTimeout(()=>$('#rtT')?.focus(),60);
 }
+function rutDir(d){const down=d==='down';$$('#rtDir button').forEach(b=>b.classList.toggle('on',b.dataset.rgdir===d));$('#rtStartF').hidden=!down;$('#rtOpt').hidden=down;$('#rtCurL').textContent=down?'Teď jsem na':'Zatím mám';
+  $('#rtTarget').placeholder=down?'např. 100 nebo 0':'např. 30';const c=$('#rtCur');if(down&&!num(c.value))c.value='';else if(!down&&c.value==='')c.value='0';if(down)$('#rtStart').focus();}
 function rutSaveDlg(key){
   const [k,id]=key.split(':'),R=RUT.d,t=$('#rtT').value.trim();if(!t){toast('Napiš název','','alert','#fbbf24');return}
   const c=$('#rutDlg .swatch.on')?.dataset.rtc||HAB_C[0];
   if(k==='h'){const h=id&&R.habits.find(x=>x.id===id);if(h)Object.assign(h,{t,c});else R.habits.push({id:uid(),t,c,days:{},at:Date.now()});}
-  else{const v={t,c,target:num($('#rtTarget').value)||'',unit:$('#rtUnit').value.trim(),cur:num($('#rtCur').value)||0,year:Math.round(num($('#rtYear').value))||RUT.year,note:$('#rtNote').value.trim()};
+  else{const down=$('#rtDir .on')?.dataset.rgdir==='down',st=num($('#rtStart').value),tg=num($('#rtTarget').value);
+    if(down&&!(st>tg)){toast('Zkontroluj čísla','„Začínám na“ musí být vyšší než cílové číslo.','alert','#fbbf24');$('#rtStart').focus();return}
+    const v={t,c,dir:down?'down':'up',start:down?st:'',target:down?tg:tg||'',unit:$('#rtUnit').value.trim(),cur:down&&$('#rtCur').value.trim()===''?st:num($('#rtCur').value)||0,year:Math.round(num($('#rtYear').value))||RUT.year,note:$('#rtNote').value.trim()};
     const g=id&&R.goals.find(x=>x.id===id);if(g)Object.assign(g,v);else R.goals.push({id:uid(),done:false,...v});RUT.year=v.year;}
   rutSave();closeAll();renderRutina();
 }
@@ -7132,9 +7146,10 @@ document.addEventListener('click',async e=>{
   if(el=Q('[data-pic]')){picOpen(el.dataset.pic);return}
   if(el=Q('[data-chatdel]')){chatDel(el.dataset.chatdel);return}
   if(el=Q('[data-hab]')){const h=RUT.d&&RUT.d.habits.find(x=>x.id===el.dataset.hab);if(h){const d=el.dataset.d;if(h.days[d])delete h.days[d];else h.days[d]=1;rutSave();renderRutina();}return}
-  if(el=Q('[data-rg]')){const g=RUT.d&&RUT.d.goals.find(x=>x.id===el.dataset.gid);if(g){const a=el.dataset.rg;if(a==='x')g.done=!g.done;else{const st=num(g.target)>=1000?Math.max(1,Math.round(num(g.target)/100)):1;g.cur=Math.max(0,num(g.cur)+(a==='+'?st:-st));}rutSave();renderRutina();}return}
+  if(el=Q('[data-rg]')){const g=RUT.d&&RUT.d.goals.find(x=>x.id===el.dataset.gid);if(g){const a=el.dataset.rg;if(a==='x')g.done=!g.done;else{const st=gStep(g);g.cur=Math.max(0,Math.round((num(g.cur)+(a==='+'?st:-st))*100)/100);}rutSave();renderRutina();}return}
   if(el=Q('[data-rut]')){rutDlg(el.dataset.rut==='habit'?'h':'g');return}
   if(el=Q('[data-rutedit]')){const [k,id]=el.dataset.rutedit.split(':');const o=k==='h'?RUT.d.habits.find(x=>x.id===id):RUT.d.goals.find(x=>x.id===id);if(o)rutDlg(k,o);return}
+  if(el=Q('[data-rgdir]')){rutDir(el.dataset.rgdir);return}
   if(el=Q('[data-rtc]')){$$('#rutDlg .swatch').forEach(b=>b.classList.toggle('on',b===el));return}
   if(el=Q('[data-rutsave]')){rutSaveDlg(el.dataset.rutsave);return}
   if(el=Q('[data-rutdel]')){const [k,id]=el.dataset.rutdel.split(':');if(await ask(k==='h'?'Smazat návyk?':'Smazat cíl?','Smaže se i celá jeho historie.','Smazat',true)){if(k==='h')RUT.d.habits=RUT.d.habits.filter(x=>x.id!==id);else RUT.d.goals=RUT.d.goals.filter(x=>x.id!==id);rutSave();closeAll();renderRutina();}return}
