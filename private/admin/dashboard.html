@@ -5167,7 +5167,7 @@ function vOverview(){
     ['Rozpracované zakázky',active.length,'','film','#c084fc',`<span>${kc(active.reduce((s,p)=>s+(p.price||0),0))}${zalOpen.length?` · ${zalOpen.length} ${pl(zalOpen.length,'záloha','zálohy','záloh')} k vystavení`:''}</span>`,'#projekty'],
     ['Nové poptávky',newL,'','inbox','#f472b6',`<span>${won+lost?`úspěšnost ${Math.round(won/(won+lost)*100)} %`:'zatím bez výsledků'}</span>`,'#poptavky']
   ];
-  return`<div class="ph rv"><div><span class="num">${DAYL[NOW.getDay()]} · ${NOW.getDate()}. ${MONG[cm]} ${Y}</span><h1>${greet}, <span class="gt">${esc(ME.v)}</span>.</h1>
+  return`<div class="ph rv"><div><span class="num">${DAYL[NOW.getDay()]} · ${NOW.getDate()}. ${MONG[NOW.getMonth()]} ${NOW.getFullYear()}</span><h1>${greet}, <span class="gt">${esc(ME.v)}</span>.</h1>
     <p>${att.length?`Máš <b>${att.length} ${pl(att.length,'věc','věci','věcí')} k vyřízení</b>`:'Nic nehoří'}, tento týden ${wk} ${pl(wk,'natáčení','natáčení','natáčení')}${openSum?` a ${kc(openSum)} čeká na úhradu`:''}.</p></div>
     <div class="acts"><a class="btn btn-ghost" href="#faktury/nova">${ic('receipt',16)}Nová faktura</a><button class="btn btn-primary" data-act="new">${ic('plus',16)}Nová zakázka</button></div></div>
   <section class="grid">
