@@ -243,6 +243,7 @@ function socialLink(net: string, v: string): string {
   if (!v) return '';
   if (/^https?:\/\//i.test(v)) return v;
   if (/^(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}\/\S*$/i.test(v)) return 'https://' + v;
+  if (/^(www\.)?(instagram|tiktok|facebook|youtube|linkedin)\.com$/i.test(v)) return 'https://' + v; // jen adresa sítě bez profilu
   const h = v.replace(/^@/, '');
   if (NET_URL[net] && /^[\w.\-]+$/.test(h)) return NET_URL[net] + h;
   return `${net || 'Síť'}: ${v}`;
@@ -252,7 +253,7 @@ function pragueDate() {
   return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Prague' }).format(new Date());
 }
 
-async function addLeadToDashboard(f: { name: string; email: string; phone?: string; message: string; budget?: string; services?: string[]; attr?: Attr; social?: string; serviceOther?: string; consentAt?: string }) {
+async function addLeadToDashboard(f: { name: string; email: string; phone?: string; message: string; budget?: string; services?: string[]; attr?: Attr; company?: string; social?: string; serviceOther?: string; consentAt?: string }) {
   if (!(process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL)) return null;
   const msg = f.message.slice(0, 4000);
   const fromCenik = /z vašeho ceníku/i.test(msg);
@@ -260,7 +261,7 @@ async function addLeadToDashboard(f: { name: string; email: string; phone?: stri
   const lead = {
     id: 'w' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
     n: f.name.slice(0, 100),
-    f: lineVal(msg, 'Značka / firma'),
+    f: f.company || lineVal(msg, 'Značka / firma'),
     email: f.email.slice(0, 254),
     phone: (f.phone || lineVal(msg, 'Telefon')).slice(0, 30),
     ig: f.social || lineVal(msg, 'Instagram'),
@@ -351,6 +352,7 @@ interface ContactFormData {
   budget?: string;
   services?: unknown;
   attr?: unknown;
+  company?: unknown;
   socials?: unknown;
   social?: unknown; // starší verze formuláře (jedna síť)
   socialNet?: unknown;
@@ -463,6 +465,7 @@ export default async function handler(
         .filter(Boolean),
     )] as string[];
     const social = socials.join(', ');
+    const company = line(req.body.company, 100);
     const serviceOther = line(req.body.serviceOther, 200);
     const consentAt = req.body.consent === true
       ? new Intl.DateTimeFormat('cs-CZ', { timeZone: 'Europe/Prague', dateStyle: 'medium', timeStyle: 'short' }).format(new Date())
@@ -576,6 +579,7 @@ export default async function handler(
 
           <div style="margin: 20px 0;">
             <p style="margin: 10px 0;"><strong>Jméno:</strong> ${safeName}</p>
+            <p style="margin: 10px 0;"><strong>Značka / firma:</strong> ${company ? escapeHtml(company) : 'Neuvedena'}</p>
             <p style="margin: 10px 0;"><strong>Email:</strong> <a href="mailto:${safeEmail}">${safeEmail}</a></p>
             <p style="margin: 10px 0;"><strong>Telefon:</strong> ${safePhone}</p>
             <p style="margin: 10px 0;"><strong>Sociální sítě:</strong> ${safeSocial}</p>
@@ -610,7 +614,7 @@ export default async function handler(
 
     // poptávka se zapíše i do admin dashboardu (když to nevyjde, e-mail už stejně odešel)
     try {
-      const lead = await addLeadToDashboard({ name, email, phone, message, budget, services, attr, social, serviceOther, consentAt });
+      const lead = await addLeadToDashboard({ name, email, phone, message, budget, services, attr, company, social, serviceOther, consentAt });
       // pípnutí na telefony týmu (jen pokud si někdo v dashboardu zapnul upozornění)
       if (lead) {
         const SVC_NAME: Record<string, string> = { reels: 'Reels & social', firemni: 'Firemní video', web: 'Web & AI', dron: 'Dron', svatby: 'Svatba', jine: 'Jiné' };

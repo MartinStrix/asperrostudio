@@ -5,6 +5,7 @@ export interface SocialProfile {
 
 export interface ContactFormData {
   name: string;
+  company: string; // značka / firma (nepovinné)
   email: string;
   phone: string;
   budget: string;

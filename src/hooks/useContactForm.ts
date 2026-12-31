@@ -4,6 +4,7 @@ import { getAttribution } from '../utils/attribution';
 
 const initialFormData: ContactFormData = {
   name: '',
+  company: '',
   email: '',
   phone: '',
   budget: '',
@@ -119,6 +120,7 @@ export const useContactForm = () => {
         },
         body: JSON.stringify({
           name: formData.name,
+          company: formData.company,
           email: formData.email,
           phone: formData.phone,
           socials: formData.socials.filter((s) => s.value.trim()),

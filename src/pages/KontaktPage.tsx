@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { EnvelopeIcon, PhoneIcon, CheckCircleIcon, ExclamationCircleIcon, EllipsisHorizontalCircleIcon, MinusIcon, PlusIcon } from '@heroicons/react/24/outline';
@@ -11,11 +11,6 @@ import { SelectBox } from '../components/common/SelectBox';
 import { useContactForm, OWN_BUDGET } from '../hooks/useContactForm';
 import { services, OTHER_SERVICE } from '../data/services';
 import { SEO } from '../components/common/SEO';
-
-// Odkaz na klientský brief (Google Forms) – při změně dotazníku stačí
-// vyměnit tuto adresu. Musí jít o veřejný odkaz na VYPLNĚNÍ (viewform).
-const BRIEF_URL =
-  'https://docs.google.com/forms/d/1AylluyBt8YmB8UlxnC2shfoI_b53uukYSyaKdaBNWnw/viewform';
 
 // Rozpočet v kontaktním formuláři (rozbalovací výběr)
 const BUDGETS = [
@@ -40,7 +35,6 @@ const INPUT =
   'contact-input w-full px-4 py-3 rounded-xl border text-white placeholder-gray-500 focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-colors';
 
 export const KontaktPage = () => {
-  const [briefHidden, setBriefHidden] = useState(false);
   const { formData, formState, handleChange, handleSubmit, setMessage, patch, prefillContact } = useContactForm();
 
   // sociální sítě: víc řádků, nový dostane první ještě nepoužitou síť
@@ -55,7 +49,6 @@ export const KontaktPage = () => {
   const top = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (formState.isSuccess) {
-      setBriefHidden(false);
       top.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
     }
   }, [formState.isSuccess]);
@@ -134,42 +127,6 @@ export const KontaktPage = () => {
                 </motion.div>
               )}
 
-              {/* Klientský brief – nabídka po úspěšném odeslání */}
-              {formState.isSuccess && !briefHidden && (
-                <motion.div
-                  initial={{ opacity: 0, y: -10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.15 }}
-                  className="mb-6 p-5 rounded-xl bg-white/5 border border-cyan-400/30"
-                >
-                  <p className="font-semibold font-display mb-1">
-                    Chcete přípravu urychlit? 🚀
-                  </p>
-                  <p className="text-gray-400 text-sm mb-4">
-                    Vyplňte krátký klientský brief s podrobnostmi k vašemu
-                    videu — až se ozveme, budeme mít rovnou připravenou
-                    nabídku na míru.
-                  </p>
-                  <div className="flex flex-col sm:flex-row gap-2.5">
-                    <a
-                      href={BRIEF_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex-1 inline-flex items-center justify-center px-5 py-3 rounded-xl text-sm font-semibold text-white bg-brand hover:brightness-110 hover:shadow-lg hover:shadow-pink-500/25 active:scale-[0.98] transition-all"
-                    >
-                      Vyplnit klientský brief
-                    </a>
-                    <button
-                      type="button"
-                      onClick={() => setBriefHidden(true)}
-                      className="flex-1 inline-flex items-center justify-center px-5 py-3 rounded-xl text-sm font-semibold border-2 border-white/20 text-white hover:border-white/50 active:scale-[0.98] transition-all"
-                    >
-                      Počkám na kontakt
-                    </button>
-                  </div>
-                </motion.div>
-              )}
-
               <form
                 onSubmit={handleSubmit}
                 className="space-y-6"
@@ -208,6 +165,23 @@ export const KontaktPage = () => {
                     aria-invalid={formState.isError && !formData.name.trim()}
                     className="contact-input w-full px-4 py-3 rounded-xl border text-white placeholder-gray-500 focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-colors"
                     placeholder="Vaše jméno"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="company" className="block text-sm font-medium text-gray-300 mb-2">
+                    Značka / firma <span className="text-gray-400 font-normal">(nepovinné)</span>
+                  </label>
+                  <input
+                    type="text"
+                    id="company"
+                    name="company"
+                    value={formData.company}
+                    onChange={handleChange}
+                    maxLength={100}
+                    autoComplete="organization"
+                    className={INPUT}
+                    placeholder="Název značky, firmy nebo projektu"
                   />
                 </div>
 
