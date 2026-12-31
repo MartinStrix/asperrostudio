@@ -423,7 +423,7 @@ body.ro #content .btn-primary,body.ro .btn-new,body.ro [data-act="new"]{display:
 .dlegend em{font-style:normal;color:var(--fg-mute);font-size:11.5px;width:70px;text-align:right;font-variant-numeric:tabular-nums}
 
 /* kanban */
-.kanban{display:grid;grid-template-columns:repeat(6,minmax(200px,1fr));gap:14px;overflow-x:auto;padding-bottom:10px}
+.kanban{display:grid;grid-template-columns:repeat(5,minmax(200px,1fr));gap:14px;overflow-x:auto;padding-bottom:10px}
 .col{background:rgba(255,255,255,.015);border:1px dashed var(--line-soft);border-radius:16px;padding:12px;min-height:420px;transition:border-color .2s,background .2s}
 .col.over{border-color:rgba(34,211,238,.6);background:rgba(34,211,238,.05)}
 .col-h{display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px;margin-bottom:12px;padding:2px 4px}
@@ -963,7 +963,7 @@ body.is-mob .kanban{overscroll-behavior-x:contain;-webkit-overflow-scrolling:tou
 .ag-it span{font-size:12px;color:var(--fg-mute)}
 .kc-move{display:none;width:100%;margin-top:10px;height:34px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.03);color:var(--fg-dim);font-size:12.5px;color-scheme:dark}
 @media (hover:none),(max-width:760px){.kc-move{display:block}.kc{cursor:default}}
-@media (max-width:760px){.kpi-link{grid-column:span 6;padding:14px}.kpi-link .tv{font-size:21px}.kpi-link .tl{font-size:12px}.kpi-link .ts{font-size:11px}.att-it .li-main{flex:1 1 calc(100% - 50px)}.att-it .btn{margin-left:46px}.kanban{grid-template-columns:repeat(6,minmax(78vw,1fr));scroll-snap-type:x mandatory}.col{scroll-snap-align:start;min-height:200px}.att-it{flex-wrap:wrap}.att-it .li-main{flex:1 1 60%}.ph .acts{width:100%}.ph .acts .btn{flex:1}}
+@media (max-width:760px){.kpi-link{grid-column:span 6;padding:14px}.kpi-link .tv{font-size:21px}.kpi-link .tl{font-size:12px}.kpi-link .ts{font-size:11px}.att-it .li-main{flex:1 1 calc(100% - 50px)}.att-it .btn{margin-left:46px}.kanban{grid-template-columns:repeat(5,minmax(78vw,1fr));scroll-snap-type:x mandatory}.col{scroll-snap-align:start;min-height:200px}.att-it{flex-wrap:wrap}.att-it .li-main{flex:1 1 60%}.ph .acts{width:100%}.ph .acts .btn{flex:1}}
 .kpi-link .ts .chip{max-width:100%;white-space:normal;height:auto;min-height:22px;padding:2px 8px;line-height:1.3}
 
 /* ================= v4: projekty, klienti, kalendář, editor ================= */
@@ -1116,6 +1116,10 @@ span.lg{display:grid;place-items:center;font:700 13px var(--display);color:#fff;
 .chat-in .btn{height:42px}
 body.is-mob .chat-hint{margin:10px 12px 0;padding:10px 12px;flex-wrap:nowrap}body.is-mob .chat-hint>div{flex:1 1 0}body.is-mob .chat-hint .btn{order:0;flex:none}body.is-mob .chat-hint .ibtn{flex:none}
 body.is-mob[data-view=chat] .updbar{bottom:auto;top:calc(76px + env(safe-area-inset-top,0px))}
+.lchk{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 10px 0 8px;border-radius:10px;font-size:12.5px;font-weight:500;color:var(--fg-dim);vertical-align:middle}
+.lchk:not(:disabled):hover{color:var(--fg);background:rgba(255,255,255,.04)}
+.lchk i{width:20px;height:20px;flex:none;border-radius:6px;border:1.5px solid rgba(255,255,255,.3);display:grid;place-items:center;color:transparent}
+.lchk.on{color:var(--good)}.lchk.on i{background:var(--good);border-color:transparent;color:#07070a}
 /* fotky v chatu */
 .chat-in{flex-wrap:wrap}.chat-in textarea{flex:1 1 0;min-width:0}
 .chat-in .chat-ph{width:42px;height:42px;border-radius:14px;cursor:pointer}
@@ -4184,6 +4188,8 @@ const ME=(()=>{const u=(typeof window!=='undefined'&&window.ASPERRO_USER)||null;
   return{n:u.n,v:u.v||parts[0],role:t?t.role.split(' · ').slice(0,2).join(' · '):'AsperroStudio',c:t?t.c:'#22d3ee',
     ini:(parts[0][0]+(parts.length>1?parts[parts.length-1][0]:'')).toUpperCase(),online:true}})();
 const PHASES=['Pre-produkce','Natáčení','Střih','Revize','Revize klienta','Dodáno'];
+/* Fáze „Natáčení“ (1) se v projektech nepoužívá; čísla ostatních fází zůstávají, ať sedí uložená data. */
+const PHV=[0,2,3,4,5];
 const PH_IC=['spark','video','film','eye','user','check'];
 const EVT={shoot:{n:'Natáčení',c:'#0ea5c4',ic:'video'},meeting:{n:'Schůzka',c:'#a855f7',ic:'users'},deadline:{n:'Termín',c:'#ec4899',ic:'target'},other:{n:'Jiné',c:'#9aa2b1',ic:'cal'}};
 const LST={new:['Nová','new'],contacted:['Kontaktováno','info'],offer:['Nabídka odeslána','info'],won:['Vyhráno','good'],lost:['Prohráno','']};
@@ -4205,7 +4211,7 @@ function loadDash(){
   EV=(d&&Array.isArray(d.EV))?d.EV:EV0.map(e=>({...e,id:uid(),date:isoOff(e.d),note:''}));
   refreshDash();
 }
-function refreshDash(){const t=todayISO();P.forEach(p=>{if(!p.due)p.due=t;p.dl=diffDays(t,p.due)});LEADS.forEach(l=>{if(!l.at)l.at=t;l.d=diffDays(t,l.at)});}
+function refreshDash(){const t=todayISO();P.forEach(p=>{if(p.ph===1)p.ph=0; /* zrušená fáze Natáčení */if(!p.due)p.due=t;p.dl=diffDays(t,p.due)});LEADS.forEach(l=>{if(!l.at)l.at=t;l.d=diffDays(t,l.at)});}
 function saveDash(){try{localStorage.setItem(DKEY,JSON.stringify({P,LEADS,EV,NOTES,EXP,Q:NAB}))}catch(e){} syncSoon();}
 
 /* ================= FAKTURACE: stav ================= */
@@ -5138,7 +5144,7 @@ function attentionItems(){
     else if(s==='expired')out.push({p:4,ic:'clock',c:'#a1a1aa',t:`Propadlá nabídka ${q.number}`,s:`${nm} · prodluž ji, nebo označ, jak dopadla`,b:`<button class="btn btn-ghost btn-sm" data-qopen="${q.id}">Otevřít</button>`,go:'nabidky/'+q.id});
     else if(s==='accepted'&&!q.projectId)out.push({p:2,ic:'film',c:'#34d399',t:`Založit zakázku z nabídky ${q.number}`,s:`${nm} · ${kc(qTotal(q))} · klient přijal`,b:`<button class="btn btn-ghost btn-sm accent" data-qacc="${q.id}">${ic('film',14)}Zakázka</button>`,go:'nabidky/'+q.id});
   });
-  LEADS.filter(l=>l.st==='new').sort((a,b)=>b.d-a.d).forEach(l=>out.push({p:4,ic:'inbox',c:'#f472b6',t:`Nová poptávka: ${l.n}`,s:`${l.f} · ${l.b} · ${rel(l.d)}`,b:`<button class="btn btn-ghost btn-sm" data-lreply="${l.id}">${ic('mail',14)}Odpovědět</button>`,go:'poptavky'}));
+  LEADS.filter(l=>l.st==='new').sort((a,b)=>b.d-a.d).forEach(l=>out.push({p:4,ic:'inbox',c:'#f472b6',t:`Nová poptávka: ${l.n}`,s:`${l.f} · ${l.b} · ${rel(l.d)}`,b:`<button class="btn btn-ghost btn-sm" data-lopen="${l.id}">Otevřít</button>`,go:'poptavky'}));
   return out.sort((a,b)=>a.p-b.p);
 }
 function agendaHTML(max=99){
@@ -5218,13 +5224,13 @@ function renderPW(){
   const list=P.filter(p=>pF==='all'||p.c===pF), w=$('#pwrap'); if(!w)return;
   if(pM==='table'){w.innerHTML=`<div class="card rv" style="--i:2">${projTable(list.slice().sort((a,b)=>a.ph-b.ph||a.dl-b.dl))}</div>`;return}
   let k=0;
-  w.innerHTML=`<div class="kanban">${PHASES.map((ph,i)=>{const items=list.filter(p=>p.ph===i).sort((a,b)=>a.dl-b.dl);const sum=items.reduce((s,p)=>s+(p.price||0),0);return`<div class="col rv" data-col="${i}" style="--i:${i+2};--pc:${PHC[i]}"><div class="col-h"><span class="pdot"></span>${ph}<span class="n">${items.length}</span></div>${sum?`<div class="col-sum">${kc(sum)}</div>`:''}${items.map(p=>`<div class="kc rv" draggable="true" data-pid="${p.id}" style="--c:${SVC[p.svc].c};--i:${(k++)+4}">
+  w.innerHTML=`<div class="kanban">${PHV.map((i,col)=>{const ph=PHASES[i];const items=list.filter(p=>p.ph===i).sort((a,b)=>a.dl-b.dl);const sum=items.reduce((s,p)=>s+(p.price||0),0);return`<div class="col rv" data-col="${i}" style="--i:${col+2};--pc:${PHC[i]}"><div class="col-h"><span class="pdot"></span>${ph}<span class="n">${items.length}</span></div>${sum?`<div class="col-sum">${kc(sum)}</div>`:''}${items.map(p=>`<div class="kc rv" draggable="true" data-pid="${p.id}" style="--c:${SVC[p.svc].c};--i:${(k++)+4}">
     <div class="kc-cl"><span class="lg sm" style="--c:${SVC[p.svc].c}">${initials(pClientName(p))}</span><span>${esc(pClientName(p))}</span></div>
     <b>${esc(p.n)}</b>
     <div class="kc-price"><span class="num-t">${p.price?kc(p.price):'bez ceny'}</span>${zalChip(p,true)}</div>
     <div class="kc-f">${dlChip(p)}${avs(p.team)}</div>
     ${p.ph===5&&!invoicedFinal(p)?`<button class="btn btn-ghost btn-sm accent kc-btn" data-pinv="${p.id}">${ic('receipt',14)}Vyfakturovat</button>`:''}
-    <select class="kc-move" data-move="${p.id}" aria-label="Přesunout do fáze">${PHASES.map((f,j)=>`<option value="${j}" ${j===p.ph?'selected':''}>${j===p.ph?'Fáze: ':'→ '}${f}</option>`).join('')}</select></div>`).join('')||'<div class="col-empty">Přetáhni sem kartu</div>'}</div>`}).join('')}</div>`;
+    <select class="kc-move" data-move="${p.id}" aria-label="Přesunout do fáze">${PHV.map(j=>`<option value="${j}" ${j===p.ph?'selected':''}>${j===p.ph?'Fáze: ':'→ '}${PHASES[j]}</option>`).join('')}</select></div>`).join('')||'<div class="col-empty">Přetáhni sem kartu</div>'}</div>`}).join('')}</div>`;
 }
 function mProjects(){renderPW()}
 
@@ -5238,22 +5244,31 @@ function leadUtm(l){const u=l.utm;if(!u)return'';const b=[];
   if(u.ref)b.push('přišel z '+u.ref);if(u.click)b.push('proklik z reklamy');if(u.landing)b.push('první stránka '+u.landing);return b.join(' · ');}
 const LSRC=['Web','Web · ceník','Instagram','Facebook','TikTok','LinkedIn','Telefon','E-mail','Doporučení','Osobně','Jiné'];
 let leadEdit=null;
-function leadMailHref(l){
-  const sub='Vaše poptávka – AsperroStudio';
-  const body=`Dobrý den,\n\nděkujeme za Vaši poptávku${l.f?` (${l.f})`:''}. \n\n\nS pozdravem\n${ME.n}\nAsperroStudio\nwww.asperrostudio.cz`;
-  return `mailto:${encodeURIComponent(l.email||'')}?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(body)}`;
+// „Kontaktován“ = jakýkoli stav kromě Nová; po odeslané nabídce už nejde odškrtnout
+const leadChk=(l,txt='Kontaktován')=>{const on=l.st!=='new',lock=SYNC.ro||!['new','contacted'].includes(l.st);return`<button type="button" class="lchk ${on?'on':''}" role="checkbox" aria-checked="${on}" ${lock?'disabled':`data-lchk="${l.id}"`}><i>${ic('check',12)}</i>${txt}</button>`};
+function leadToggle(id){
+  const l=LEADS.find(x=>x.id==id);if(!l||SYNC.ro||!['new','contacted'].includes(l.st))return;
+  l.st=l.st==='new'?'contacted':'new';saveDash();buildNav();
+  if(leadEdit&&leadEdit.id===l.id&&$('#leadDlg.open')){leadEdit.st=l.st;$$('[data-lst]').forEach(b=>b.classList.toggle('on',b.dataset.lst===l.st));const c=$('#leadDlg .lchk');if(c)c.outerHTML=leadChk(l,'Klienta jsem kontaktoval');}
+  refreshView();
 }
-function leadMail(l){
-  const a=document.createElement('a');a.href=leadMailHref(l);a.click();
-  if(l.st==='new'&&!SYNC.ro){l.st='contacted';saveDash();buildNav();setTimeout(refreshView,300)}
-  toast('Otevírám e-mail',`${l.n||l.email} · stav: Kontaktováno`,'mail','#c084fc');
+/* poptávka → klient: najde stávajícího (podle názvu nebo e-mailu), jinak ho založí */
+function leadClient(l){
+  const low=v=>String(v||'').trim().toLowerCase(),name=String(l.f||l.n||l.email||l.phone||'').trim();if(!name)return null;
+  const soc=String(l.ig||'').split(/\s*,\s*/).filter(Boolean),url=soc.map(v=>/^https?:\/\//i.test(v)?v:/^@?[\w.]+$/.test(v)?'https://www.instagram.com/'+v.replace(/^@/,''):'').find(Boolean)||'';
+  let c=IS.clients.find(x=>low(x.name)===low(name))||(l.email?IS.clients.find(x=>low(x.email)===low(l.email)):null);
+  if(c){if(!c.email&&l.email)c.email=l.email;if(!c.phone&&l.phone)c.phone=l.phone;if(!c.link&&url)c.link=url;persist();return{c,isNew:false};}
+  const note=[l.f&&l.n?'Kontaktní osoba: '+l.n:'',soc.length?'Sítě: '+soc.join(', '):'',`Z poptávky ${fmtDate(l.at||todayISO())} (${l.src||'web'})`].filter(Boolean).join('\n');
+  c={id:uid(),name,street:'',city:'',country:'Česká republika',ico:'',dic:'',email:l.email||'',phone:l.phone||'',link:url,note,dueDays:'',svc:(l.svc||[]).find(k=>SVC[k])||'firemni',items:[],lastUsed:Date.now()};
+  IS.clients.push(c);persist();return{c,isNew:true};
 }
 function leadToProject(l){
-  if(!SYNC.ro){l.st='won';saveDash();buildNav();}
-  const k=(l.svc&&l.svc[0]&&SVC[l.svc[0]])?l.svc[0]:'firemni';
-  const who=l.f||l.n||'';
-  const c=who?IS.clients.find(x=>(x.name||'').toLowerCase()===who.toLowerCase()):null;
-  openProjDlg(null,{n:`${SVC[k].n}${who?' · '+who:''}`,c:c?.id||'',svc:k});
+  if(SYNC.ro)return;
+  const r=leadClient(l);l.st='won';saveDash();buildNav();refreshView();
+  const k=(l.svc||[]).find(x=>SVC[x])||'firemni',who=r?r.c.name:'';
+  const info=[l.b?'Rozpočet: '+l.b:'',l.own||'',l.msg||''].filter(Boolean).join('\n').slice(0,1500);
+  openProjDlg(null,{n:`${SVC[k].n}${who?' · '+who:''}`,c:r?r.c.id:'',svc:k,info,leadId:l.id});
+  if(r)toast(r.isNew?'Klient přidaný do Klientů':'Klient už v Klientech je',r.c.name,'users','#34d399');
 }
 function openLeadDlg(l){
   leadEdit=l?clone(l):{id:null,n:'',f:'',email:'',phone:'',ig:'',svc:[],b:'',src:'Instagram',at:todayISO(),st:'new',msg:'',note:''};
@@ -5264,7 +5279,7 @@ function openLeadDlg(l){
     .map(u=>[u,[['instagram','Instagram'],['tiktok','TikTok'],['facebook','Facebook'],['youtu','YouTube'],['linkedin','LinkedIn']].find(([k])=>u.toLowerCase().includes(k+'.'))?.[1]||'Profil']);
   dlg('leadDlg',`${dlgHead(l?esc(x.n||x.email||'Poptávka'):'Nová poptávka',l?`${esc(x.src||'')} · přijato ${fmtDate(x.at)}`:'Poptávka z Instagramu, telefonu, doporučení…')}
   <div class="dlg-b scroll form" id="leadForm">
-    ${l&&(x.email||x.phone||igL.length)?`<div class="lead-acts">${x.email?`<a class="btn btn-primary btn-sm" href="${leadMailHref(x)}" data-lmail>${ic('mail',14)}Odpovědět e-mailem</a>`:''}${x.phone?`<a class="btn btn-ghost btn-sm" href="tel:${esc(String(x.phone).replace(/\s/g,''))}" data-lcall="${x.id}">${ic('phone',14)}Zavolat</a>`:''}${igL.map(([u,n])=>`<a class="btn btn-ghost btn-sm" href="${esc(u)}" target="_blank" rel="noopener">${ic('link',14)}${n}</a>`).join('')}</div>`:''}
+    ${l?`<div class="lead-acts">${leadChk(l,'Klienta jsem kontaktoval')}${x.phone?`<a class="btn btn-ghost btn-sm" href="tel:${esc(String(x.phone).replace(/\s/g,''))}">${ic('phone',14)}Zavolat</a>`:''}${igL.map(([u,n])=>`<a class="btn btn-ghost btn-sm" href="${esc(u)}" target="_blank" rel="noopener">${ic('link',14)}${n}</a>`).join('')}</div>`:''}
     <div class="fgrid g2">
       ${fld('n','Jméno','placeholder="Jméno a příjmení"')}
       ${fld('f','Značka / firma','placeholder="nepovinné"')}
@@ -5304,13 +5319,13 @@ function vLeads(){
   <div id="pushHint"></div>
   <div class="grid" style="margin-bottom:18px">${tiles.map((t,i)=>`<div class="card tile s3 rv" style="--i:${i+1};--k:${t[4]}"><div class="tl">${ic(t[3],16)}${t[0]}</div><div class="tv"><span data-count="${t[1]}">0</span>${t[2]?`<small>${t[2]}</small>`:''}</div><div class="ts">${t[5]}</div></div>`).join('')}</div>
   <div class="card rv" style="--i:5"><div class="ch"><div><h3>${ic('inbox',17)}Přehled poptávek</h3><div class="sub">${LEADS.length} ${pl(LEADS.length,'záznam','záznamy','záznamů')}</div></div>
-  <div class="seg" data-seg="lead">${[['all','Vše'],['new','Nové'],['contacted','Kontaktováno'],['offer','Nabídka'],['won','Vyhráno'],['lost','Prohráno']].map(([k,n])=>`<button data-v="${k}" class="${lF===k?'on':''}">${n}</button>`).join('')}</div></div>
+  <div class="seg" data-seg="lead">${[['all','Otevřené'],['new','Nové'],['contacted','Kontaktováno'],['offer','Nabídka'],['won','Vyhráno'],['lost','Prohráno']].map(([k,n])=>`<button data-v="${k}" class="${lF===k?'on':''}">${n}</button>`).join('')}</div></div>
   <div id="leadTbl"></div></div>`;
 }
 function renderLeads(){
   const el=$('#leadTbl'); if(!el)return;
-  const list=LEADS.filter(l=>lF==='all'||l.st===lF);
-  el.innerHTML=`<div class="tbl-wrap"><table class="tbl ltbl"><thead><tr><th>Kontakt</th><th>Služby</th><th>Rozpočet</th><th>Zdroj</th><th>Přijato</th><th>Stav</th><th class="r">Akce</th></tr></thead><tbody>${list.map((l,i)=>`<tr class="rv click" style="--i:${i}" data-lopen="${l.id}"><td class="pn c-pn"><b>${esc(l.n||l.email||'Bez jména')}</b><span>${esc(l.f||l.email||l.phone||'')}${l.code?` · <span class="code">${esc(l.code)}</span>`:''}</span></td><td class="c-svc"><div class="svcs">${(l.svc||[]).map(svcTag).join('')||'<span class="mute">—</span>'}</div></td><td class="num-t c-b">${esc(l.b||'—')}</td><td class="dim c-src">${esc(l.src||'')}</td><td class="dim c-at">${rel(l.d)}</td><td class="c-st"><span class="chip ${LST[l.st][1]}">${LST[l.st][0]}</span></td><td class="r c-act" style="white-space:nowrap">${l.st==='won'||l.st==='lost'?'<span class="mute">—</span>':`${l.email||!l.phone?`<button class="btn btn-ghost btn-sm" data-lreply="${l.id}">${ic('mail',14)}Odpovědět</button>`:`<a class="btn btn-ghost btn-sm" href="tel:${esc(String(l.phone).replace(/\s/g,''))}" data-lcall="${l.id}">${ic('phone',14)}Zavolat</a>`} <button class="btn btn-ghost btn-sm accent" data-lconv="${l.id}">${ic('check',14)}Na zakázku</button>`}</td></tr>`).join('')||'<tr><td colspan="7" class="mute">Zatím žádné poptávky. Ty z webu se sem zapíšou samy, ostatní přidáš tlačítkem Nová poptávka.</td></tr>'}</tbody></table></div>`;
+  const list=LEADS.filter(l=>lF==='all'?l.st!=='won'&&l.st!=='lost':l.st===lF); // převedené a prohrané mají vlastní záložku
+  el.innerHTML=`<div class="tbl-wrap"><table class="tbl ltbl"><thead><tr><th>Kontakt</th><th>Služby</th><th>Rozpočet</th><th>Zdroj</th><th>Přijato</th><th>Stav</th><th class="r">Akce</th></tr></thead><tbody>${list.map((l,i)=>`<tr class="rv click" style="--i:${i}" data-lopen="${l.id}"><td class="pn c-pn"><b>${esc(l.n||l.email||'Bez jména')}</b><span>${esc(l.f||l.email||l.phone||'')}${l.code?` · <span class="code">${esc(l.code)}</span>`:''}</span></td><td class="c-svc"><div class="svcs">${(l.svc||[]).map(svcTag).join('')||'<span class="mute">—</span>'}</div></td><td class="num-t c-b">${esc(l.b||'—')}</td><td class="dim c-src">${esc(l.src||'')}</td><td class="dim c-at">${rel(l.d)}</td><td class="c-st"><span class="chip ${LST[l.st][1]}">${LST[l.st][0]}</span></td><td class="r c-act" style="white-space:nowrap">${l.st==='won'||l.st==='lost'?'<span class="mute">—</span>':`${leadChk(l)} <button class="btn btn-ghost btn-sm accent" data-lconv="${l.id}">${ic('check',14)}Na zakázku</button>`}</td></tr>`).join('')||`<tr><td colspan="7" class="mute">${LEADS.length?'Tady teď nic není.':'Zatím žádné poptávky.'} Ty z webu se sem zapíšou samy, ostatní přidáš tlačítkem Nová poptávka.</td></tr>`}</tbody></table></div>`;
 }
 function mLeads(){renderLeads();if(PUSH.known)renderPush();else pushCheck();}
 
@@ -6295,6 +6310,23 @@ function pdriveHTML(p,info,busy){
   ${info?(f.length?`<div class="pdrive-files">${f.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">${ic('film',14)}<span>${esc(x.name)}</span><em>${fmtSize(x.size||0)}</em></a>`).join('')}</div>`:'<span class="mute">Zatím tu nic není.</span>'):(p.gdf?'<span class="mute">Načítám obsah složky…</span>':'<span class="mute">Klient → Projekt → Hotová videa na tvém Google Disku. Odkaz pak můžeš poslat klientovi.</span>')}`;
 }
 let PDRIVE=null;
+const gdAuto=()=>!SYNC.ro&&GD.connected&&!(GD.v<GD.need);
+/* nová zakázka: skript na Disku rovnou založí složku Klient / Projekt / Hotová videa a odkaz se zapíše do projektu */
+async function pdriveAuto(p){
+  if(!GD.known)await gdStatus();
+  if(!gdAuto())return;
+  const same=P.some(q=>q.id!==p.id&&q.c===p.c&&String(q.n).trim().toLowerCase()===String(p.n).trim().toLowerCase());
+  try{
+    const d=await gdApi('gdrive-folder',{client:pClientName(p),project:same?`${p.n} (${p.id})`:p.n,id:'',share:false});
+    const live=P.find(x=>x.id===p.id);if(!live)return;
+    live.gdf={id:d.id,url:d.url};if(!live.link)live.link=d.url;saveDash();
+    if(projEdit&&projEdit.id===p.id){projEdit.gdf=live.gdf;const i=$('#projForm [data-p=link]');if(i&&!i.value)i.value=projEdit.link=live.link;if($('#pDrive'))$('#pDrive').innerHTML=pdriveHTML(live,d,false);}
+    toast('Složka na Disku je připravená',`${pClientName(p)} / ${p.n} — odkaz je v projektu`,'link','#34d399',{label:'Otevřít',fn:()=>window.open(d.url,'_blank','noopener')});
+  }catch(e){
+    if(e.update){GD.v=Math.min(GD.v,GD.need-1);renderGD();}
+    toast('Složku na Disku se nepodařilo založit',(e.message||'')+' Založíš ji tlačítkem v detailu projektu.','alert','#fbbf24');
+  }
+}
 async function pdriveLoad(p,opts={}){
   const el=$('#pDrive');if(!el)return null;
   el.innerHTML=pdriveHTML(p,PDRIVE&&PDRIVE.pid===p.id?PDRIVE.info:null,true);
@@ -6600,7 +6632,7 @@ const teamPick=(sel,attr)=>`<div class="seg">${Object.entries(TEAM).map(([k,t])=
 /* --- projekt --- */
 let projEdit=null;
 function openProjDlg(p,preset={}){
-  projEdit=p?clone(p):{id:null,n:'',c:preset.c||'',svc:preset.svc||'firemni',ph:0,due:preset.due||isoOff(14),team:['MP'],price:preset.price??'',zal:preset.zal??50,info:preset.info||'',link:'',...(preset.quoteId?{quoteId:preset.quoteId}:{})};
+  projEdit=p?clone(p):{id:null,n:'',c:preset.c||'',svc:preset.svc||'firemni',ph:0,due:preset.due||isoOff(14),team:['MP'],price:preset.price??'',zal:preset.zal??50,info:preset.info||'',link:'',...(preset.quoteId?{quoteId:preset.quoteId}:{}),...(preset.leadId?{leadId:preset.leadId}:{})};
   const x=projEdit, z=p?zalState(p):'none';
   dlg('projDlg',`${dlgHead(p?'Detail projektu':'Nová zakázka',p?esc(pClientName(p)):'Projekt přiřadíš ke stálému klientovi')}
   <div class="dlg-b scroll form" id="projForm">
@@ -6608,7 +6640,7 @@ function openProjDlg(p,preset={}){
     <div class="fgrid g2">
       <div class="field"><label>Klient</label><div class="inl"><select data-p="c"><option value="">— bez klienta —</option>${IS.clients.map(c=>`<option value="${c.id}" ${c.id===x.c?'selected':''}>${esc(c.name)}</option>`).join('')}</select><button type="button" class="btn btn-ghost" data-pnewc data-tip="Nový stálý klient">${ic('plus',14)}</button></div></div>
       <div class="field"><label>Služba</label><select data-p="svc">${svcOpts(x.svc).map(([k,s])=>`<option value="${k}" ${k===x.svc?'selected':''}>${s.n}</option>`).join('')}</select></div>
-      <div class="field"><label>Fáze</label><select data-p="ph">${PHASES.map((f,i)=>`<option value="${i}" ${i===x.ph?'selected':''}>${f}</option>`).join('')}</select></div>
+      <div class="field"><label>Fáze</label><select data-p="ph">${PHV.map(i=>`<option value="${i}" ${i===x.ph?'selected':''}>${PHASES[i]}</option>`).join('')}</select></div>
       <div class="field"><label>Termín dodání</label><input type="date" data-p="due" value="${x.due}"></div>
       <div class="field"><label>Celková cena (Kč)</label><input data-p="price" inputmode="decimal" value="${esc(x.price)}" placeholder="0"></div>
       <div class="field"><label>Záloha</label><div class="chips-row">${[0,30,50,100].map(n=>`<button type="button" class="pill ${+x.zal===n?'on':''}" data-pz="${n}">${n?n+' %':'Bez'}</button>`).join('')}<input type="number" min="0" max="100" data-p="zal" value="${esc(x.zal)}" class="mini-in" aria-label="Vlastní procento"></div></div>
@@ -6616,7 +6648,7 @@ function openProjDlg(p,preset={}){
     <div class="zinfo" id="pZal"></div>
     <div class="field"><label>Tým</label>${teamPick(x.team,'data-ptm')}</div>
     <div class="field"><label>Info o projektu</label><textarea data-p="info" rows="3" placeholder="Co se točí, rozsah, kontaktní osoba…">${esc(x.info||'')}</textarea></div>
-    <div class="field"><label>Odkaz (Disk, Frame.io, brief…)</label><input data-p="link" value="${esc(x.link||'')}" placeholder="https://…"></div>
+    <div class="field"><label>Odkaz (Disk, Frame.io, brief…)</label><div class="inl"><input data-p="link" value="${esc(x.link||'')}" placeholder="${!p&&gdAuto()?'složka z Google Disku se vloží sama':'https://…'}">${p&&/^https?:\/\//i.test(x.link||'')?`<a class="btn btn-ghost" href="${esc(x.link)}" target="_blank" rel="noopener" aria-label="Otevřít odkaz">${ic('link',14)}</a>`:''}</div></div>
     ${p?`<div class="dlg-sub">Hotová videa na Disku</div><div class="pdrive" id="pDrive">${pdriveHTML(p,null,false)}</div>`:''}
     ${p?`<div class="dlg-sub">Fakturace projektu</div><div class="pinv">
       <div><span>Záloha</span>${p.zal>0?(z==='todo'?`<button type="button" class="btn btn-ghost btn-sm accent" data-pzal="${p.id}">${ic('receipt',14)}Vystavit zálohu ${p.zal} % · ${kc(zalAmount(p))}</button>`:`${zalChip(p)} <button type="button" class="link" data-iopen="${zalInv(p).id}">č. ${esc(zalInv(p).number)}</button>`):'<span class="mute">bez zálohy</span>'}</div>
@@ -6631,7 +6663,7 @@ function openProjDlg(p,preset={}){
   PDRIVE=null;if(p&&p.gdf&&GD.connected)pdriveLoad(p);
 }
 function saveProj(){
-  const x=projEdit;$$('#projForm [data-p]').forEach(el=>x[el.dataset.p]=el.value);
+  const x=projEdit,fresh=!x.id;$$('#projForm [data-p]').forEach(el=>x[el.dataset.p]=el.value);
   if(!String(x.n).trim()){toast('Vyplň název projektu','','alert','#fbbf24');return;}
   x.team=$$('#projForm [data-ptm].on').map(b=>b.dataset.ptm);if(!x.team.length)x.team=['MP'];
   x.ph=+x.ph;x.price=Math.round(num(x.price));x.zal=Math.max(0,Math.min(100,Math.round(num(x.zal))));x.c=x.c||null;
@@ -6641,6 +6673,7 @@ function saveProj(){
   refreshDash();saveDash();closeAll();buildNav();route();
   const p=P.find(q=>q.id===x.id);
   toast(projEdit.id&&P.some(q=>q.id===projEdit.id)?'Projekt uložen':'Zakázka založena',`${p.n} · ${pClientName(p)}`,'check','#22d3ee',p.zal>0&&p.price>0&&!zalInv(p)?{label:`Záloha ${p.zal} %`,fn:()=>draftFromProject(p,'zaloha')}:null);
+  if(fresh)pdriveAuto(p);
 }
 
 /* --- klient --- */
@@ -7170,8 +7203,7 @@ document.addEventListener('click',async e=>{
   if(Q('[data-cleardemo]')){clearDemo();return}
   if(Q('[data-resetdash]')){if(await ask('Vymazat projekty, poptávky a kalendář?','Smaže se všechno z těchto tří sekcí pro celý tým. Faktury, klienti a poznámky zůstanou. Nejdřív si stáhni zálohu.','Vymazat',true)){try{localStorage.removeItem(DKEY)}catch(_){}P=[];LEADS=[];EV=[];saveDash();buildNav();route();}return}
   // --- ostatní ---
-  if(el=Q('[data-lreply]')){const l=LEADS.find(x=>x.id==el.dataset.lreply);if(!l)return;if(!l.email){openLeadDlg(l);return}leadMail(l);return}
-  if(el=Q('[data-lcall]')){const l=LEADS.find(x=>x.id==el.dataset.lcall);if(l&&l.st==='new'&&!SYNC.ro){l.st='contacted';saveDash();buildNav();setTimeout(refreshView,300)}return}
+  if(el=Q('[data-lchk]')){leadToggle(el.dataset.lchk);return}
   if(Q('[data-lnew]')){openLeadDlg(null);return}
   if(Q('[data-xnew]')){openExpDlg(null);return}
   if(el=Q('[data-xopen]')){const e=EXP.find(x=>x.id===el.dataset.xopen);if(e)openExpDlg(e);return}
@@ -7188,8 +7220,7 @@ document.addEventListener('click',async e=>{
   if(Q('[data-lquote]')){const id=leadEdit?.id;if(id!=null){saveLead(true);const l=LEADS.find(x=>x.id==id);if(l)quoteFromLead(l)}return}
   if(Q('[data-ldel]')){const l=LEADS.find(x=>x.id===leadEdit?.id);if(l&&await ask('Smazat poptávku?',`„${l.n||l.email}“ zmizí z dashboardu pro celý tým.`,'Smazat',true)){LEADS=LEADS.filter(x=>x.id!==l.id);saveDash();buildNav();closeAll();refreshView();toast('Poptávka smazána',l.n||l.email||'','trash','#f87171')}return}
   if(el=Q('[data-lsvc]')){el.classList.toggle('on');const k=el.dataset.lsvc;leadEdit.svc=el.classList.contains('on')?[...new Set([...(leadEdit.svc||[]),k])]:(leadEdit.svc||[]).filter(x=>x!==k);return}
-  if(el=Q('[data-lst]')){leadEdit.st=el.dataset.lst;$$('[data-lst]').forEach(b=>b.classList.toggle('on',b===el));return}
-  if(Q('[data-lmail]')){const l=LEADS.find(x=>x.id===leadEdit?.id);if(l)setTimeout(()=>{if(l.st==='new'&&!SYNC.ro){l.st='contacted';saveDash();buildNav();refreshView()}},400);return}
+  if(el=Q('[data-lst]')){leadEdit.st=el.dataset.lst;$$('[data-lst]').forEach(b=>b.classList.toggle('on',b===el));const lc=$('#leadDlg .lchk');if(lc)lc.outerHTML=leadChk(leadEdit,'Klienta jsem kontaktoval');return}
   if(Q('[data-lconvd]')){const id=leadEdit?.id;if(id){saveLead(true);const l=LEADS.find(x=>x.id===id);if(l)leadToProject(l)}return}
   if(el=Q('[data-lconv]')){const l=LEADS.find(x=>x.id==el.dataset.lconv);if(l)leadToProject(l);return}
   if(el=Q('[data-lopen]')){const l=LEADS.find(x=>x.id==el.dataset.lopen);if(l)openLeadDlg(l);return}
