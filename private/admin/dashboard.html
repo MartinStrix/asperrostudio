@@ -702,6 +702,18 @@ body.is-mob .nav{overscroll-behavior:contain}
 body.is-mob .scrim{background:rgba(0,0,0,.62)}
 body.is-mob .overlay{background:rgba(5,5,7,.78);overscroll-behavior:contain}
 body.is-mob .overlay:not(.open),body.is-mob .notif:not(.open){visibility:hidden}
+/* okna nikdy nepřetečou displej: nadpis a tlačítka drží na místě, posouvá se obsah mezi nimi */
+.overlay{overflow-y:auto}
+.dialog:has(>.dlg-b){display:flex;flex-direction:column;max-height:100%}
+.dialog:has(>.dlg-b)>*{flex:none}
+.dialog:has(>.dlg-b)>.dlg-b,.dialog:has(>.dlg-b)>.dlg-b.scroll{flex:0 1 auto;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.dialog:has(>.dlg-b)>.dlg-f{padding-top:14px;border-top:1px solid var(--line-soft)}
+body.is-mob .overlay{bottom:auto;height:var(--vvh,100%);padding:calc(14px + env(safe-area-inset-top,0px)) 12px calc(14px + env(safe-area-inset-bottom,0px))}
+/* menu tažením od levého okraje */
+.edge{display:none}
+body.is-mob .edge{display:block;position:fixed;left:0;top:0;bottom:0;width:28px;z-index:39;touch-action:pan-y}
+body.is-mob[data-view=chat] .edge{bottom:84px}
+body.is-mob .sb,body.is-mob .sb .nav,body.is-mob .scrim{touch-action:pan-y}
 body.is-mob .card::before,body.is-mob .card::after{display:none}
 body.is-mob .kc:hover{transform:none;box-shadow:none}
 body.is-mob .kanban{overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
@@ -7191,6 +7203,20 @@ document.addEventListener('dragover',e=>{const c=e.target.closest&&e.target.clos
 document.addEventListener('drop',e=>{const c=e.target.closest&&e.target.closest('.col'); if(!c||dragId==null)return; e.preventDefault();const p=P.find(x=>x.id===dragId); dragId=null; moveProject(p,+c.dataset.col);});
 let rT,rW=innerWidth; addEventListener('resize',()=>{if(MOB&&innerWidth===rW)return;rW=innerWidth; /* klávesnice a lišta prohlížeče mění jen výšku */clearTimeout(rT);rT=setTimeout(()=>{REDRAW&&REDRAW();moveInd(false);fitPaper()},150)});
 addEventListener('hashchange',onHash);
+/* mobil: menu se otevírá tažením od levého okraje a zavírá tažením zpátky, panel jede za prstem */
+if(MOB){const sb=$('#sb'),sc=$('#scrim'),ed=document.createElement('div');ed.className='edge';ed.setAttribute('aria-hidden','true');document.body.appendChild(ed);let g=null;
+  const paint=x=>{const W=g.W;sb.style.setProperty('transition','none','important');sc.style.setProperty('transition','none','important');sb.style.transform=`translateX(${x-W}px)`;sc.style.opacity=x/W;g.x=x};
+  const clear=()=>{[sb,sc].forEach(e=>{e.style.removeProperty('transition')});sb.style.transform='';sc.style.opacity=''};
+  const start=open=>e=>{if(e.touches.length>1){g=null;clear();return}const t=e.touches[0];g={open,sx:t.clientX,sy:t.clientY,lx:t.clientX,lt:e.timeStamp,v:0,W:sb.offsetWidth,drag:0}};
+  const move=e=>{if(!g||g.drag<0)return;const t=e.touches[0],dx=t.clientX-g.sx,dy=t.clientY-g.sy;
+    if(!g.drag){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;if(Math.abs(dy)>=Math.abs(dx)||(g.open?dx>0:dx<0)){g.drag=-1;return}g.drag=1}
+    const dt=e.timeStamp-g.lt;if(dt>0)g.v=(t.clientX-g.lx)/dt;g.lx=t.clientX;g.lt=e.timeStamp;
+    paint(Math.max(0,Math.min(g.W,(g.open?g.W:0)+dx)))};
+  const end=e=>{if(!g)return;const s=g;g=null;
+    if(s.drag===1){const fling=e.timeStamp-s.lt<120?s.v:0,op=e.type==='touchcancel'?s.open:fling>.3?true:fling<-.3?false:s.x>s.W*.4;clear();op?openSb():closeSb();return}
+    // obyčejné ťuknutí u kraje propustíme na to, co je pod proužkem
+    if(!s.open&&!s.drag&&e.type==='touchend'){e.preventDefault();ed.style.display='none';const el=document.elementFromPoint(s.sx,s.sy);ed.style.display='';if(el){if(/INPUT|TEXTAREA|SELECT/.test(el.tagName))el.focus();el.click()}}};
+  [[ed,false],[sb,true],[sc,true]].forEach(([el,o])=>{el.addEventListener('touchstart',start(o),{passive:true});el.addEventListener('touchmove',move,{passive:true});el.addEventListener('touchend',end);el.addEventListener('touchcancel',end)});}
 /* Android: tlačítko Zpět nejdřív zavře otevřené okno nebo menu, místo aby odešlo ze stránky a zahodilo rozepsané údaje */
 if(MOB&&'CloseWatcher' in window){let w=null;const upd=()=>{const o=!!document.querySelector('.overlay.open,#sb.open,.notif.open');
     if(o&&!w){try{w=new CloseWatcher();w.onclose=()=>{w=null;closeSb();closeAll();}}catch(_){w=null}}else if(!o&&w){w.onclose=null;w.destroy();w=null}};
