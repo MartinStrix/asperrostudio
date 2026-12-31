@@ -4107,7 +4107,11 @@ const ic=(n,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="no
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 
 /* ================= utility ================= */
+/* Dashboard jede od roku 2027: starší rok se nikde nenabízí ani nepočítá (jen kalendář ukazuje všechno).
+   Doklady z dřívějška se nemažou – když nějaký existuje, zůstane jeho rok dostupný ve Fakturaci a Výdajích kvůli daňovému přiznání. */
+const Y0=2027;
 const NOW=new Date(), T0=new Date(NOW); T0.setHours(0,0,0,0);
+const YR=Math.max(Y0,NOW.getFullYear()), CM=NOW.getFullYear()<Y0?0:NOW.getMonth(), HASPREV=YR>Y0;
 const D=n=>new Date(T0.getTime()+n*864e5);
 const DAY=['Ne','Po','Út','St','Čt','Pá','So'];
 const DAYL=['neděle','pondělí','úterý','středa','čtvrtek','pátek','sobota'];
@@ -4783,10 +4787,10 @@ function showTip(html,x,y){
 const hideTip=()=>TIP.classList.remove('show');
 
 function revSeries(){
-  const Y=NOW.getFullYear(), cm=NOW.getMonth();
-  const cur=monthSums(Y).map(v=>v/1000), prev=monthSums(Y-1).map(v=>v/1000);
+  const Y=YR, cm=CM;
+  const cur=monthSums(Y).map(v=>v/1000), prev=HASPREV?monthSums(Y-1).map(v=>v/1000):[];
   // rozjetý měsíc kreslíme až ke konci měsíce, jinak by graf falešně padal k nule
-  let last=cm; if(cur[cm]===0||NOW.getDate()<25)last=cm-1;
+  let last=cm; if(cur[cm]===0||(NOW.getDate()<25&&cm>0))last=cm-1;
   return{Y,cur:cur.slice(0,last+1),partial:last===cm,prev:prev.some(v=>v>0)?prev:null,cm,curNow:cur[cm]};
 }
 function drawRevenue(el,mode='12',anim=true){
@@ -4794,15 +4798,15 @@ function drawRevenue(el,mode='12',anim=true){
   const R=revSeries();
   if(mode==='t'){
     const full=monthSums(R.Y),pf=monthSums(R.Y-1);
-    el.innerHTML=`<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Měsíc</th><th class="r">${R.Y}</th><th class="r">${R.Y-1}</th><th class="r">Změna</th></tr></thead><tbody>${MON.map((m,i)=>{const c=full[i],p=pf[i];const future=i>R.cm;const ch=!future&&p?Math.round((c/p-1)*100):null;return`<tr><td style="text-transform:capitalize">${m}</td><td class="r num-t">${future?'<span class="mute">—</span>':kc(c)+(i===R.cm?' <span class="mute">· probíhá</span>':'')}</td><td class="r num-t dim">${p?kc(p):'—'}</td><td class="r">${ch!=null?deltaH((ch>0?'+':'')+ch+' %',ch>=0?'up':'down',ch>=0):'—'}</td></tr>`}).join('')}</tbody></table></div>`;
+    el.innerHTML=`<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Měsíc</th><th class="r">${R.Y}</th>${HASPREV?`<th class="r">${R.Y-1}</th><th class="r">Změna</th>`:''}</tr></thead><tbody>${MON.map((m,i)=>{const c=full[i],p=pf[i];const future=i>R.cm;const ch=!future&&p?Math.round((c/p-1)*100):null;return`<tr><td style="text-transform:capitalize">${m}</td><td class="r num-t">${future?'<span class="mute">—</span>':kc(c)+(i===R.cm?' <span class="mute">· probíhá</span>':'')}</td>${HASPREV?`<td class="r num-t dim">${p?kc(p):'—'}</td><td class="r">${ch!=null?deltaH((ch>0?'+':'')+ch+' %',ch>=0?'up':'down',ch>=0):'—'}</td>`:''}</tr>`}).join('')}</tbody></table></div>`;
     return;
   }
   if(!R.cur.length&&!R.prev){el.innerHTML=`<div class="empty">${ic('chart',22)}<b>Zatím žádné doklady</b><span>Graf se začne kreslit s první vystavenou fakturou.</span></div>`;return}
-  const n=mode==='6'?6:12, st=12-n;
+  const n=mode==='6'?6:12, st=n===6&&CM>=6?6:0; // 6M = právě běžící pololetí
   const W=Math.max(300,el.clientWidth), H=W>700?318:260, m={l:52,r:16,t:16,b:30}, iw=W-m.l-m.r, ih=H-m.t-m.b;
-  const prev=R.prev?R.prev.slice(st):null;
-  const curAll=R.cur.map((v,i)=>[i,v]).filter(([i])=>i>=st);
-  const lab=MONS.slice(st);
+  const prev=R.prev?R.prev.slice(st,st+n):null;
+  const curAll=R.cur.map((v,i)=>[i,v]).filter(([i])=>i>=st&&i<st+n);
+  const lab=MONS.slice(st,st+n);
   const step=niceStep(Math.max(...(prev||[0]),...curAll.map(c=>c[1]),1)), max=step*4;
   const x=i=>m.l+(i-st)*iw/(n-1), y=v=>m.t+ih-v/max*ih;
   const pcAll=curAll.map(([i,v])=>[x(i),y(v)]);
@@ -4847,7 +4851,7 @@ function drawRevenue(el,mode='12',anim=true){
 
 function drawDonut(el,anim=true){
   if(!el)return;
-  const SHARE=shareData(NOW.getFullYear());
+  const SHARE=shareData(YR);
   const tot=SHARE.reduce((a,b)=>a+b[1],0);
   if(!tot){el.innerHTML=`<div class="empty">${ic('target',22)}<b>Zatím bez dat</b><span>Rozdělení podle služeb se spočítá z faktur.</span></div>`;return}
   const R=80, SW=22, C=2*Math.PI*R, gap=SHARE.length>1?3:0;
@@ -4857,7 +4861,7 @@ function drawDonut(el,anim=true){
     arcs+=`<circle class="arc" data-i="${i}" cx="100" cy="100" r="${R}" fill="none" stroke="${SVC[k].c}" stroke-width="${SW}" stroke-dasharray="${anim&&!ECO?`0 ${C}`:`${dash} ${C-dash}`}" data-d="${dash} ${C-dash}" stroke-dashoffset="${-off}" style="transition:stroke-dasharray 1.1s cubic-bezier(.2,.7,.2,1) ${200+i*130}ms,opacity .25s,stroke-width .25s"/>`;
     off+=len;
   });
-  const center=`<b>${nf().format(Math.round(tot/1000))} tis.</b><span>Tržby ${NOW.getFullYear()}</span>`;
+  const center=`<b>${nf().format(Math.round(tot/1000))} tis.</b><span>Tržby ${YR}</span>`;
   el.innerHTML=`<div class="donut-wrap"><div class="donut"><svg viewBox="0 0 200 200" role="img" aria-label="Podíl tržeb podle služby"><g transform="rotate(-90 100 100)"><circle cx="100" cy="100" r="${R}" fill="none" stroke="#1d1f25" stroke-width="${SW}"/>${arcs}</g></svg><div class="dc"><div class="dcIn">${center}</div></div></div>
    <div class="dlegend">${SHARE.map(([k,v],i)=>`<div data-i="${i}"><i style="--c:${SVC[k].c}"></i><span>${SVC[k].n}</span><b>${Math.round(v/tot*100)} %</b><em>${nf().format(Math.round(v/1000))} tis.</em></div>`).join('')}</div></div>`;
   if(anim&&!ECO)requestAnimationFrame(()=>requestAnimationFrame(()=>$$('.arc',el).forEach(a=>a.setAttribute('stroke-dasharray',a.dataset.d))));
@@ -4961,22 +4965,23 @@ function capacityCard(){
   </div>`;
 }
 
-let xY=NOW.getFullYear(), xCat='all';
+const yearUsed=y=>revYear(y)>0||EXP.some(e=>String(e.date||'').startsWith(String(y)));
+let xY=YR, xCat='all';
 function vExp(){
   const Y=xY, t=taxEstimate(Y), rev=revYear(Y), exp=expSum(`${Y}-01-01`,`${Y}-12-31`), prof=rev-exp, ro=SYNC.ro;
   const after=prof-t.use.total, pctT=t.use.base?Math.round(t.use.total/Math.max(1,prof)*100):0;
   const S=IS.settings, seg=(k,opts)=>`<div class="seg">${opts.map(([v,n])=>`<button class="${S[k]===v?'on':''}" ${ro?'disabled':`data-tx="${k}:${v}"`}>${n}</button>`).join('')}</div>`;
-  const years=[NOW.getFullYear(),NOW.getFullYear()-1];
+  const years=[YR,YR-1].filter(y=>y===YR||y>=Y0||yearUsed(y));if(!years.includes(Y)){xY=YR;return vExp()}
   const tiles=[['Tržby '+Y,rev,'receipt','#22d3ee',`<span>vyfakturováno</span>`],
     ['Náklady '+Y,exp,'wallet','#f472b6',`<span>${EXP.length?`${EXP.length} ${pl(EXP.length,'položka','položky','položek')}`:'zatím nic zadaného'}</span>`],
     ['Čistý zisk '+Y,prof,'chart','#34d399',`<span>tržby − náklady${rev?` · marže ${Math.round(prof/rev*100)} %`:''}</span>`],
     ['Rezerva na daně',t.use.total,'shield','#fbbf24',`<span>${t.use.total?`odkládej ~${kc(Math.ceil(t.use.total/12/100)*100)} měsíčně`:'zatím nic k odvodu'}</span>`]];
   const cats=expByCat(Y), cmax=Math.max(1,...cats.map(c=>c[1]));
-  const ms=monthSums(Y), me=expMonths(Y), cm=Y===NOW.getFullYear()?NOW.getMonth():11;
+  const ms=monthSums(Y), me=expMonths(Y), cm=Y===YR?CM:11;
   const row=(l,v,cls='')=>`<div class="tx-row ${cls}"><span>${l}</span><b>${v}</b></div>`;
   const bar=(lab,val,lim,warn,note)=>{const pc=Math.min(100,Math.round(val/lim*100));return`<div class="tx-lim"><div class="r"><span>${lab}</span><b>${kc(val)} / ${kc(lim)}</b></div><div class="cap-bar ${pc>=100?'full':pc>=warn?'mid':''}"><i style="width:${Math.max(2,pc)}%"></i></div><small>${note}</small></div>`};
   return`${phd('09 / Finance','Výdaje a zisk','Náklady studia, čistý zisk a orientační rezerva na daně a odvody. Výdaje se ukládají pro celý tým.',`<button class="btn btn-ghost" data-xhelp>${ic('file',16)}Vysvětlivky</button>${ro?'':`<button class="btn btn-ghost" data-xcsv>${ic('dl',16)}Export CSV</button><button class="btn btn-primary" data-xnew>${ic('plus',16)}Nový výdaj</button>`}`)}
-  <div class="toolbar rv" style="--i:1"><div class="seg">${years.map(y=>`<button class="${y===Y?'on':''}" data-xy="${y}">${y}</button>`).join('')}</div></div>
+  ${years.length>1?`<div class="toolbar rv" style="--i:1"><div class="seg">${years.map(y=>`<button class="${y===Y?'on':''}" data-xy="${y}">${y}</button>`).join('')}</div></div>`:''}
   <section class="grid">
   ${tiles.map((k,i)=>`<div class="card tile s3 rv" style="--i:${i+1};--k:${k[3]}"><div class="tl">${ic(k[2],16)}${k[0]}</div><div class="tv"><span data-count="${Math.round(k[1])}">0</span><small>Kč</small></div><div class="ts">${k[4]}</div></div>`).join('')}
   <div class="card s7 rv tx-card" style="--i:5">
@@ -5146,16 +5151,16 @@ function agendaHTML(max=99){
 }
 function vOverview(){
   const h=NOW.getHours(), greet=h<5?'Dobrou noc':h<10?'Dobré ráno':h<18?'Dobré odpoledne':'Dobrý večer';
-  const Y=NOW.getFullYear(), cm=NOW.getMonth(), t=todayISO();
+  const Y=YR, cm=CM, t=todayISO(), y0=Y0+'-01-01';
   const active=P.filter(p=>p.ph<5), review=active.filter(p=>p.ph>=3).length;
-  const sumR=(a,b)=>IS.invoices.filter(i=>isCZK(i)&&i.issueDate>a&&i.issueDate<=b).reduce((s,i)=>s+invTotal(i),0);
+  const sumR=(a,b)=>IS.invoices.filter(i=>isCZK(i)&&i.issueDate>=y0&&i.issueDate>a&&i.issueDate<=b).reduce((s,i)=>s+invTotal(i),0);
   const r30=sumR(isoOff(-30),t), r60=sumR(isoOff(-60),isoOff(-30)), dR=pctDelta(r30,r60);
   const open=openInv(), openSum=open.reduce((s,i)=>s+invTotal(i),0), over=overInv(), overSum=over.reduce((s,i)=>s+invTotal(i),0);
   const newL=LEADS.filter(l=>l.st==='new').length, won=LEADS.filter(l=>l.st==='won').length, lost=LEADS.filter(l=>l.st==='lost').length;
   const att=attentionItems(), wk=EV.filter(e=>{const n=diffDays(t,e.date);return e.type==='shoot'&&n>=0&&n<7}).length;
-  const ms=monthSums(Y), msP=monthSums(Y-1), tot=ms.reduce((a,b)=>a+b,0), totP=msP.slice(0,cm+1).reduce((a,b)=>a+b,0), dTot=pctDelta(tot,totP);
+  const ms=monthSums(Y), msP=HASPREV?monthSums(Y-1):Array(12).fill(0), tot=ms.reduce((a,b)=>a+b,0), totP=msP.slice(0,cm+1).reduce((a,b)=>a+b,0), dTot=pctDelta(tot,totP);
   const zalOpen=zalToIssue();
-  const e30=expSum(isoOff(-29),t), n30=r30-e30, expY=expSum(`${Y}-01-01`,`${Y}-12-31`), txY=taxEstimate(Y);
+  const e30=expSum(isoOff(-29)<y0?y0:isoOff(-29),t), n30=r30-e30, expY=expSum(`${Y}-01-01`,`${Y}-12-31`), txY=taxEstimate(Y);
   const kpis=[
     ['Čistý zisk · 30 dní',Math.round(n30),'Kč','wallet',n30<0?'#f87171':'#34d399',`<span>tržby ${kc(r30)} − náklady ${kc(e30)}</span>`,'#vydaje'],
     ['K úhradě',Math.round(openSum),'Kč','clock','#fbbf24',over.length?`<span class="chip crit">${ic('alert',12)}${kc(overSum)} po splatnosti</span>`:`<span>${open.length} ${pl(open.length,'faktura','faktury','faktur')} · nic po splatnosti</span>`,'#faktury'],
@@ -5180,7 +5185,7 @@ function vOverview(){
   <div class="card s8 rv" style="--i:7">
     <div class="ch"><div><h3>${ic('chart',17)}Tržby ${Y}</h3><div class="sub">Z vystavených faktur · tis. Kč${ms[cm]&&NOW.getDate()<25?` · ${MON[cm]} zatím ${nf().format(Math.round(ms[cm]/1000))} tis.`:''}</div></div>
       <div class="seg" data-seg="rev"><button class="on" data-v="12">12M</button><button data-v="6">6M</button><button data-v="t">Tabulka</button></div></div>
-    <div class="legend"><span><i style="--c:#22d3ee"></i>${Y}</span><span><i class="dash"></i>${Y-1}</span><span class="tot">Celkem: <b>${nf().format(Math.round(tot/1000))} tis. Kč</b> ${dTot!=null?deltaH((dTot>0?'+':'')+Math.round(dTot)+' % r/r',dTot>=0?'up':'down',dTot>=0):''}</span></div>
+    <div class="legend"><span><i style="--c:#22d3ee"></i>${Y}</span>${HASPREV?`<span><i class="dash"></i>${Y-1}</span>`:''}<span class="tot">Celkem: <b>${nf().format(Math.round(tot/1000))} tis. Kč</b> ${dTot!=null?deltaH((dTot>0?'+':'')+Math.round(dTot)+' % r/r',dTot>=0?'up':'down',dTot>=0):''}</span></div>
     <div class="chart" id="rev"></div>
     <a class="fin-sum" href="#vydaje"><span>Náklady ${Y}<b>${kc(expY)}</b></span><span>Čistý zisk<b>${kc(tot-expY)}</b></span><span>Rezerva na daně<b>${kc(txY.use.total)}</b></span><span class="go">Výdaje a zisk ${ic('arrow',14)}</span></a>
   </div>
@@ -5576,7 +5581,7 @@ function mCal(){calRender()}
 
 /* ================= pohled: KLIENTI ================= */
 let cQ='';
-function clientStats(c){const Y=NOW.getFullYear();const inv=IS.invoices.filter(i=>i.clientId===c.id);const yr=inv.filter(i=>yearOf(i)===Y);const last=inv.map(i=>i.issueDate).sort().pop();return{n:inv.length,rev:yr.reduce((s,i)=>s+invTotal(i),0),all:inv.reduce((s,i)=>s+invTotal(i),0),open:inv.filter(i=>statusOf(i).k!=='paid').reduce((s,i)=>s+invTotal(i),0),over:inv.filter(i=>statusOf(i).k==='over').length,last,proj:P.filter(p=>p.c===c.id).length,svc:c.svc||'firemni'}}
+function clientStats(c){const Y=YR;const inv=IS.invoices.filter(i=>i.clientId===c.id);const yr=inv.filter(i=>yearOf(i)===Y);const last=inv.map(i=>i.issueDate).sort().pop();return{n:inv.length,rev:yr.reduce((s,i)=>s+invTotal(i),0),all:inv.reduce((s,i)=>s+invTotal(i),0),open:inv.filter(i=>statusOf(i).k!=='paid').reduce((s,i)=>s+invTotal(i),0),over:inv.filter(i=>statusOf(i).k==='over').length,last,proj:P.filter(p=>p.c===c.id).length,svc:c.svc||'firemni'}}
 function vClients(sub){
   if(sub){const c=clientById(sub);if(c)return vClientDetail(c);}
   return`${phd('07 / Obchod','Stálí klienti',`${IS.clients.length} ${pl(IS.clients.length,'stálý klient','stálí klienti','stálých klientů')}. U každého máš popis, odkaz, vlastní ceník služeb a všechny jeho faktury.`,`<label class="inp">${ic('search',16)}<input id="cSearch" placeholder="Hledat klienta…" value="${esc(cQ)}"></label><button class="btn btn-primary" data-cnew>${ic('plus',16)}Nový stálý klient</button>`)}<div class="cgrid" id="cgrid"></div>`;
@@ -5588,7 +5593,7 @@ function renderClients(){
   if(!IS.clients.length){g.innerHTML=`<div class="card empty" style="grid-column:1/-1">${ic('users',22)}<b>Zatím žádní stálí klienti</b><span>Přidej prvního — pak mu jedním klikem vystavíš fakturu podle jeho ceníku.</span><button class="btn btn-primary" data-cnew style="margin-top:10px">${ic('plus',16)}Nový stálý klient</button></div>`;return}
   g.innerHTML=list.map(({c,s},i)=>`<a class="card cc rv" href="#klienti/${c.id}" style="--i:${i}"><div class="cl-top"><span class="lg" style="--c:${SVC[s.svc].c}">${initials(c.name)}</span><div style="min-width:0"><b>${esc(c.name)}</b><span>${esc([c.ico&&'IČO '+c.ico,c.city].filter(Boolean).join(' · '))||'&nbsp;'}</span></div>${s.over?`<span class="chip crit">${ic('alert',12)}po splatnosti</span>`:''}</div>
   ${c.note?`<p class="cnote">${esc(c.note)}</p>`:''}
-  <div class="cstats"><div><b>${nf().format(Math.round(s.rev/1000))} tis.</b><span>obrat ${NOW.getFullYear()}</span></div><div><b>${s.n}</b><span>${pl(s.n,'faktura','faktury','faktur')}</span></div><div><b style="${s.over?'color:var(--crit)':s.open?'color:var(--warn)':''}">${s.open?nf().format(Math.round(s.open/1000))+' tis.':'0'}</b><span>neuhrazeno</span></div></div>
+  <div class="cstats"><div><b>${nf().format(Math.round(s.rev/1000))} tis.</b><span>obrat ${YR}</span></div><div><b>${s.n}</b><span>${pl(s.n,'faktura','faktury','faktur')}</span></div><div><b style="${s.over?'color:var(--crit)':s.open?'color:var(--warn)':''}">${s.open?nf().format(Math.round(s.open/1000))+' tis.':'0'}</b><span>neuhrazeno</span></div></div>
   <div class="cfoot">${svcTag(s.svc)}<span>${s.proj} ${pl(s.proj,'projekt','projekty','projektů')}</span></div></a>`).join('')||'<div class="card mute">Nikoho jsem nenašel.</div>';
 }
 function vClientDetail(c){
@@ -5596,7 +5601,7 @@ function vClientDetail(c){
   return`<div class="ph rv"><div><a class="link back" href="#klienti">${ic('chl',14)}Stálí klienti</a><h1 style="margin-top:10px">${esc(c.name)}</h1><p>${esc([c.ico&&'IČO '+c.ico,c.dic&&'DIČ '+c.dic,c.city].filter(Boolean).join(' · '))||'Doplň IČO a adresu v úpravě klienta.'}</p></div>
    <div class="acts"><button class="btn btn-ghost" data-cedit="${c.id}">Upravit údaje</button><button class="btn btn-primary" data-cinv="${c.id}">${ic('receipt',16)}Vystavit fakturu</button></div></div>
   <div class="grid">
-   ${[['Obrat '+NOW.getFullYear(),Math.round(s.rev),'Kč','wallet','#22d3ee'],['Celkem vyfakturováno',Math.round(s.all),'Kč','file','#c084fc'],['Neuhrazeno',Math.round(s.open),'Kč','clock',s.over?'#f87171':'#fbbf24'],['Projekty',s.proj,'','film','#f472b6']].map((x,i)=>`<div class="card tile s3 rv" style="--i:${i+1};--k:${x[4]}"><div class="tl">${ic(x[3],16)}${x[0]}</div><div class="tv"><span data-count="${x[1]}">0</span>${x[2]?`<small>${x[2]}</small>`:''}</div></div>`).join('')}
+   ${[['Obrat '+YR,Math.round(s.rev),'Kč','wallet','#22d3ee'],['Celkem vyfakturováno',Math.round(s.all),'Kč','file','#c084fc'],['Neuhrazeno',Math.round(s.open),'Kč','clock',s.over?'#f87171':'#fbbf24'],['Projekty',s.proj,'','film','#f472b6']].map((x,i)=>`<div class="card tile s3 rv" style="--i:${i+1};--k:${x[4]}"><div class="tl">${ic(x[3],16)}${x[0]}</div><div class="tv"><span data-count="${x[1]}">0</span>${x[2]?`<small>${x[2]}</small>`:''}</div></div>`).join('')}
    <div class="card s4 rv" style="--i:5"><div class="ch"><div><h3>${ic('user',17)}Informace</h3><div class="sub">Kontakt, popis, odkaz</div></div></div>
      <div class="kv">${[['Adresa',[c.street,c.city].filter(Boolean).join(', ')],['E-mail',c.email],['Telefon',c.phone],['Splatnost',c.dueDays?c.dueDays+' dní':'výchozí ('+IS.settings.defaultDue+' dní)']].map(([k,v])=>`<div class="r"><span>${k}</span><b>${esc(v||'—')}</b></div>`).join('')}</div>
      <div class="field" style="margin-top:16px"><label>Popis / poznámky</label><textarea data-cf="note" rows="4" placeholder="Kontaktní osoba, jak fakturovat, na co si dát pozor…">${esc(c.note||'')}</textarea></div>
@@ -5646,7 +5651,7 @@ function vTeam(){
 
 /* ================= pohled: ANALYTIKA ================= */
 function vAnalytics(){
-  const Y=NOW.getFullYear(), yr=IS.invoices.filter(i=>yearOf(i)===Y&&isCZK(i));
+  const Y=YR, yr=IS.invoices.filter(i=>yearOf(i)===Y&&isCZK(i));
   const tot=yr.reduce((s,i)=>s+invTotal(i),0), avg=yr.length?tot/yr.length:0;
   const cnt={};IS.invoices.forEach(i=>{if(i.clientId)cnt[i.clientId]=(cnt[i.clientId]||0)+1});
   const cl=Object.values(cnt), rep=cl.length?Math.round(cl.filter(n=>n>=2).length/cl.length*100):0;
@@ -5659,8 +5664,8 @@ function vAnalytics(){
   return`${phd('12 / Data','Analytika','Tržby, nejlepší klienti a odkud chodí poptávky — všechno spočítané z tvých faktur, projektů a poptávek.',SYNC.ro?'':`<button class="btn btn-ghost" data-goal="${GOAL()?'edit':'new'}">${ic('target',16)}${GOAL()?'Upravit cíl':'Finanční cíl'}</button>`)}
   <div class="grid">${t.map((x,i)=>`<div class="card tile s3 rv" style="--i:${i+1};--k:${x[4]}"><div class="tl">${ic(x[3],16)}${x[0]}</div><div class="tv"><span data-count="${x[1]}">0</span><small>${x[2]}</small></div><div class="ts">${x[5]}</div></div>`).join('')}
   ${goalCardHTML()}
-  <div class="card s8 rv" style="--i:5"><div class="ch"><div><h3>${ic('chart',17)}Tržby po měsících</h3><div class="sub">${Y} vs. ${Y-1} · z faktur · tis. Kč</div></div><div class="seg" data-seg="rev2"><button class="on" data-v="12">12M</button><button data-v="6">6M</button><button data-v="t">Tabulka</button></div></div>
-  <div class="legend"><span><i style="--c:#22d3ee"></i>${Y}</span><span><i class="dash"></i>${Y-1}</span></div><div class="chart" id="rev2"></div></div>
+  <div class="card s8 rv" style="--i:5"><div class="ch"><div><h3>${ic('chart',17)}Tržby po měsících</h3><div class="sub">${HASPREV?`${Y} vs. ${Y-1}`:Y} · z faktur · tis. Kč</div></div><div class="seg" data-seg="rev2"><button class="on" data-v="12">12M</button><button data-v="6">6M</button><button data-v="t">Tabulka</button></div></div>
+  <div class="legend"><span><i style="--c:#22d3ee"></i>${Y}</span>${HASPREV?`<span><i class="dash"></i>${Y-1}</span>`:''}</div><div class="chart" id="rev2"></div></div>
   <div class="card s4 rv" style="--i:6"><div class="ch"><div><h3>${ic('target',17)}Mix služeb</h3><div class="sub">Podíl na tržbách ${Y}</div></div></div><div id="donut2"></div></div>
   <div class="card s4 rv" style="--i:7"><div class="ch"><div><h3>${ic('star',17)}Nejlepší klienti</h3><div class="sub">Obrat ${Y}</div></div></div>
     <div class="kv">${topL.map(([n,v],i)=>`<div><div class="r"><span>${esc(n)}</span><b>${nf().format(Math.round(v/1000))} tis.</b></div><div class="bar"><i style="--w:${v/topMax*100}%;--bc:#22d3ee;--i:${i}"></i></div></div>`).join('')||'<div class="mute">Zatím bez faktur</div>'}</div></div>
@@ -5677,9 +5682,9 @@ function mAnalytics(){
 
 /* ================= FINANČNÍ CÍL (Analytika) ================= */
 // cíl je společný pro tým – leží v nastavení (IS.settings.goal) a synchronizuje se s ostatními daty
-const GOAL=()=>{const g=IS.settings.goal;return g&&num(g.amt)>0&&g.to?g:null};
+const GOAL=()=>{const g=IS.settings.goal;return g&&num(g.amt)>0&&g.to&&g.to>=Y0+'-01-01'?g:null};
 function goalCalc(g){
-  const from=g.from||(String(NOW.getFullYear())+'-01-01'),to=g.to,t=todayISO();
+  const from=g.from||(YR+'-01-01'),to=g.to,t=todayISO();
   const inv=IS.invoices.filter(i=>isCZK(i)&&i.issueDate&&i.issueDate>=from&&i.issueDate<=to&&(g.basis!=='paid'||statusOf(i).k==='paid'))
     .sort((a,b)=>a.issueDate.localeCompare(b.issueDate));
   const sum=inv.reduce((s,i)=>s+invTotal(i),0),amt=num(g.amt);
@@ -5738,20 +5743,20 @@ function drawGoal(el){
   </svg>`;
 }
 function openGoalDlg(){
-  const g=IS.settings.goal||{},Y=NOW.getFullYear();
+  const g=GOAL()||{},Y=YR;
   dlg('goalDlg',`${dlgHead('Finanční cíl','Kolik chceš vydělat a do kdy. V Analytice pak uvidíš čáru cíle, plán a jestli jsi na cestě.')}
   <div class="dlg-b"><div class="fgrid g2">
-    <div class="field span2"><label>Název <span class="mute">(nepovinné)</span></label><input id="gLabel" value="${esc(g.label||'')}" placeholder="např. Obrat ${Y+(NOW.getMonth()>=10?1:0)}"></div>
+    <div class="field span2"><label>Název <span class="mute">(nepovinné)</span></label><input id="gLabel" value="${esc(g.label||'')}" placeholder="např. Obrat ${Y}"></div>
     <div class="field"><label>Cílová částka (Kč)</label><input id="gAmt" inputmode="numeric" value="${esc(g.amt||'')}" placeholder="např. 500000"></div>
     <div class="field"><label>Počítat</label><select id="gBasis"><option value="inv" ${g.basis!=='paid'?'selected':''}>Vyfakturované faktury</option><option value="paid" ${g.basis==='paid'?'selected':''}>Jen zaplacené faktury</option></select></div>
     <div class="field"><label>Od</label><input type="date" id="gFrom" value="${esc(g.from||Y+'-01-01')}"></div>
     <div class="field"><label>Do</label><input type="date" id="gTo" value="${esc(g.to||Y+'-12-31')}"></div>
   </div><div class="chips-row" style="margin-top:12px"><span class="mute" style="font-size:12px">Rychle:</span>
     <button class="pill" data-gq="y">Celý rok ${Y}</button><button class="pill" data-gq="y1">Celý rok ${Y+1}</button><button class="pill" data-gq="q">Toto čtvrtletí</button><button class="pill" data-gq="m">Tento měsíc</button></div></div>
-  <div class="dlg-f">${IS.settings.goal?`<button class="btn btn-ghost danger" data-goal="del" style="margin-right:auto">${ic('trash',14)}Smazat cíl</button>`:''}<button class="btn btn-ghost" data-close>Zrušit</button><button class="btn btn-primary" data-goal="save">${ic('check',15)}Uložit cíl</button></div>`);
+  <div class="dlg-f">${GOAL()?`<button class="btn btn-ghost danger" data-goal="del" style="margin-right:auto">${ic('trash',14)}Smazat cíl</button>`:''}<button class="btn btn-ghost" data-close>Zrušit</button><button class="btn btn-primary" data-goal="save">${ic('check',15)}Uložit cíl</button></div>`);
 }
 function goalQuick(k){
-  const Y=NOW.getFullYear(),M=NOW.getMonth(),p=n=>String(n).padStart(2,'0'),last=(y,m)=>new Date(y,m+1,0).getDate();
+  const Y=YR,M=CM,p=n=>String(n).padStart(2,'0'),last=(y,m)=>new Date(y,m+1,0).getDate();
   let f,t;if(k==='y'){f=`${Y}-01-01`;t=`${Y}-12-31`}else if(k==='y1'){f=`${Y+1}-01-01`;t=`${Y+1}-12-31`}
   else if(k==='q'){const q=Math.floor(M/3)*3;f=`${Y}-${p(q+1)}-01`;t=`${Y}-${p(q+3)}-${last(Y,q+2)}`}else{f=`${Y}-${p(M+1)}-01`;t=`${Y}-${p(M+1)}-${last(Y,M)}`}
   $('#gFrom').value=f;$('#gTo').value=t;
@@ -5932,7 +5937,7 @@ async function chatDel(id){
 }
 
 /* ================= MOJE RUTINA (soukromé – vidí jen přihlášený) ================= */
-const RUT={d:null,loaded:false,t:null,err:'',year:NOW.getFullYear()};
+const RUT={d:null,loaded:false,t:null,err:'',year:YR};
 /* roční cíl s číslem: nahoru (0 → cíl), nebo dolů (g.dir==='down': začátek → cíl, třeba 110 → 100 kg nebo 500 000 → 0 Kč) */
 const gDown=g=>g.dir==='down';
 const gHas=g=>gDown(g)?num(g.start)>num(g.target):num(g.target)>0;
@@ -5966,7 +5971,7 @@ function renderRutina(){
   const el=$('#rutBody');if(!el)return;
   if(!RUT.loaded){el.innerHTML=`<div class="card mute">${RUT.err?esc(RUT.err):'Načítám…'}</div>`;return}
   const R=RUT.d,Y=RUT.year,t=todayISO();
-  const goals=R.goals.filter(g=>(g.year||Y)===Y),years=[...new Set([NOW.getFullYear(),NOW.getFullYear()+1,...R.goals.map(g=>g.year)])].sort();
+  const gY=g=>Math.max(Y0,g.year||Y),goals=R.goals.filter(g=>gY(g)===Y),years=[...new Set([YR,Y,...(NOW.getFullYear()===YR&&NOW.getMonth()>=9?[YR+1]:[]),...R.goals.map(gY)])].sort(); // příští rok se nabídne až od října
   const doneG=goals.filter(gDone).length;
   const todayDone=R.habits.filter(h=>h.days[t]).length;
   const days7=[...Array(7)].map((_,i)=>{const d=new Date(NOW.getFullYear(),NOW.getMonth(),NOW.getDate()-6+i);return d});
@@ -5985,7 +5990,7 @@ function renderRutina(){
    <div class="card s5 rv" style="--i:5"><div class="ch"><div><h3>${ic('chart',17)}Posledních 12 týdnů</h3><div class="sub">Čím tmavší, tím víc návyků ten den</div></div></div>
     <div class="heat">${heat.map(([iso,n])=>`<i style="--o:${n?(.25+.75*n/hmax).toFixed(2):0}" data-tip="${fmtDate(iso)}: ${n} z ${R.habits.length}"></i>`).join('')}</div></div>
    <div class="card s12 rv" style="--i:6"><div class="ch"><div><h3>${ic('target',17)}Roční cíle</h3><div class="sub">Co chceš za rok dokázat — osobně i pracovně</div></div>
-    <div class="seg" data-seg="rutyear">${years.map(y=>`<button data-v="${y}" class="${y===Y?'on':''}">${y}</button>`).join('')}</div></div>
+    ${years.length>1?`<div class="seg" data-seg="rutyear">${years.map(y=>`<button data-v="${y}" class="${y===Y?'on':''}">${y}</button>`).join('')}</div>`:''}</div>
     ${goals.length?`<div class="rgoals">${goals.map(g=>{const has=gHas(g),p=gPct(g),done=gDone(g),down=gDown(g),left=Math.abs(num(g.cur)-num(g.target)),u=esc(g.unit||'');
       return`<div class="rgoal ${done?'done':''}" style="--c:${g.c||'#f472b6'}"><button class="rg-t" data-rutedit="g:${g.id}"><b>${esc(g.t)}</b>${g.note?`<span>${esc(g.note)}</span>`:''}</button>
       ${has?`<div class="rg-v"><b>${gFmt(g.cur)}</b> ${down?`→ ${gFmt(g.target)} ${u}`:`/ ${gFmt(g.target)} ${u}`}</div>${down?`<div class="rg-l">Začátek ${gFmt(g.start)} ${u} · ${done?'splněno':`zbývá ${gFmt(left)} ${u}`}</div>`:''}<div class="goal-bar sm"><i style="--w:${Math.max(2,p)}%;background:var(--c)"></i></div>
@@ -6005,7 +6010,7 @@ function rutDlg(kind,obj){
    <div class="field"><label>Cílové číslo <span class="mute" id="rtOpt"${gDown(o)?' hidden':''}>(nepovinné)</span></label><input id="rtTarget" inputmode="decimal" value="${esc(gDown(o)?(o.target??0):(o.target||''))}" placeholder="${gDown(o)?'např. 100 nebo 0':'např. 30'}"></div>
    <div class="field"><label>Jednotka <span class="mute">(nepovinné)</span></label><input id="rtUnit" value="${esc(o.unit||'')}" placeholder="klientů, Kč, videí…" maxlength="20"></div>
    <div class="field"><label id="rtCurL">${gDown(o)?'Teď jsem na':'Zatím mám'}</label><input id="rtCur" inputmode="decimal" value="${esc(o.cur||0)}" placeholder="stejně jako začátek"></div>
-   <div class="field"><label>Rok</label><input id="rtYear" inputmode="numeric" value="${esc(o.year||RUT.year)}"></div>
+   <div class="field"><label>Rok</label><input id="rtYear" inputmode="numeric" value="${esc(Math.max(Y0,o.year||RUT.year))}"></div>
    <div class="field span2"><label>Poznámka <span class="mute">(nepovinné)</span></label><input id="rtNote" value="${esc(o.note||'')}" placeholder="proč to chci, jak na to…" maxlength="140"></div>`}
    <div class="field span2"><label>Barva</label><div class="chips-row">${HAB_C.map(c=>`<button type="button" class="swatch ${((o.c||HAB_C[isH?0:2])===c)?'on':''}" data-rtc="${c}" style="--c:${c};background:${c}" aria-label="Barva"></button>`).join('')}</div></div>
   </div></div>
@@ -6020,7 +6025,7 @@ function rutSaveDlg(key){
   if(k==='h'){const h=id&&R.habits.find(x=>x.id===id);if(h)Object.assign(h,{t,c});else R.habits.push({id:uid(),t,c,days:{},at:Date.now()});}
   else{const down=$('#rtDir .on')?.dataset.rgdir==='down',st=num($('#rtStart').value),tg=num($('#rtTarget').value);
     if(down&&!(st>tg)){toast('Zkontroluj čísla','„Začínám na“ musí být vyšší než cílové číslo.','alert','#fbbf24');$('#rtStart').focus();return}
-    const v={t,c,dir:down?'down':'up',start:down?st:'',target:down?tg:tg||'',unit:$('#rtUnit').value.trim(),cur:down&&$('#rtCur').value.trim()===''?st:num($('#rtCur').value)||0,year:Math.round(num($('#rtYear').value))||RUT.year,note:$('#rtNote').value.trim()};
+    const v={t,c,dir:down?'down':'up',start:down?st:'',target:down?tg:tg||'',unit:$('#rtUnit').value.trim(),cur:down&&$('#rtCur').value.trim()===''?st:num($('#rtCur').value)||0,year:Math.max(Y0,Math.round(num($('#rtYear').value))||RUT.year),note:$('#rtNote').value.trim()};
     const g=id&&R.goals.find(x=>x.id===id);if(g)Object.assign(g,v);else R.goals.push({id:uid(),done:false,...v});RUT.year=v.year;}
   rutSave();closeAll();renderRutina();
 }
@@ -6346,7 +6351,7 @@ function mSettings(){
 }
 
 /* ================= FAKTURACE ================= */
-let hYear=String(NOW.getFullYear()), hStatus='', hQ='', hLimit=15, hlId=null, draftPrepared=false;
+let hYear=String(YR), hStatus='', hQ='', hLimit=15, hlId=null, draftPrepared=false;
 const statusChip=i=>{const s=statusOf(i);return`<span class="chip ${IST[s.k][0]}">${ic(IST[s.k][1],12)}${s.t}</span>`};
 function invDesc(i){const p=i.projectId&&P.find(x=>x.id===i.projectId);return p?p.n:(i.items?.[0]?.desc||'—')}
 function invTable(list,compact){
@@ -6369,7 +6374,7 @@ function invTable(list,compact){
 function vInv(sub){
   if(sub==='nova'){if(!draftPrepared)IS.draft=newDraft();draftPrepared=false;return vEditor();}
   if(sub){const inv=IS.invoices.find(i=>i.id===sub);if(inv){if(IS.draft.id!==sub)IS.draft=clone(inv);return vEditor();}}
-  const years=[...new Set(IS.invoices.map(i=>(i.issueDate||'').slice(0,4)).filter(Boolean).concat(String(NOW.getFullYear())))].sort().reverse();
+  const years=[...new Set(IS.invoices.map(i=>(i.issueDate||'').slice(0,4)).filter(Boolean).concat(String(YR)))].sort().reverse();
   return`${phd('08 / Finance','Fakturace','Celkový přehled, seznam faktur a vystavení nové. Dodavatel AsperroStudio se vyplní sám.',`<button class="btn btn-ghost" data-csv>${ic('dl',16)}Export pro účetní</button><a class="btn btn-primary" href="#faktury/nova">${ic('plus',16)}Nová faktura</a>`)}
   ${IS.settings.demo?`<div class="banner rv" style="--i:1">${ic('spark',18)}<span><b>Ukázková data.</b> Svoje faktury nahraješ zálohou v Nastavení, tam je i smazání ukázek.</span><div class="acts"><a class="btn btn-ghost btn-sm" href="#nastaveni">Nastavení</a></div></div>`:''}
   <div class="grid" id="hStats" style="margin-bottom:18px"></div>
