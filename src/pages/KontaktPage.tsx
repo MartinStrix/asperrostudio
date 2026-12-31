@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { EnvelopeIcon, PhoneIcon, CheckCircleIcon, ExclamationCircleIcon, EllipsisHorizontalCircleIcon } from '@heroicons/react/24/outline';
+import { EnvelopeIcon, PhoneIcon, CheckCircleIcon, ExclamationCircleIcon, EllipsisHorizontalCircleIcon, MinusIcon, PlusIcon } from '@heroicons/react/24/outline';
 import { Container } from '../components/common/Container';
 import { AnimatedBackground } from '../components/common/AnimatedBackground';
 import { PageBadge } from '../components/common/PageBadge';
@@ -42,6 +42,14 @@ const INPUT =
 export const KontaktPage = () => {
   const [briefHidden, setBriefHidden] = useState(false);
   const { formData, formState, handleChange, handleSubmit, setMessage, patch, prefillContact } = useContactForm();
+
+  // sociální sítě: víc řádků, nový dostane první ještě nepoužitou síť
+  const setSocial = (i: number, data: { net?: string; value?: string }) =>
+    patch({ socials: formData.socials.map((row, k) => (k === i ? { ...row, ...data } : row)) });
+  const addSocial = () => {
+    const free = NETWORKS.find((n) => !formData.socials.some((row) => row.net === n.value)) || NETWORKS[NETWORKS.length - 1];
+    patch({ socials: [...formData.socials, { net: free.value, value: '' }] });
+  };
 
   // poděkování je nahoře nad formulářem – po odeslání k němu stránku posuneme
   const top = useRef<HTMLDivElement>(null);
@@ -240,29 +248,55 @@ export const KontaktPage = () => {
                   <span id="social-label" className="block text-sm font-medium text-gray-300 mb-2">
                     Sociální sítě <span className="text-gray-400 font-normal">(nepovinné)</span>
                   </span>
-                  <div className="grid grid-cols-1 sm:grid-cols-[170px_minmax(0,1fr)] gap-2">
-                    <SelectBox
-                      id="socialNet"
-                      labelId="social-label"
-                      options={NETWORKS}
-                      value={[formData.socialNet]}
-                      onChange={([v]) => patch({ socialNet: v })}
-                    />
-                    <input
-                      type="text"
-                      id="social"
-                      name="social"
-                      aria-label="Váš profil na síti"
-                      value={formData.social}
-                      onChange={handleChange}
-                      maxLength={150}
-                      autoCapitalize="none"
-                      autoCorrect="off"
-                      spellCheck={false}
-                      className={INPUT}
-                      placeholder="@vasprofil nebo odkaz"
-                    />
+                  <div className="space-y-4 sm:space-y-2">
+                    {formData.socials.map((row, i) => (
+                      <div key={i} className="flex items-start gap-2">
+                        <div className="flex-1 min-w-0 grid grid-cols-1 sm:grid-cols-[160px_minmax(0,1fr)] gap-2">
+                          <SelectBox
+                            id={`social-net-${i}`}
+                            labelId="social-label"
+                            options={NETWORKS}
+                            value={[row.net]}
+                            onChange={([net]) => setSocial(i, { net })}
+                          />
+                          <input
+                            type="text"
+                            id={`social-${i}`}
+                            aria-label={`Váš profil – ${row.net}`}
+                            value={row.value}
+                            onChange={(e) => setSocial(i, { value: e.target.value })}
+                            maxLength={150}
+                            autoCapitalize="none"
+                            autoCorrect="off"
+                            spellCheck={false}
+                            className={INPUT}
+                            placeholder="@vasprofil nebo odkaz"
+                          />
+                        </div>
+                        {formData.socials.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => patch({ socials: formData.socials.filter((_, k) => k !== i) })}
+                            aria-label={`Odebrat síť ${row.net}`}
+                            title="Odebrat"
+                            className="contact-input flex-none w-[50px] h-[50px] rounded-xl border flex items-center justify-center text-gray-400 hover:text-red-400 hover:border-red-400/60 transition-colors"
+                          >
+                            <MinusIcon className="w-5 h-5" aria-hidden="true" />
+                          </button>
+                        )}
+                      </div>
+                    ))}
                   </div>
+                  {formData.socials.length < NETWORKS.length && (
+                    <button
+                      type="button"
+                      onClick={addSocial}
+                      className="mt-1 -ml-2 inline-flex items-center gap-2 px-2 py-2.5 rounded-lg text-sm font-medium text-cyan-400 hover:text-white transition-colors"
+                    >
+                      <PlusIcon className="w-5 h-5" aria-hidden="true" />
+                      Přidat další síť
+                    </button>
+                  )}
                 </div>
 
                 <div>

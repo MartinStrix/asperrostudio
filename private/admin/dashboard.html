@@ -708,6 +708,7 @@ body.is-mob .overlay:not(.open),body.is-mob .notif:not(.open){visibility:hidden}
 .dialog:has(>.dlg-b)>*{flex:none}
 .dialog:has(>.dlg-b)>.dlg-b,.dialog:has(>.dlg-b)>.dlg-b.scroll{flex:0 1 auto;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .dialog:has(>.dlg-b)>.dlg-f{padding-top:14px;border-top:1px solid var(--line-soft)}
+@media(max-width:700px){.dialog .dlg-f{flex-wrap:wrap}.dialog .dlg-f>.btn{flex:1 1 auto;justify-content:center;margin-right:0!important}.dialog .dlg-f>span{display:none}}
 body.is-mob .overlay{bottom:auto;height:var(--vvh,100%);padding:calc(14px + env(safe-area-inset-top,0px)) 12px calc(14px + env(safe-area-inset-bottom,0px))}
 /* menu tažením od levého okraje */
 .edge{display:none}
@@ -5258,12 +5259,12 @@ function openLeadDlg(l){
   leadEdit=l?clone(l):{id:null,n:'',f:'',email:'',phone:'',ig:'',svc:[],b:'',src:'Instagram',at:todayISO(),st:'new',msg:'',note:''};
   const x=leadEdit, ro=SYNC.ro;
   const fld=(k,lab,attrs='')=>`<div class="field"><label>${lab}</label><input data-l="${k}" value="${esc(x[k]||'')}" ${attrs} ${ro?'readonly':''}></div>`;
-  // profil: odkaz, „@profil“ (= Instagram), nebo jen text („LinkedIn: Jan Novák“) bez odkazu
-  const igV=String(x.ig||'').trim(),igUrl=/^https?:\/\//i.test(igV)?igV:/^@?[\w.]+$/.test(igV)?'https://www.instagram.com/'+igV.replace(/^@/,''):'';
-  const igN=[['instagram','Instagram'],['tiktok','TikTok'],['facebook','Facebook'],['youtu','YouTube'],['linkedin','LinkedIn']].find(([k])=>igUrl.toLowerCase().includes(k+'.'))?.[1]||'Profil';
+  // profily oddělené čárkou: odkaz, „@profil“ (= Instagram), nebo jen text („LinkedIn: Jan Novák“) bez odkazu
+  const igL=String(x.ig||'').split(/\s*,\s*/).filter(Boolean).map(v=>/^https?:\/\//i.test(v)?v:/^@?[\w.]+$/.test(v)?'https://www.instagram.com/'+v.replace(/^@/,''):'').filter(Boolean)
+    .map(u=>[u,[['instagram','Instagram'],['tiktok','TikTok'],['facebook','Facebook'],['youtu','YouTube'],['linkedin','LinkedIn']].find(([k])=>u.toLowerCase().includes(k+'.'))?.[1]||'Profil']);
   dlg('leadDlg',`${dlgHead(l?esc(x.n||x.email||'Poptávka'):'Nová poptávka',l?`${esc(x.src||'')} · přijato ${fmtDate(x.at)}`:'Poptávka z Instagramu, telefonu, doporučení…')}
   <div class="dlg-b scroll form" id="leadForm">
-    ${l&&(x.email||x.phone||igUrl)?`<div class="lead-acts">${x.email?`<a class="btn btn-primary btn-sm" href="${leadMailHref(x)}" data-lmail>${ic('mail',14)}Odpovědět e-mailem</a>`:''}${x.phone?`<a class="btn btn-ghost btn-sm" href="tel:${esc(String(x.phone).replace(/\s/g,''))}" data-lcall="${x.id}">${ic('phone',14)}Zavolat</a>`:''}${igUrl?`<a class="btn btn-ghost btn-sm" href="${esc(igUrl)}" target="_blank" rel="noopener">${ic('link',14)}${igN}</a>`:''}</div>`:''}
+    ${l&&(x.email||x.phone||igL.length)?`<div class="lead-acts">${x.email?`<a class="btn btn-primary btn-sm" href="${leadMailHref(x)}" data-lmail>${ic('mail',14)}Odpovědět e-mailem</a>`:''}${x.phone?`<a class="btn btn-ghost btn-sm" href="tel:${esc(String(x.phone).replace(/\s/g,''))}" data-lcall="${x.id}">${ic('phone',14)}Zavolat</a>`:''}${igL.map(([u,n])=>`<a class="btn btn-ghost btn-sm" href="${esc(u)}" target="_blank" rel="noopener">${ic('link',14)}${n}</a>`).join('')}</div>`:''}
     <div class="fgrid g2">
       ${fld('n','Jméno','placeholder="Jméno a příjmení"')}
       ${fld('f','Značka / firma','placeholder="nepovinné"')}

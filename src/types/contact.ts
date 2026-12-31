@@ -1,11 +1,15 @@
+export interface SocialProfile {
+  net: string; // síť: Instagram, TikTok…
+  value: string; // profil nebo odkaz
+}
+
 export interface ContactFormData {
   name: string;
   email: string;
   phone: string;
   budget: string;
   budgetOther: string; // vlastní rozpočet (když je vybráno „Napsat vlastní“)
-  socialNet: string; // síť: Instagram, TikTok…
-  social: string; // profil nebo odkaz (nepovinné)
+  socials: SocialProfile[]; // sociální sítě (nepovinné, může jich být víc)
   services: string[]; // zkratky služeb z src/data/services.ts
   serviceOther: string; // vlastní popis služby (když je vybráno „Jiné“)
   message: string;

@@ -351,7 +351,8 @@ interface ContactFormData {
   budget?: string;
   services?: unknown;
   attr?: unknown;
-  social?: unknown;
+  socials?: unknown;
+  social?: unknown; // starší verze formuláře (jedna síť)
   socialNet?: unknown;
   serviceOther?: unknown;
   consent?: unknown;
@@ -453,7 +454,15 @@ export default async function handler(
     const services = Array.isArray(req.body.services) ? [...new Set(req.body.services.filter((x: unknown) => typeof x === 'string' && Object.prototype.hasOwnProperty.call(FORM_SVC, x)) as string[])] : [];
     const attr = cleanAttr(req.body.attr);
     const source = sourceLabel(attr);
-    const social = socialLink(line(req.body.socialNet, 20), line(req.body.social, 150));
+    // víc sítí najednou; v dashboardu jsou v jednom políčku oddělené čárkou
+    const rawSocials = Array.isArray(req.body.socials) ? req.body.socials : [{ net: req.body.socialNet, value: req.body.social }];
+    const socials = [...new Set(
+      rawSocials.slice(0, 6)
+        .map((x: { net?: unknown; value?: unknown } | null) => socialLink(line(x?.net, 20), line(x?.value, 150)))
+        .map((x: string) => (/^https?:/i.test(x) ? x.replace(/,/g, '%2C') : x.replace(/\s*,\s*/g, ' ')))
+        .filter(Boolean),
+    )] as string[];
+    const social = socials.join(', ');
     const serviceOther = line(req.body.serviceOther, 200);
     const consentAt = req.body.consent === true
       ? new Intl.DateTimeFormat('cs-CZ', { timeZone: 'Europe/Prague', dateStyle: 'medium', timeStyle: 'short' }).format(new Date())
@@ -551,7 +560,7 @@ export default async function handler(
     const safeEmail = escapeHtml(email);
     const safePhone = phone ? escapeHtml(phone) : 'Neuveden';
     const safeMessage = escapeHtml(message);
-    const safeSocial = !social ? 'Neuvedeny' : /^https?:/i.test(social) ? `<a href="${escapeHtml(social)}">${escapeHtml(social)}</a>` : escapeHtml(social);
+    const safeSocial = socials.map((x) => (/^https?:/i.test(x) ? `<a href="${escapeHtml(x)}">${escapeHtml(x)}</a>` : escapeHtml(x))).join('<br>') || 'Neuvedeny';
 
     // Send email using Resend with sanitized content
     const { error } = await resend.emails.send({
