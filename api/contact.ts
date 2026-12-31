@@ -229,11 +229,30 @@ function sourceLabel(a: Attr): string {
   return 'Přímo';
 }
 
+/** Jeden řádek textu bez řídicích znaků, omezená délka */
+const line = (v: unknown, max: number) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f<>]+/g, ' ').trim().slice(0, max) : '');
+
+/** Profil na síti → odkaz, kde to jde („TikTok“ + „@firma“ → https://www.tiktok.com/@firma) */
+const NET_URL: Record<string, string> = {
+  Instagram: 'https://www.instagram.com/',
+  TikTok: 'https://www.tiktok.com/@',
+  Facebook: 'https://www.facebook.com/',
+  YouTube: 'https://www.youtube.com/@',
+};
+function socialLink(net: string, v: string): string {
+  if (!v) return '';
+  if (/^https?:\/\//i.test(v)) return v;
+  if (/^(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}\/\S*$/i.test(v)) return 'https://' + v;
+  const h = v.replace(/^@/, '');
+  if (NET_URL[net] && /^[\w.\-]+$/.test(h)) return NET_URL[net] + h;
+  return `${net || 'Síť'}: ${v}`;
+}
+
 function pragueDate() {
   return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Prague' }).format(new Date());
 }
 
-async function addLeadToDashboard(f: { name: string; email: string; phone?: string; message: string; budget?: string; services?: string[]; attr?: Attr }) {
+async function addLeadToDashboard(f: { name: string; email: string; phone?: string; message: string; budget?: string; services?: string[]; attr?: Attr; social?: string; serviceOther?: string; consentAt?: string }) {
   if (!(process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL)) return null;
   const msg = f.message.slice(0, 4000);
   const fromCenik = /z vašeho ceníku/i.test(msg);
@@ -244,7 +263,7 @@ async function addLeadToDashboard(f: { name: string; email: string; phone?: stri
     f: lineVal(msg, 'Značka / firma'),
     email: f.email.slice(0, 254),
     phone: (f.phone || lineVal(msg, 'Telefon')).slice(0, 30),
-    ig: lineVal(msg, 'Instagram'),
+    ig: f.social || lineVal(msg, 'Instagram'),
     svc: [...new Set([...(f.services || []), ...picked])],
     b: f.budget || shortBudget(lineVal(msg, 'Rozpočet zhruba')),
     src: fromCenik ? 'Web · ceník' : `Web · ${sourceLabel(f.attr || {})}`,
@@ -252,6 +271,8 @@ async function addLeadToDashboard(f: { name: string; email: string; phone?: stri
     at: pragueDate(),
     st: 'new',
     msg,
+    own: f.serviceOther || undefined,     // vlastní odpověď u „Jiné“
+    gdpr: f.consentAt || undefined,       // kdy potvrdil zpracování údajů
     note: '',
   };
   const script =
@@ -330,6 +351,10 @@ interface ContactFormData {
   budget?: string;
   services?: unknown;
   attr?: unknown;
+  social?: unknown;
+  socialNet?: unknown;
+  serviceOther?: unknown;
+  consent?: unknown;
   message: string;
   _honeypot?: string; // Honeypot field for spam protection
 }
@@ -428,6 +453,11 @@ export default async function handler(
     const services = Array.isArray(req.body.services) ? [...new Set(req.body.services.filter((x: unknown) => typeof x === 'string' && Object.prototype.hasOwnProperty.call(FORM_SVC, x)) as string[])] : [];
     const attr = cleanAttr(req.body.attr);
     const source = sourceLabel(attr);
+    const social = socialLink(line(req.body.socialNet, 20), line(req.body.social, 150));
+    const serviceOther = line(req.body.serviceOther, 200);
+    const consentAt = req.body.consent === true
+      ? new Intl.DateTimeFormat('cs-CZ', { timeZone: 'Europe/Prague', dateStyle: 'medium', timeStyle: 'short' }).format(new Date())
+      : '';
 
     // Honeypot spam protection - silently succeed if filled
     if (_honeypot) {
@@ -521,6 +551,7 @@ export default async function handler(
     const safeEmail = escapeHtml(email);
     const safePhone = phone ? escapeHtml(phone) : 'Neuveden';
     const safeMessage = escapeHtml(message);
+    const safeSocial = !social ? 'Neuvedeny' : /^https?:/i.test(social) ? `<a href="${escapeHtml(social)}">${escapeHtml(social)}</a>` : escapeHtml(social);
 
     // Send email using Resend with sanitized content
     const { error } = await resend.emails.send({
@@ -538,9 +569,11 @@ export default async function handler(
             <p style="margin: 10px 0;"><strong>Jméno:</strong> ${safeName}</p>
             <p style="margin: 10px 0;"><strong>Email:</strong> <a href="mailto:${safeEmail}">${safeEmail}</a></p>
             <p style="margin: 10px 0;"><strong>Telefon:</strong> ${safePhone}</p>
-            <p style="margin: 10px 0;"><strong>Služby:</strong> ${services.length ? services.map((x) => escapeHtml(FORM_SVC[x])).join(', ') : 'Nevybráno'}</p>
+            <p style="margin: 10px 0;"><strong>Sociální sítě:</strong> ${safeSocial}</p>
+            <p style="margin: 10px 0;"><strong>Služby:</strong> ${services.length ? services.map((x) => escapeHtml(FORM_SVC[x])).join(', ') : 'Nevybráno'}${serviceOther ? ` · „${escapeHtml(serviceOther)}“` : ''}</p>
             <p style="margin: 10px 0;"><strong>Rozpočet:</strong> ${budget ? escapeHtml(budget) : 'Neuveden'}</p>
             <p style="margin: 10px 0;"><strong>Odkud přišel:</strong> ${escapeHtml(source)}${attr.utm_campaign ? ` · kampaň ${escapeHtml(attr.utm_campaign)}` : ''}${attr.landing && attr.landing !== '/kontakt' ? ` · vstoupil na ${escapeHtml(attr.landing)}` : ''}</p>
+            <p style="margin: 10px 0;"><strong>Zpracování osobních údajů:</strong> ${consentAt ? `potvrzeno ${consentAt}` : 'nepotvrzeno'}</p>
           </div>
 
           <div style="background: #f5f5f5; padding: 15px; border-radius: 8px; margin: 20px 0;">
@@ -568,11 +601,11 @@ export default async function handler(
 
     // poptávka se zapíše i do admin dashboardu (když to nevyjde, e-mail už stejně odešel)
     try {
-      const lead = await addLeadToDashboard({ name, email, phone, message, budget, services, attr });
+      const lead = await addLeadToDashboard({ name, email, phone, message, budget, services, attr, social, serviceOther, consentAt });
       // pípnutí na telefony týmu (jen pokud si někdo v dashboardu zapnul upozornění)
       if (lead) {
-        const SVC_NAME: Record<string, string> = { reels: 'Reels & social', firemni: 'Firemní video', web: 'Web & AI', dron: 'Dron', svatby: 'Svatba' };
-        const bits = [lead.f, lead.b, lead.svc.map((x) => SVC_NAME[x] || x).join(', ')].filter(Boolean).join(' · ');
+        const SVC_NAME: Record<string, string> = { reels: 'Reels & social', firemni: 'Firemní video', web: 'Web & AI', dron: 'Dron', svatby: 'Svatba', jine: 'Jiné' };
+        const bits = [lead.f, lead.b, lead.svc.map((x) => SVC_NAME[x] || x).join(', '), lead.own].filter(Boolean).join(' · ');
         await Promise.race([
           pushAll(kvCmd, { title: `Nová poptávka: ${lead.n}`, body: bits || lead.msg.slice(0, 120), url: '/admin#poptavky', tag: lead.id }),
           new Promise((ok) => setTimeout(ok, 5000)),

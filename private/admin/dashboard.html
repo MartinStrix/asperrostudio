@@ -5258,24 +5258,27 @@ function openLeadDlg(l){
   leadEdit=l?clone(l):{id:null,n:'',f:'',email:'',phone:'',ig:'',svc:[],b:'',src:'Instagram',at:todayISO(),st:'new',msg:'',note:''};
   const x=leadEdit, ro=SYNC.ro;
   const fld=(k,lab,attrs='')=>`<div class="field"><label>${lab}</label><input data-l="${k}" value="${esc(x[k]||'')}" ${attrs} ${ro?'readonly':''}></div>`;
-  const igUrl=x.ig?(/^https?:/.test(x.ig)?x.ig:'https://instagram.com/'+String(x.ig).replace(/^@/,'')):'';
+  // profil: odkaz, „@profil“ (= Instagram), nebo jen text („LinkedIn: Jan Novák“) bez odkazu
+  const igV=String(x.ig||'').trim(),igUrl=/^https?:\/\//i.test(igV)?igV:/^@?[\w.]+$/.test(igV)?'https://www.instagram.com/'+igV.replace(/^@/,''):'';
+  const igN=[['instagram','Instagram'],['tiktok','TikTok'],['facebook','Facebook'],['youtu','YouTube'],['linkedin','LinkedIn']].find(([k])=>igUrl.toLowerCase().includes(k+'.'))?.[1]||'Profil';
   dlg('leadDlg',`${dlgHead(l?esc(x.n||x.email||'Poptávka'):'Nová poptávka',l?`${esc(x.src||'')} · přijato ${fmtDate(x.at)}`:'Poptávka z Instagramu, telefonu, doporučení…')}
   <div class="dlg-b scroll form" id="leadForm">
-    ${l&&(x.email||x.phone||igUrl)?`<div class="lead-acts">${x.email?`<a class="btn btn-primary btn-sm" href="${leadMailHref(x)}" data-lmail>${ic('mail',14)}Odpovědět e-mailem</a>`:''}${x.phone?`<a class="btn btn-ghost btn-sm" href="tel:${esc(String(x.phone).replace(/\s/g,''))}" data-lcall="${x.id}">${ic('phone',14)}Zavolat</a>`:''}${igUrl?`<a class="btn btn-ghost btn-sm" href="${esc(igUrl)}" target="_blank" rel="noopener">${ic('link',14)}Instagram</a>`:''}</div>`:''}
+    ${l&&(x.email||x.phone||igUrl)?`<div class="lead-acts">${x.email?`<a class="btn btn-primary btn-sm" href="${leadMailHref(x)}" data-lmail>${ic('mail',14)}Odpovědět e-mailem</a>`:''}${x.phone?`<a class="btn btn-ghost btn-sm" href="tel:${esc(String(x.phone).replace(/\s/g,''))}" data-lcall="${x.id}">${ic('phone',14)}Zavolat</a>`:''}${igUrl?`<a class="btn btn-ghost btn-sm" href="${esc(igUrl)}" target="_blank" rel="noopener">${ic('link',14)}${igN}</a>`:''}</div>`:''}
     <div class="fgrid g2">
       ${fld('n','Jméno','placeholder="Jméno a příjmení"')}
       ${fld('f','Značka / firma','placeholder="nepovinné"')}
       ${fld('email','E-mail','type="email" placeholder="nepovinné"')}
       ${fld('phone','Telefon','type="tel" placeholder="nepovinné"')}
-      ${fld('ig','Instagram','placeholder="@profil (nepovinné)"')}
+      ${fld('ig','Sociální sítě','placeholder="@profil nebo odkaz (nepovinné)"')}
       ${fld('b','Rozpočet','placeholder="např. 10–20 tis."')}
       <div class="field"><label>Zdroj</label><select data-l="src" ${ro?'disabled':''}>${[...new Set([...LSRC,x.src].filter(Boolean))].map(o=>`<option ${o===x.src?'selected':''}>${esc(o)}</option>`).join('')}</select></div>
       <div class="field"><label>Přijato</label><input type="date" data-l="at" value="${esc(x.at||todayISO())}" ${ro?'readonly':''}></div>
     </div>
     <div class="field"><label>Služby</label><div class="chips-row">${svcOpts(x.svc||[]).map(([k,v])=>`<button type="button" class="pill ${(x.svc||[]).includes(k)?'on':''}" ${ro?'disabled':`data-lsvc="${k}"`}><i class="sw8" style="--c:${v.c};border-radius:50%"></i>${v.n}</button>`).join('')}</div></div>
     <div class="field"><label>Stav</label><div class="seg">${Object.entries(LST).map(([k,v])=>`<button type="button" class="${x.st===k?'on':''}" ${ro?'disabled':`data-lst="${k}"`}>${v[0]}</button>`).join('')}</div></div>
+    ${x.own?`<div class="field"><label>Jiné – napsal vlastními slovy</label><div class="lead-msg">${esc(x.own)}</div></div>`:''}
     ${x.msg?`<div class="field"><label>Zpráva z webu</label><div class="lead-msg">${esc(x.msg)}</div></div>`:''}
-    ${l&&/^Web/.test(x.src||'')?`<div class="field"><label>Odkud přišel</label><div class="lead-src">${ic('send',14)}<b>${esc(leadChan(x))}</b>${leadUtm(x)?`<span>${esc(leadUtm(x))}</span>`:''}</div></div>`:''}
+    ${l&&/^Web/.test(x.src||'')?`<div class="field"><label>Odkud přišel</label><div class="lead-src">${ic('send',14)}<b>${esc(leadChan(x))}</b>${leadUtm(x)?`<span>${esc(leadUtm(x))}</span>`:''}${x.gdpr?`<span>Zpracování osobních údajů potvrdil ${esc(x.gdpr)}</span>`:''}</div></div>`:''}
     <div class="field"><label>Poznámka</label><textarea data-l="note" rows="3" placeholder="Co jsme domluvili, kdy se ozvat…" ${ro?'readonly':''}>${esc(x.note||'')}</textarea></div>
   </div>
   <div class="dlg-f">${l&&!ro?`<button type="button" class="btn btn-ghost danger" data-ldel>${ic('trash',14)}Smazat</button><span style="flex:1"></span>`:''}<button type="button" class="btn btn-ghost" data-closebtn>${ro?'Zavřít':'Zrušit'}</button>${ro?'':`${l&&x.st!=='won'&&x.st!=='lost'?`<button type="button" class="btn btn-ghost" data-lquote>${ic('file',14)}${NAB.some(q=>q.leadId!=null&&q.leadId==x.id&&q.st!=='rejected')?'Otevřít nabídku':'Nabídka'}</button>`:''}${l&&x.st!=='won'?`<button type="button" class="btn btn-ghost accent" data-lconvd>${ic('check',14)}Na zakázku</button>`:''}<button type="button" class="btn btn-primary" data-lsave>${l?'Uložit':'Přidat poptávku'}</button>`}</div>`);

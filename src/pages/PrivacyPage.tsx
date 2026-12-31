@@ -63,7 +63,7 @@ export const PrivacyPage = () => {
             <Section title="Jaké údaje zpracováváme">
               <p>
                 Jen ty, které nám sami pošlete přes kontaktní formulář: <b>jméno,
-                e-mail, telefon</b> (nepovinný), <b>služby, o které máte zájem</b>, <b>rozpočet</b>{' '}
+                e-mail, telefon a profil na sociální síti</b> (nepovinné), <b>služby, o které máte zájem</b>, <b>rozpočet</b>{' '}
                 a <b>text zprávy</b>. S formulářem se odešle i informace, odkud jste na web
                 přišli (např. z Instagramu nebo z Googlu), abychom věděli, které kanály fungují.
                 Do vašeho prohlížeče kvůli tomu nic neukládáme.
@@ -129,7 +129,7 @@ export const PrivacyPage = () => {
               </p>
             </Section>
 
-            <p className="text-sm text-gray-500">Poslední aktualizace: 15. prosince 2026</p>
+            <p className="text-sm text-gray-500">Poslední aktualizace: 31. prosince 2026</p>
           </motion.div>
         </Container>
       </div>

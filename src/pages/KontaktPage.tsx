@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { EnvelopeIcon, PhoneIcon, CheckCircleIcon, ExclamationCircleIcon, EllipsisHorizontalCircleIcon } from '@heroicons/react/24/outline';
@@ -7,7 +7,8 @@ import { AnimatedBackground } from '../components/common/AnimatedBackground';
 import { PageBadge } from '../components/common/PageBadge';
 import { Button } from '../components/common/Button';
 import { CONTACT_INFO, SOCIAL_LINKS, telHref } from '../utils/constants';
-import { useContactForm } from '../hooks/useContactForm';
+import { SelectBox } from '../components/common/SelectBox';
+import { useContactForm, OWN_BUDGET } from '../hooks/useContactForm';
 import { services, OTHER_SERVICE } from '../data/services';
 import { SEO } from '../components/common/SEO';
 
@@ -16,7 +17,7 @@ import { SEO } from '../components/common/SEO';
 const BRIEF_URL =
   'https://docs.google.com/forms/d/1AylluyBt8YmB8UlxnC2shfoI_b53uukYSyaKdaBNWnw/viewform';
 
-// Rozpočet v kontaktním formuláři (zobrazí se jako dlaždice)
+// Rozpočet v kontaktním formuláři (rozbalovací výběr)
 const BUDGETS = [
   'do 10 000 Kč',
   '10–30 tis. Kč',
@@ -25,13 +26,34 @@ const BUDGETS = [
   '100 tis. Kč a více',
   'Zatím nevím',
 ];
+const BUDGET_OPTIONS = [...BUDGETS.map((b) => ({ value: b, label: b })), { value: OWN_BUDGET, label: 'Napsat vlastní…' }];
+
+// S čím pomůžeme – stejné služby jako na webu + „Jiné“ s vlastním textem
+const SERVICE_OPTIONS = [
+  ...services.map((s) => ({ value: s.id as string, label: s.title, icon: s.icon })),
+  { value: OTHER_SERVICE.id as string, label: 'Jiné – napíšu vlastní', icon: EllipsisHorizontalCircleIcon },
+];
+
+const NETWORKS = ['Instagram', 'TikTok', 'Facebook', 'YouTube', 'LinkedIn', 'Jiná síť'].map((n) => ({ value: n, label: n }));
+
+const INPUT =
+  'contact-input w-full px-4 py-3 rounded-xl border text-white placeholder-gray-500 focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-colors';
 
 export const KontaktPage = () => {
-  const { formData, formState, handleChange, handleSubmit, setMessage, setBudget, toggleService, prefillContact } = useContactForm();
+  const [briefHidden, setBriefHidden] = useState(false);
+  const { formData, formState, handleChange, handleSubmit, setMessage, patch, prefillContact } = useContactForm();
+
+  // poděkování je nahoře nad formulářem – po odeslání k němu stránku posuneme
+  const top = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (formState.isSuccess) {
+      setBriefHidden(false);
+      top.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }
+  }, [formState.isSuccess]);
 
   // Předvyplnění zprávy z cenové kalkulačky (/cenik)
   const location = useLocation();
-  const [briefHidden, setBriefHidden] = useState(false);
   useEffect(() => {
     const st = location.state as { prefill?: string; name?: string; email?: string; phone?: string } | null;
     const prefill = st?.prefill;
@@ -56,7 +78,7 @@ export const KontaktPage = () => {
     <>
       <SEO
         title="Kontakt – Spojte se s námi"
-        description="Máte projekt na mysli? Kontaktujte AsperroStudio a domluvte si nezávaznou konzultaci zdarma. Odpovíme co nejdříve."
+        description="Máte projekt na mysli? Kontaktujte AsperroStudio a domluvte si nezávaznou konzultaci zdarma. Odpovíme do 48 hodin."
       />
       <div className="min-h-screen bg-dark text-white">
         <AnimatedBackground />
@@ -86,7 +108,7 @@ export const KontaktPage = () => {
             transition={{ delay: 0.2 }}
           >
             {/* Contact Form */}
-            <div className="p-6 md:p-8 rounded-2xl bg-white/5 border border-white/10">
+            <div ref={top} className="p-6 md:p-8 rounded-2xl bg-white/5 border border-white/10 scroll-mt-24">
               {/* Success Message */}
               {formState.isSuccess && (
                 <motion.div
@@ -99,7 +121,7 @@ export const KontaktPage = () => {
                 >
                   <CheckCircleIcon className="w-6 h-6 text-green-400 flex-shrink-0" aria-hidden="true" />
                   <p className="text-green-400">
-                    Děkujeme za vaši zprávu! Brzy se vám ozveme.
+                    Děkujeme za vaši zprávu! Ozveme se vám do 48 hodin.
                   </p>
                 </motion.div>
               )}
@@ -137,21 +159,6 @@ export const KontaktPage = () => {
                       Počkám na kontakt
                     </button>
                   </div>
-                </motion.div>
-              )}
-
-              {/* Error Message */}
-              {formState.isError && (
-                <motion.div
-                  id="form-error"
-                  role="alert"
-                  aria-live="assertive"
-                  initial={{ opacity: 0, y: -10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="mb-6 p-4 rounded-xl bg-red-500/10 border border-red-500/20 flex items-center gap-3"
-                >
-                  <ExclamationCircleIcon className="w-6 h-6 text-red-400 flex-shrink-0" aria-hidden="true" />
-                  <p className="text-red-400">{formState.errorMessage}</p>
                 </motion.div>
               )}
 
@@ -229,57 +236,90 @@ export const KontaktPage = () => {
                   />
                 </div>
 
-                <fieldset>
-                  <legend className="block text-sm font-medium text-gray-300 mb-2">
-                    S čím vám můžeme pomoct? <span className="text-gray-500 font-normal">(můžete vybrat víc)</span>
-                  </legend>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {[...services, { ...OTHER_SERVICE, icon: EllipsisHorizontalCircleIcon }].map((s) => {
-                      const on = formData.services.includes(s.id);
-                      return (
-                        <button
-                          key={s.id}
-                          type="button"
-                          aria-pressed={on}
-                          onClick={() => toggleService(s.id)}
-                          className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium border text-left transition-colors ${
-                            on
-                              ? 'bg-brand text-white border-transparent shadow-lg shadow-pink-500/20'
-                              : 'contact-input text-gray-300 hover:text-white hover:border-cyan-400/60'
-                          }`}
-                        >
-                          <s.icon className="w-5 h-5 shrink-0" aria-hidden="true" />
-                          {s.title}
-                        </button>
-                      );
-                    })}
+                <div>
+                  <span id="social-label" className="block text-sm font-medium text-gray-300 mb-2">
+                    Sociální sítě <span className="text-gray-400 font-normal">(nepovinné)</span>
+                  </span>
+                  <div className="grid grid-cols-1 sm:grid-cols-[170px_minmax(0,1fr)] gap-2">
+                    <SelectBox
+                      id="socialNet"
+                      labelId="social-label"
+                      options={NETWORKS}
+                      value={[formData.socialNet]}
+                      onChange={([v]) => patch({ socialNet: v })}
+                    />
+                    <input
+                      type="text"
+                      id="social"
+                      name="social"
+                      aria-label="Váš profil na síti"
+                      value={formData.social}
+                      onChange={handleChange}
+                      maxLength={150}
+                      autoCapitalize="none"
+                      autoCorrect="off"
+                      spellCheck={false}
+                      className={INPUT}
+                      placeholder="@vasprofil nebo odkaz"
+                    />
                   </div>
-                </fieldset>
+                </div>
 
-                <fieldset>
-                  <legend className="block text-sm font-medium text-gray-300 mb-2">
+                <div>
+                  <span id="services-label" className="block text-sm font-medium text-gray-300 mb-2">
+                    S čím vám můžeme pomoct? * <span className="text-gray-400 font-normal">(můžete vybrat víc)</span>
+                  </span>
+                  <SelectBox
+                    id="services"
+                    labelId="services-label"
+                    multiple
+                    options={SERVICE_OPTIONS}
+                    value={formData.services}
+                    onChange={(v) => patch({ services: v })}
+                    placeholder="Vyberte službu"
+                    invalid={formState.isError && !formData.services.length}
+                  />
+                  {formData.services.includes(OTHER_SERVICE.id) && (
+                    <input
+                      type="text"
+                      name="serviceOther"
+                      aria-label="S čím vám můžeme pomoct – vlastní odpověď"
+                      value={formData.serviceOther}
+                      onChange={handleChange}
+                      maxLength={200}
+                      className={`${INPUT} mt-2`}
+                      placeholder="Napište vlastními slovy, co potřebujete"
+                    />
+                  )}
+                </div>
+
+                <div>
+                  <span id="budget-label" className="block text-sm font-medium text-gray-300 mb-2">
                     Váš rozpočet *
-                  </legend>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2" role="radiogroup" aria-label="Váš rozpočet">
-                    {BUDGETS.map((b) => (
-                      <button
-                        key={b}
-                        type="button"
-                        role="radio"
-                        aria-checked={formData.budget === b}
-                        onClick={() => setBudget(b)}
-                        className={`px-3 py-2.5 rounded-xl text-sm font-medium border transition-colors ${
-                          formData.budget === b
-                            ? 'bg-brand text-white border-transparent shadow-lg shadow-pink-500/20'
-                            : 'contact-input text-gray-300 hover:text-white hover:border-cyan-400/60'
-                        }`}
-                      >
-                        {b}
-                      </button>
-                    ))}
-                  </div>
-                  <p className="mt-2 text-xs text-gray-500">Pomůže nám navrhnout řešení, které dává smysl. Nic se tím nezavazujete.</p>
-                </fieldset>
+                  </span>
+                  <SelectBox
+                    id="budget"
+                    labelId="budget-label"
+                    options={BUDGET_OPTIONS}
+                    value={formData.budget ? [formData.budget] : []}
+                    onChange={([v]) => patch({ budget: v })}
+                    placeholder="Vyberte rozpočet"
+                    invalid={formState.isError && !formData.budget}
+                  />
+                  {formData.budget === OWN_BUDGET && (
+                    <input
+                      type="text"
+                      name="budgetOther"
+                      aria-label="Vlastní rozpočet"
+                      value={formData.budgetOther}
+                      onChange={handleChange}
+                      maxLength={60}
+                      className={`${INPUT} mt-2`}
+                      placeholder="např. 45 000 Kč nebo 8 000 Kč měsíčně"
+                    />
+                  )}
+                  <p className="mt-2 text-xs text-gray-400">Pomůže nám navrhnout řešení, které dává smysl. Nic se tím nezavazujete.</p>
+                </div>
 
                 <div>
                   <label htmlFor="message" className="block text-sm font-medium text-gray-300 mb-2">
@@ -299,6 +339,41 @@ export const KontaktPage = () => {
                   />
                 </div>
 
+                <label className="flex items-start gap-3 cursor-pointer text-sm text-gray-300 leading-relaxed">
+                  <input
+                    type="checkbox"
+                    name="consent"
+                    checked={formData.consent}
+                    onChange={(e) => patch({ consent: e.target.checked })}
+                    required
+                    aria-required="true"
+                    aria-invalid={formState.isError && !formData.consent}
+                    className="mt-0.5 w-5 h-5 flex-none cursor-pointer accent-cyan-400"
+                  />
+                  <span>
+                    Potvrzuji, že jsem se seznámil(a) se{' '}
+                    <Link to="/ochrana-osobnich-udaju" target="_blank" className="text-cyan-400 underline hover:text-white transition-colors">
+                      zásadami zpracování osobních údajů
+                    </Link>
+                    , a beru na vědomí, že údaje použijete k vyřízení mé poptávky. *
+                  </span>
+                </label>
+
+                {/* Error Message */}
+                {formState.isError && (
+                  <motion.div
+                    id="form-error"
+                    role="alert"
+                    aria-live="assertive"
+                    initial={{ opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="p-4 rounded-xl bg-red-500/10 border border-red-500/20 flex items-center gap-3"
+                  >
+                    <ExclamationCircleIcon className="w-6 h-6 text-red-400 flex-shrink-0" aria-hidden="true" />
+                    <p className="text-red-400">{formState.errorMessage}</p>
+                  </motion.div>
+                )}
+
                 <Button
                   type="submit"
                   className="w-full"
@@ -306,12 +381,7 @@ export const KontaktPage = () => {
                 >
                   Odeslat zprávu
                 </Button>
-                <p className="text-xs text-gray-500 leading-relaxed text-center">
-                  Údaje z formuláře použijeme jen k vyřízení vaší poptávky.{' '}
-                  <Link to="/ochrana-osobnich-udaju" className="text-gray-400 underline hover:text-white transition-colors">
-                    Jak s nimi zacházíme
-                  </Link>
-                </p>
+                <p className="text-sm text-gray-400 text-center">Na všechny zprávy odpovídáme do 48 hodin.</p>
               </form>
             </div>
 
@@ -399,7 +469,7 @@ export const KontaktPage = () => {
               <div className="p-6 rounded-2xl bg-white/5 border border-white/10">
                 <h4 className="font-semibold text-white mb-2">Rychlá odpověď</h4>
                 <p className="text-gray-400 text-sm">
-                  Na všechny vaše zprávy se snažíme odpovědět co nejdříve.
+                  Na všechny zprávy odpovídáme do 48 hodin.
                 </p>
               </div>
 

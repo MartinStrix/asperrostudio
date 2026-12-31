@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef, useEffect, FormEvent } from 'react';
+import { useState, useCallback, FormEvent } from 'react';
 import type { ContactFormData, ContactFormState, ApiResponse } from '../types/contact';
 import { getAttribution } from '../utils/attribution';
 
@@ -7,10 +7,18 @@ const initialFormData: ContactFormData = {
   email: '',
   phone: '',
   budget: '',
+  budgetOther: '',
+  socialNet: 'Instagram',
+  social: '',
   services: [],
+  serviceOther: '',
   message: '',
+  consent: false,
   _honeypot: '',
 };
+
+/** Hodnota v nabídce rozpočtu, která otevře políčko pro vlastní text */
+export const OWN_BUDGET = 'vlastni';
 
 const initialFormState: ContactFormState = {
   isLoading: false,
@@ -22,45 +30,22 @@ const initialFormState: ContactFormState = {
 export const useContactForm = () => {
   const [formData, setFormData] = useState<ContactFormData>(initialFormData);
   const [formState, setFormState] = useState<ContactFormState>(initialFormState);
-  const successTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-
-  // Cleanup timeout on unmount
-  useEffect(() => {
-    return () => {
-      if (successTimeoutRef.current) {
-        clearTimeout(successTimeoutRef.current);
-      }
-    };
-  }, []);
 
   const handleChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
       const { name, value } = e.target;
       setFormData((prev) => ({ ...prev, [name]: value }));
 
-      // Clear error state when user starts typing
-      setFormState((prev) => {
-        if (prev.isError) {
-          return { ...prev, isError: false, errorMessage: null };
-        }
-        return prev;
-      });
+      // chybová hláška i poděkování zmizí, jakmile člověk začne znovu psát
+      setFormState((prev) => (prev.isError || prev.isSuccess ? initialFormState : prev));
     },
     []
   );
 
-  /** Výběr rozpočtu (dlaždice v kontaktním formuláři) */
-  const setBudget = useCallback((budget: string) => {
-    setFormData((prev) => ({ ...prev, budget }));
-    setFormState((prev) => (prev.isError ? { ...prev, isError: false, errorMessage: null } : prev));
-  }, []);
-
-  /** Výběr služeb (víc najednou) */
-  const toggleService = useCallback((id: string) => {
-    setFormData((prev) => ({
-      ...prev,
-      services: prev.services.includes(id) ? prev.services.filter((s) => s !== id) : [...prev.services, id],
-    }));
+  /** Změna rozbalovacích výběrů a zaškrtávátka */
+  const patch = useCallback((data: Partial<ContactFormData>) => {
+    setFormData((prev) => ({ ...prev, ...data }));
+    setFormState((prev) => (prev.isError || prev.isSuccess ? initialFormState : prev));
   }, []);
 
   const setMessage = useCallback((message: string) => {
@@ -80,10 +65,6 @@ export const useContactForm = () => {
   const resetForm = useCallback(() => {
     setFormData(initialFormData);
     setFormState(initialFormState);
-    if (successTimeoutRef.current) {
-      clearTimeout(successTimeoutRef.current);
-      successTimeoutRef.current = null;
-    }
   }, []);
 
   const handleSubmit = useCallback(async (e: FormEvent) => {
@@ -100,15 +81,15 @@ export const useContactForm = () => {
       return;
     }
 
-    if (!formData.budget) {
-      setFormState({
-        isLoading: false,
-        isSuccess: false,
-        isError: true,
-        errorMessage: 'Vyberte prosím rozpočet (stačí i „Zatím nevím“).',
-      });
-      return;
-    }
+    const fail = (errorMessage: string) =>
+      setFormState({ isLoading: false, isSuccess: false, isError: true, errorMessage });
+
+    if (!formData.services.length) return fail('Vyberte prosím, s čím vám můžeme pomoct.');
+    if (formData.services.includes('jine') && !formData.serviceOther.trim())
+      return fail('Napište prosím pár slov k možnosti „Jiné“.');
+    if (!formData.budget) return fail('Vyberte prosím rozpočet (stačí i „Zatím nevím“).');
+    if (formData.budget === OWN_BUDGET && !formData.budgetOther.trim())
+      return fail('Napište prosím svůj rozpočet, nebo vyberte „Zatím nevím“.');
 
     // Email validation
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -121,6 +102,8 @@ export const useContactForm = () => {
       });
       return;
     }
+
+    if (!formData.consent) return fail('Před odesláním prosím potvrďte zpracování osobních údajů.');
 
     setFormState({
       isLoading: true,
@@ -135,7 +118,20 @@ export const useContactForm = () => {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ ...formData, attr: getAttribution() }),
+        body: JSON.stringify({
+          name: formData.name,
+          email: formData.email,
+          phone: formData.phone,
+          socialNet: formData.social.trim() ? formData.socialNet : '',
+          social: formData.social,
+          services: formData.services,
+          serviceOther: formData.services.includes('jine') ? formData.serviceOther : '',
+          budget: formData.budget === OWN_BUDGET ? formData.budgetOther : formData.budget,
+          message: formData.message,
+          consent: formData.consent,
+          _honeypot: formData._honeypot,
+          attr: getAttribution(),
+        }),
       });
 
       const data: ApiResponse = await response.json();
@@ -151,17 +147,6 @@ export const useContactForm = () => {
         errorMessage: null,
       });
       setFormData(initialFormData);
-
-      // Clear any existing timeout
-      if (successTimeoutRef.current) {
-        clearTimeout(successTimeoutRef.current);
-      }
-
-      // Reset success state after 5 seconds
-      successTimeoutRef.current = setTimeout(() => {
-        setFormState((prev) => ({ ...prev, isSuccess: false }));
-        successTimeoutRef.current = null;
-      }, 5000);
     } catch (error) {
       let errorMessage = 'Došlo k neočekávané chybě.';
 
@@ -187,8 +172,7 @@ export const useContactForm = () => {
     handleSubmit,
     resetForm,
     setMessage,
-    setBudget,
-    toggleService,
+    patch,
     prefillContact,
   };
 };
